@@ -6,63 +6,45 @@
 <title>Матрак с покет пружини и мемори пяна – Дизайн на магазина</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&amp;family=Roboto+Condensed:wght@700&amp;display=swap">
 <link rel="stylesheet" href="assets/styles.css">
+<script defer src="assets/catalog.js"></script>
 <script defer src="assets/app.js"></script>
 </head>
 <body>
-<div id="bar"><b>Примерен дизайн · магазин за мебели и матраци</b>
-<button type="button" data-pg="home" aria-pressed="false">Начална</button>
-<button type="button" data-pg="cat" aria-pressed="false">Категория</button>
-<button type="button" data-pg="prod" aria-pressed="true">Продукт</button>
-<button type="button" data-pg="mob" aria-pressed="false">Телефон</button>
-</div>
 <div class="pg on" id="pg-prod">
 <div class="layout-001">
 
-<div class="layout-002">
-<div class="layout-003">
-<span class="text-004">Безплатна доставка за поръчки над 300 €</span>
-<div class="layout-005">
-<a class="link-006" href="#stores">Магазини</a>
-<a class="link-006" href="#">Доставка и монтаж</a>
-<a class="link-006" href="#">На изплащане</a>
-<a class="link-006" href="#">Рекламации</a>
-<a class="link-006" href="#">Контакти</a>
-</div>
-</div>
-</div>
-
-<header class="header-007">
+<header class="header-007 storefront-header">
+<button type="button" class="menu-toggle" aria-label="Отвори менюто" aria-expanded="false" aria-controls="storefront-nav"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
 <a class="link-008" href="index.html" aria-label="Начало"><div class="layout-009 demo-logo" aria-label="Домора, мебели и матраци"><span class="demo-logo-name">ДОМОРА</span><span class="demo-logo-caption">МЕБЕЛИ И МАТРАЦИ</span></div></a>
-<div class="layout-010">
-<label class="label-011" for="q3p">Търсене</label>
-<input class="input-012" id="q3p" type="search" placeholder="Какво търсите? Напр. матрак 160/200, ъглов диван">
-<button class="button-013" type="button">Търси</button>
-</div>
-<div class="layout-014"><svg class="i icon-015" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"></path></svg><span class="text-016"><span class="text-017">Поръчки по телефона</span><span class="text-018">02 000 00 00</span></span></div>
-<a class="link-019" href="#"><svg class="i icon-020" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM4 21c0-3.5 3.6-6 8-6s8 2.5 8 6"></path></svg><span class="text-021">Вход</span></a>
-<a class="link-019" href="#"><svg class="i icon-020" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.5M9 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6zM17.5 21a1.3 1.3 0 1 0 0-2.6a1.3 1.3 0 0 0 0 2.6z"></path></svg><span class="text-016"><span class="text-017">Количка (2)</span><span class="text-022">528,00 €</span></span></a>
+<form class="layout-010 storefront-search" action="category.html" method="get" role="search">
+<label class="label-011" for="store-search">Търсене на продукти</label>
+<input class="input-012" id="store-search" name="q" type="search" placeholder="Какво търсите? Напр. матрак 160/200, ъглов диван">
+<button class="button-013" type="submit">Търси</button>
+</form>
+<a class="layout-014 storefront-contact" href="index.html#stores" aria-label="Контакти и магазини"><svg class="i icon-015" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"></path></svg><span class="text-016"><span class="text-017">Поръчки по телефона</span><span class="text-018">02 000 00 00</span></span></a>
 </header>
 
-<nav class="nav-023" aria-label="Категории">
+<nav class="nav-023 storefront-nav" id="storefront-nav" aria-label="Основна навигация">
 <div class="layout-024">
-<a class="link-025" href="category.html">Матраци</a>
-<a class="link-025" href="#">Легла</a>
-<a class="link-025" href="#">Спални комплекти</a>
-<a class="link-025" href="#">Дивани и ъгли</a>
-<a class="link-025" href="#">Гардероби</a>
-<a class="link-025" href="#">Маси и столове</a>
-<a class="link-025" href="#">Детска стая</a>
-<a class="link-025" href="#">Кухни</a>
-<a class="link-026" href="#offers">Промоции</a>
+<a class="link-025" data-category="home" href="index.html">Начало</a>
+<a class="link-025" data-category="mattresses" href="category.html">Матраци</a>
+<a class="link-025" data-category="beds" href="category.html?category=beds">Легла</a>
+<a class="link-025" data-category="bedrooms" href="category.html?category=bedrooms">Спални комплекти</a>
+<a class="link-025" data-category="sofas" href="category.html?category=sofas">Дивани и ъгли</a>
+<a class="link-025" data-category="wardrobes" href="category.html?category=wardrobes">Гардероби</a>
+<a class="link-025" data-category="dining" href="category.html?category=dining">Маси и столове</a>
+<a class="link-025" data-category="kids" href="category.html?category=kids">Детска стая</a>
+<a class="link-025" data-category="kitchens" href="category.html?category=kitchens">Кухни</a>
+<a class="link-026" data-category="offers" href="category.html?category=offers">Промоции</a>
 </div>
 </nav>
 
 <main class="main-099">
-<nav class="nav-100" aria-label="Път до страницата"><a class="link-006" href="index.html">Начало</a><span aria-hidden="true">›</span><a class="link-006" href="category.html">Матраци</a><span aria-hidden="true">›</span><span class="text-101">Матрак с покет пружини и мемори пяна</span></nav>
+<nav class="nav-100" aria-label="Път до страницата"><a class="link-006" href="index.html">Начало</a><span aria-hidden="true">›</span><a class="link-006" href="category.html" id="product-cat">Матраци</a><span aria-hidden="true">›</span><span class="text-101" id="product-crumb">Матрак с покет пружини и мемори пяна</span></nav>
 <div class="layout-126">
 <div class="layout-127">
-<div class="layout-128"><div class="layout-129 photo-slot isolated-photo"><img src="assets/images/mattress.jpg" alt="Бял матрак на легло, примерна продуктова снимка" decoding="async"></div><span class="text-130">−25%</span></div>
-<div class="layout-131">
+<div class="layout-128"><div class="layout-129 photo-slot isolated-photo" id="product-image"><img src="assets/images/mattress.jpg" alt="Бял матрак на легло, примерна продуктова снимка" decoding="async"></div><span class="text-130" id="product-discount">−25%</span></div>
+<div class="layout-131" id="product-thumbs">
 <div class="layout-132"><div class="layout-133 photo-slot isolated-photo"><img src="assets/images/mattress.jpg" alt="Бял матрак на легло, примерна продуктова снимка" loading="lazy" decoding="async"></div></div>
 <div class="layout-134"><div class="layout-133 photo-slot"><img src="assets/images/mattress-detail.jpg" alt="Капитонирана повърхност на бял матрак" loading="lazy" decoding="async"></div></div>
 <div class="layout-134"><div class="layout-133 photo-slot"><img src="assets/images/foam-cutaway.jpg" alt="Примерен напречен разрез на матрак със слоеве пяна" loading="lazy" decoding="async"></div></div>
@@ -70,14 +52,14 @@
 </div>
 </div>
 <div class="layout-135">
-<h1 class="heading-136">Матрак с покет пружини и мемори пяна, 24 см</h1>
-<div class="layout-137"><span>Код: DM-MAT-024</span><span class="text-138">В наличност</span><span>Твърдост: среден</span></div>
+<h1 class="heading-136" id="product-title">Матрак с покет пружини и мемори пяна, 24 см</h1>
+<div class="layout-137"><span id="product-code">Код: DM-MAT-024</span><span class="text-138" id="product-stock">В наличност</span><span id="product-firmness">Твърдост: среден</span></div>
 <div class="layout-139">
 <div class="layout-140"><span class="text-141"><span id="p-price"></span></span><s class="s-142"><span id="p-old"></span></s></div>
 <span class="text-143"><span id="p-save"></span></span>
 <span class="text-143">На изплащане: 12 × <span id="p-installment">37,44 €</span></span>
 </div>
-<div class="layout-144">
+<div class="layout-144" id="product-sizes">
 <span class="text-112">Размер</span>
 <div class="layout-145">
 <button type="button" class="szb button-146" data-size="82/190" aria-pressed="false">82/190</button>
@@ -87,7 +69,7 @@
 <button type="button" class="szb button-146" data-size="160/200" aria-pressed="false">160/200</button>
 <button type="button" class="szb button-146" data-size="180/200" aria-pressed="false">180/200</button>
 </div>
-<a class="link-147" href="#">Нужен ви е друг размер? Изпратете запитване</a>
+<a class="link-147" href="index.html#contacts">Нужен ви е друг размер? Изпратете запитване</a>
 </div>
 <div class="layout-148">
 <div class="layout-149">
@@ -95,9 +77,10 @@
 <span class="text-151" aria-live="polite"><span id="p-qty"></span></span>
 <button class="button-150" type="button" id="p-inc" aria-label="Увеличи броя">+</button>
 </div>
-<button class="button-152" type="button" id="p-add"><span id="p-add-txt"></span></button>
+<button class="button-152" type="button" id="p-add"><span id="p-add-txt">Направи запитване</span></button>
 </div>
-<a class="link-153" href="#">Купи на изплащане</a>
+<a class="link-153" href="index.html#contacts">Запитване за покупка на изплащане</a>
+<div class="inquiry-panel" id="inquiry-panel" hidden aria-live="polite"><strong>Запитване за продукта</strong><span id="inquiry-summary"></span><span>За поръчки и наличности се свържете с магазина.</span><a class="link-084" href="index.html#contacts">Контакти</a></div>
 <div class="layout-154">
 <span class="text-155">Поръчка по телефона: <b>02 000 00 00</b></span>
 <span class="text-155">Доставка до стаята: 2–5 работни дни · от 19 €</span>
@@ -109,13 +92,13 @@
 <section class="section-157">
 <div>
 <div class="layout-073"><h2 class="heading-074">Описание</h2></div>
-<p class="paragraph-158">Матрак за ежедневна употреба със самостоятелни покет пружини в 7 зони и слой мемори пяна от страната за сън. Всяка пружина работи отделно, затова движенията на човека до вас се усещат по-слабо.</p>
-<p class="paragraph-159">Калъфът се сваля с цип и се пере в пералня. Подходящ е за рамка с ламели или твърда основа.</p>
+<p class="paragraph-158" id="product-desc">Матрак за ежедневна употреба със самостоятелни покет пружини в 7 зони и слой мемори пяна от страната за сън. Всяка пружина работи отделно, затова движенията на човека до вас се усещат по-слабо.</p>
+<p class="paragraph-159" id="product-desc2">Калъфът се сваля с цип и се пере в пералня. Подходящ е за рамка с ламели или твърда основа.</p>
 </div>
 <div>
 <div class="layout-073"><h2 class="heading-074">Характеристики</h2></div>
 <table class="t table-160">
-<tbody>
+<tbody id="product-specs">
 <tr><th class="th-161" scope="row">Вид</th><td class="td-162">Покет пружини с мемори пяна</td></tr><tr><th scope="row">Височина</th><td>24 см</td></tr><tr><th scope="row">Твърдост</th><td>Среден</td></tr><tr><th scope="row">Зони на комфорт</th><td>7</td></tr><tr><th scope="row">Калъф</th><td>Сваляем, пере се на 40°</td></tr><tr><th scope="row">Лица за сън</th><td>Едно, не се обръща</td></tr><tr><th scope="row">Товароносимост на човек</th><td>120 кг</td></tr><tr><th scope="row">Гаранция</th><td>2 години</td></tr>
 </tbody>
 </table>
@@ -128,44 +111,44 @@
 <article class="card-057">
 <div class="layout-051 photo-slot"><img src="assets/images/bed-frame.jpg" alt="Дървена рамка на легло" loading="lazy" decoding="async"></div>
 <div class="layout-060">
-<a class="link-061" href="#">Подматрачна рамка с 28 ламели, бук</a>
+<a class="link-061" href="product.html?product=slatted-base">Подматрачна рамка с 28 ламели, бук</a>
 <span class="text-017">За матрак 160/200</span>
 <div class="layout-122"><span class="text-076">от</span><span class="text-077">129,00 €</span></div>
-<a class="link-078" href="#">Виж продукта</a>
+<a class="link-078" href="product.html?product=slatted-base">Виж продукта</a>
 </div>
 </article>
 <article class="card-057">
 <div class="layout-051 photo-slot"><img src="assets/images/protector.jpg" alt="Примерна снимка на бял спален текстил" loading="lazy" decoding="async"></div>
 <div class="layout-060">
-<a class="link-061" href="#">Непромокаем протектор за матрак</a>
+<a class="link-061" href="product.html?product=protector">Непромокаем протектор за матрак</a>
 <span class="text-017">Размери от 82/190 до 180/200</span>
 <div class="layout-122"><span class="text-076">от</span><span class="text-077">29,00 €</span></div>
-<a class="link-078" href="#">Виж продукта</a>
+<a class="link-078" href="product.html?product=protector">Виж продукта</a>
 </div>
 </article>
 <article class="card-057">
 <div class="layout-058"><div class="layout-051 photo-slot"><img src="assets/images/pillows.jpg" alt="Бели възглавници върху легло" loading="lazy" decoding="async"></div><span class="text-059">−20%</span></div>
 <div class="layout-060">
-<a class="link-061" href="#">Възглавница от мемори пяна</a>
+<a class="link-061" href="product.html?product=pillow">Възглавница от мемори пяна</a>
 <span class="text-017">60 × 40 × 12 см</span>
 <div class="layout-122"><span class="text-064">28,80 €</span><s class="s-065">36,00 €</s></div>
-<a class="link-078" href="#">Виж продукта</a>
+<a class="link-078" href="product.html?product=pillow">Виж продукта</a>
 </div>
 </article>
 <article class="card-057">
 <div class="layout-058"><div class="layout-051 photo-slot"><img src="assets/images/bed.jpg" alt="Тапицирано двойно легло в светла спалня" loading="lazy" decoding="async"></div><span class="text-059">−20%</span></div>
 <div class="layout-060">
-<a class="link-061" href="#">Тапицирано легло с ракла</a>
+<a class="link-061" href="product.html?product=storage-bed">Тапицирано легло с ракла</a>
 <span class="text-017">За матрак 160/200</span>
 <div class="layout-122"><span class="text-064">391,20 €</span><s class="s-065">489,00 €</s></div>
-<a class="link-078" href="#">Виж продукта</a>
+<a class="link-078" href="product.html?product=storage-bed">Виж продукта</a>
 </div>
 </article>
 </div>
 </section>
 </main>
 
-<footer class="footer-085">
+<footer class="footer-085" id="contacts">
 <div class="layout-086">
 <div class="layout-087">
 <span class="text-088">Контакти</span>
@@ -184,7 +167,7 @@
 <div class="layout-089">
 <span class="text-090">Информация</span>
 <a class="link-006" href="#">За нас</a>
-<a class="link-006" href="#stores">Магазини</a>
+<a class="link-006" href="index.html#stores">Магазини</a>
 <a class="link-006" href="#">Общи условия</a>
 <a class="link-006" href="#">Поверителност и бисквитки</a>
 </div>
