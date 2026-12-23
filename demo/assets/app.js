@@ -21,6 +21,7 @@
     var old = oldBy[size], price = Math.round(old * 75) / 100;
     document.getElementById('p-price').textContent = money(price);
     document.getElementById('p-old').textContent = money(old);
+    document.getElementById('p-installment').textContent = money(price / 12);
     document.getElementById('p-save').textContent = 'Спестявате ' + money(old - price) + ' · цена за размер ' + size + ', с ДДС';
     document.getElementById('p-qty').textContent = qty;
     document.getElementById('p-add-txt').textContent = added ? 'Добавено в количката' : 'Купи';
