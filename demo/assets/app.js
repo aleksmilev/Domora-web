@@ -1,169 +1,365 @@
-(function () {
+(() => {
   'use strict';
-  var catalog = window.DOMORA, params = new URLSearchParams(location.search);
-  var categories = catalog.categories, products = catalog.products;
-  var $ = function (selector, root) { return (root || document).querySelector(selector); };
-  var $$ = function (selector, root) { return Array.from((root || document).querySelectorAll(selector)); };
-  function money(n) { return n.toLocaleString('bg-BG', {minimumFractionDigits:2,maximumFractionDigits:2}) + ' €'; }
-  function categoryUrl(category) { return category === 'mattresses' ? 'category.html' : 'category.html?category=' + encodeURIComponent(category); }
-  function productUrl(id, size) {
-    var url=id === 'pocket' ? 'product.html' : 'product.html?product=' + encodeURIComponent(id);
-    return size ? url + (url.includes('?')?'&':'?') + 'size=' + encodeURIComponent(size) : url;
-  }
-  var standardSizes=['82/190','90/200','120/200','140/200','160/200','180/200'];
-  function variantPrice(p,size) {
-    if(p.sizePrices && size && p.sizePrices[size]) { var old=p.sizePrices[size];return {old:old,price:Math.round(old*75)/100}; }
-    var index=standardSizes.indexOf(size), factor=p.sizes && index>=0?[1,1.08,1.24,1.37,1.48,1.65][index]:1;
+  const {categories, products, imageDimensions, categoryDescriptions} = window.DOMORA;
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const params = new URLSearchParams(location.search);
+  const standardSizes = ['82/190','90/200','120/200','140/200','160/200','180/200'];
+  const currency = new Intl.NumberFormat('bg-BG',{style:'currency',currency:'EUR'});
+  const money = n => currency.format(n);
+  const countText = n => n === 1 ? '1 продукт' : n + ' продукта';
+  const categoryUrl = category => category === 'mattresses' ? 'category.html' : 'category.html?category=' + encodeURIComponent(category);
+  const productUrl = (p, size) => {
+    const query = new URLSearchParams();
+    if (p.id !== 'pocket') query.set('product',p.id);
+    if (size) query.set('size',size);
+    return 'product.html' + (query.size?'?'+query.toString():'');
+  };
+  const make = (tag, cls, text) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  };
+  const priceFor = (p, size) => {
+    if (p.sizePrices?.[size]) {
+      const old = p.sizePrices[size];
+      return {old,price:Math.round(old*75)/100};
+    }
+    const index = standardSizes.indexOf(size);
+    const factor = p.sizes && index>=0 ? [1,1.08,1.24,1.37,1.48,1.65][index] : 1;
     return {price:Math.round(p.price*factor*100)/100,old:p.old?Math.round(p.old*factor*100)/100:null};
+  };
+  const defaultSize = p => p.id==='pocket' ? '160/200' : p.sizes?.[0] || null;
+  const discount = ({price,old}) => old ? Math.round((1-price/old)*100) : 0;
+  function offerFor(p, sizes = [], min = null, max = null, fixed = null) {
+    const choices = p.sizes ? fixed ? [fixed] : sizes.length ? p.sizes.filter(s=>sizes.includes(s)) : p.sizes : [null];
+    const variants = choices.map(size=>({size,...priceFor(p,size)}))
+      .filter(v=>(min===null||v.price>=min)&&(max===null||v.price<=max))
+      .sort((a,b)=>a.price-b.price);
+    const v=variants[0];
+    return v ? {...v,from:!!p.sizes && !fixed && !sizes.length && min===null && max===null} : null;
   }
-  function defaultVariant(p) {return p.id==='pocket'?'160/200':p.sizes?p.sizes[0]:null;}
-  function displayOffer(p,sizes,lo,hi) {
-    var choices=p.sizes?(sizes.length?p.sizes.filter(function(s){return sizes.includes(s);}):[defaultVariant(p)]):[null];
-    var variants=choices.map(function(s){return Object.assign({size:s},variantPrice(p,s));}).filter(function(v){return (lo===null||v.price>=lo)&&(hi===null||v.price<=hi);});
-    return variants.sort(function(a,b){return a.price-b.price;})[0];
-  }
-  function discount(p) { return p.old ? Math.round((1-p.price/p.old)*100) : 0; }
-  function productCount(n) { return n === 1 ? '1 продукт' : n + ' продукта'; }
-
-  // The actual storefront menu replaces the old preview toolbar.
-  var toggle = $('.menu-toggle'), nav = $('#storefront-nav');
-  if (toggle && nav) {
-    function closeMenu() { toggle.setAttribute('aria-expanded','false'); toggle.setAttribute('aria-label','Отвори менюто'); nav.classList.remove('is-open'); }
-    toggle.addEventListener('click',function () {
-      var open = toggle.getAttribute('aria-expanded') === 'true';
-      if (open) closeMenu(); else { toggle.setAttribute('aria-expanded','true'); toggle.setAttribute('aria-label','Затвори менюто'); nav.classList.add('is-open'); }
-    });
-    nav.addEventListener('click', function(e) { if(e.target.closest('a')) closeMenu(); });
-    document.addEventListener('keydown', function(e) { if(e.key==='Escape') closeMenu(); });
-  }
-  var search = $('#store-search');
-  if (search && params.has('q')) search.value = params.get('q');
-
-  function markActive(key) {
-    $$('[data-category]').forEach(function(a) {
-      if (a.dataset.category === key) { a.classList.add('nav-active'); a.setAttribute('aria-current','page'); }
-      else { a.classList.remove('nav-active'); a.removeAttribute('aria-current'); }
+  function markActive(key, currentPage=true) {
+    $$('[data-category]').forEach(a=>{
+      const active=a.dataset.category===key;
+      a.classList.toggle('nav-active',active);
+      if(active) a.setAttribute('aria-current',currentPage?'page':'location'); else a.removeAttribute('aria-current');
     });
   }
 
-  function buildCard(p, offer) {
-    var card=document.createElement('article');
-    card.className='card-057';
-    var v=offer||Object.assign({size:defaultVariant(p)},variantPrice(p,defaultVariant(p))),url=productUrl(p.id,v.size);
-    // Values come from the local catalog, not the URL or user input.
-    card.innerHTML='<a class="layout-058 card-photo-link" href="'+url+'"><div class="layout-051 photo-slot'+(p.id==='pocket'?' isolated-photo':'')+'"><img src="assets/images/'+p.image+'.jpg" alt="" loading="lazy" decoding="async"></div>'+(p.old?'<span class="text-059">−'+discount(p)+'%</span>':'')+'</a>'+
-      '<div class="layout-060"><a class="link-061" href="'+url+'"></a><span class="text-017"></span><div class="layout-122">'+(p.old?'<span class="text-064">'+money(v.price)+'</span><s class="s-065">'+money(v.old)+'</s>':'<span class="text-077">'+money(v.price)+'</span>')+'</div><a class="link-078" href="'+url+'">'+(p.sizes?'Избери размер':'Виж продукта')+'</a></div>';
-    $('.link-061',card).textContent=p.name; $('.text-017',card).textContent=v.size?'Размер '+v.size+' · '+(p.order?'по поръчка':'в наличност'):p.info+' · '+(p.order?'по поръчка':'в наличност');
-    $('.card-photo-link',card).setAttribute('aria-label',p.name);
+  // Shared header: short search label, mobile menu, keyboard and empty-query recovery.
+  const menu=$('.menu-toggle'), nav=$('#storefront-nav');
+  if(menu&&nav){
+    const showMenu = open => {
+      menu.setAttribute('aria-expanded',String(open));
+      menu.setAttribute('aria-label',open?'Затвори менюто':'Отвори менюто');
+      nav.classList.toggle('is-open',open);
+    };
+    menu.addEventListener('click',()=>showMenu(menu.getAttribute('aria-expanded')!=='true'));
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){showMenu(false);menu.focus();}
+    });
+    document.addEventListener('click',e=>{
+      if(menu.getAttribute('aria-expanded')==='true'&&!nav.contains(e.target)&&!menu.contains(e.target))showMenu(false);
+    });
+    nav.addEventListener('click',e=>{if(e.target.closest('a'))showMenu(false);});
+  }
+  const search=$('#store-search');
+  if(search){
+    if(params.has('q'))search.value=params.get('q');
+    search.form.addEventListener('submit',e=>{
+      search.value=search.value.trim();
+      if(!search.value){e.preventDefault();location.href='categories.html';}
+    });
+  }
+
+  // A single, consistent product card. One keyboard tab stop instead of three identical links.
+  function buildCard(p, offer=offerFor(p), eager=false) {
+    const card=make('article','card-057 catalogue-card'), link=make('a','product-card-link');
+    link.href=productUrl(p,offer.size);
+    const photo=make('div','layout-058'), slot=make('div','layout-051 photo-slot'+(p.id==='pocket'?' isolated-photo':''));
+    const img=make('img'); img.src='assets/images/'+p.image+'.jpg';img.alt='';img.decoding='async';img.loading=eager?'eager':'lazy';
+    const dim=imageDimensions[p.image];if(dim){img.width=dim[0];img.height=dim[1];}
+    slot.append(img);photo.append(slot);
+    if(offer.old){const sale=make('span','text-059','−'+discount(offer)+'%');sale.setAttribute('aria-label','Намаление '+discount(offer)+' процента');photo.append(sale);}
+    const body=make('div','product-card-body');
+    const title=make($('#catalog-grid')?'h2':'h3','product-card-name',p.name);
+    const meta=make('p','product-card-meta',p.sizes?(offer.from?p.info:'Размер '+offer.size.replace('/',' × ')+' см'):p.info);
+    const stock=make('p','product-card-stock'+(p.order?' on-order':''),p.order?'По поръчка':'В наличност');
+    const prices=make('div','product-card-price');
+    if(offer.from)prices.append(make('span','price-prefix','от'));
+    prices.append(make('span','card-price'+(offer.old?' sale-price':''),money(offer.price)));
+    if(offer.old)prices.append(make('s','card-old-price',money(offer.old)));
+    const action=make('span','product-card-action',p.sizes?'Виж размерите':'Виж продукта');
+    body.append(title,meta,stock,prices,action);link.append(photo,body);card.append(link);
     return card;
   }
-
-  var grid=$('#catalog-grid');
-  if(grid) {
-    var group=params.get('category') || 'mattresses', q=(params.get('q')||'').trim();
-    if (!Object.prototype.hasOwnProperty.call(categories,group) && group!=='offers') group='unknown';
-    var title=q?'Резултати за „'+q+'“':group==='offers'?(params.get('group')==='mattresses'?'Намалени матраци':'Промоции'):group==='unknown'?'Категорията не е намерена':categories[group];
-    $('#catalog-title').textContent=title; $('#category-crumb').textContent=title; document.title=title+' – Домора';
-    if(!q) markActive(group==='accessories'?'all':group);
-    var base=products.filter(function(p) {
-      if(q) { var text=(p.name+' '+p.info+' '+categories[p.category]+' '+(p.sizes||[]).join(' ')).toLocaleLowerCase('bg'); return q.toLocaleLowerCase('bg').split(/\s+/).every(function(word){return text.includes(word);}); }
-      if(group==='offers') return !!p.old && (!params.get('group')||p.category===params.get('group'));
-      return p.category===group;
+  const featured=$('#home-offers'), popular=$('#home-mattresses');
+  if(featured){
+    featured.replaceChildren(...['pocket','storage-bed','corner-sofa','sliding-wardrobe'].map(id=>products.find(p=>p.id===id)).filter(Boolean).map(p=>buildCard(p,p.id==='pocket'?offerFor(p,[],null,null,'160/200'):offerFor(p))));
+    popular.replaceChildren(...['bonnell','cold-foam','coconut','topper'].map(id=>products.find(p=>p.id===id)).filter(Boolean).map(p=>buildCard(p)));
+    markActive('home');
+  }
+  if($('#pg-directory')){
+    markActive('all');
+    $$('.directory-card').forEach((a,i)=>{
+      const key=Object.keys(categories)[i];
+      if(!key)return;
+      const count=$('small',a);if(count)count.textContent=countText(products.filter(p=>p.category===key).length);
     });
-    var filters=$('#catalog-filters'), filterToggle=$('.mobile-filter-toggle');
-    var useFilters=!q && group==='mattresses';
-    if(!useFilters){filters.hidden=true;filterToggle.hidden=true;$('#catalog-context').textContent=q?'Резултати от каталога':group==='offers'?'Актуални предложения':'Продукти от каталога';}
-    else { filterToggle.addEventListener('click',function(){var open=filterToggle.getAttribute('aria-expanded')==='true';filterToggle.setAttribute('aria-expanded',String(!open));filters.classList.toggle('filters-open',!open);}); }
-    function selected(prefix){return $$('input[id^="'+prefix+'"]:checked',filters).map(function(x){return x.id;});}
-    function numberValue(id){var v=$(id).value.trim().replace(',','.');return v===''?null:Number(v);}
-    function render() {
-      var items=base.slice(), sizes=q?standardSizes.filter(function(size){return q.includes(size);}):[], lo=null, hi=null;
-      if(useFilters) {
-        var type=selected('ty'), firm=selected('fm'), height=selected('ht'), avail=selected('st');
-        sizes=selected('sz').map(function(id){return standardSizes[Number(id.slice(2))];});
-        lo=numberValue('#pmin'); hi=numberValue('#pmax');
-        if(!Number.isFinite(lo))lo=null;if(!Number.isFinite(hi))hi=null;
-        items=items.filter(function(p){return (!type.length||type.includes(p.type))&&(!firm.length||firm.includes(p.firmness))&&(!height.length||height.includes(p.height))&&(!avail.length||avail.includes(p.order?'st1':'st0'));});
-        $('#catalog-context').textContent=sizes.length?'Цени за '+sizes.join(', '):'Цени според размера на продукта';
-      }
-      var results=items.map(function(p){return {product:p,offer:displayOffer(p,sizes,lo,hi)};}).filter(function(x){return !!x.offer;});
-      var sort=$('#srt').selectedIndex;
-      if(sort===1)results.sort(function(a,b){return a.offer.price-b.offer.price;});
-      if(sort===2)results.sort(function(a,b){return b.offer.price-a.offer.price;});
-      if(sort===3)results.sort(function(a,b){return discount(b.product)-discount(a.product);});
-      grid.replaceChildren();
-      $('#catalog-count').textContent=productCount(results.length);
-      if(!results.length) {
-        var empty=document.createElement('div'); empty.className='catalog-empty';
-        empty.innerHTML='<h2>Няма намерени продукти</h2><p></p><a class="link-084" href="categories.html">Всички категории</a>';
-        $('p',empty).textContent=group==='unknown'&&!q?'Тази категория не съществува.':!base.length&&!q?'Все още няма добавени продукти в тази категория.': 'Опитайте с друго търсене или променете филтрите.';
-        grid.append(empty);
-      } else results.forEach(function(x){grid.append(buildCard(x.product,x.offer));});
+  }
+
+  // Search supports common Bulgarian terms, product codes, and different dimension notations.
+  function normalize(s) {
+    return String(s||'').toLocaleLowerCase('bg').normalize('NFKC').replace(/(\d{2,3})\s*[xх×*\/\-]\s*(\d{2,3})/g,'$1/$2').replace(/[^\p{L}\p{N}\s/.-]/gu,' ').replace(/\s+/g,' ').trim();
+  }
+  const synonyms={
+    'канапе':['диван'],'канапета':['диван'],'дивани':['диван'],'софа':['диван'],'секции':['гардероб'],
+    'матраци':['матрак','топ матрак'],'топер':['топ матрак'],'топери':['топ матрак'],
+    'спални':['спалня','спални комплекти','легло'],'спалня':['спални комплекти','легло'],
+    'легла':['легло'],'гардероби':['гардероб'],'кухненски':['кухня','кухни'],'кухни':['кухня'],
+    'столове':['стол','стола'],'трапезария':['трапезна','трапезни','маси'],
+    'възглавници':['възглавница'],'протектори':['протектор'],'детски':['детска'],
+    'пружинен':['пружини'],'мемори':['мемори пяна'],'латексов':['латекс']
+  };
+  const typoDistance=(a,b)=>{
+    if(Math.abs(a.length-b.length)>1)return false;
+    let i=0,j=0,errors=0;
+    while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue;}if(++errors>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else {i++;j++;}}
+    return errors+(a.length-i)+(b.length-j)<=1;
+  };
+  const searchable=p=>normalize([p.name,p.info,p.description,p.code,categories[p.category],...(p.sizes||[]),...Object.values(p.specs||{})].join(' '));
+  const terms=q=>normalize(q).split(' ').filter(Boolean);
+  function searchMatches(p,q,allowTypo=false) {
+    const text=searchable(p),words=text.split(' '), exactCode=normalize(p.code);
+    if(normalize(q)===exactCode)return true;
+    return terms(q).every(token=>[token,...(synonyms[token]||[])].some(term=>text.includes(term))||
+      (allowTypo&&token.length>=5&&words.some(w=>w.length>=5&&typoDistance(token,w))));
+  }
+  const matchSearch=q=>{
+    const exact=products.filter(p=>searchMatches(p,q));
+    return exact.length?{items:exact,approx:false}:{items:products.filter(p=>searchMatches(p,q,true)),approx:true};
+  };
+
+  const grid=$('#catalog-grid');
+  if(grid){
+    const q=(params.get('q')||'').trim();
+    let group=params.get('category')||'mattresses';
+    if(!Object.hasOwn(categories,group)&&group!=='offers')group='unknown';
+    const match=q?matchSearch(q):null;
+    const base=q?match.items:products.filter(p=>group==='offers'?!!p.old&&(!params.get('group')||p.category===params.get('group')):p.category===group);
+    const title=q?'Резултати за „'+q+'“':group==='offers'?(params.get('group')==='mattresses'?'Намалени матраци':'Промоции'):group==='unknown'?'Категорията не е намерена':categories[group];
+    $('#catalog-title').textContent=title;$('#category-crumb').textContent=q?'Търсене':title;document.title=title+' – Домора';
+    if(!q)markActive(group==='accessories'?'all':group,group!=='accessories');
+    const filters=$('#catalog-filters'), filterToggle=$('.mobile-filter-toggle'), sort=$('#srt'), chips=$('#active-filters');
+    const useMattress = base.length>0&&base.every(p=>p.category==='mattresses');
+    const useFilters=base.length>0;
+    filters.hidden=!useFilters;filterToggle.hidden=!useFilters;
+    $$('.mattress-filter',filters).forEach(fs=>fs.hidden=!useMattress);
+    const sizeQuery=q?standardSizes.filter(s=>normalize(q).includes(s)):[];
+    if(sizeQuery.length) $('.size-filter',filters).hidden=true;
+    const mapping={sz:'size',ty:'type',fm:'firmness',ht:'height',st:'stock'};
+    const groups=useMattress?Object.keys(mapping).filter(key=>key!=='sz'||!sizeQuery.length):['st'];
+    const controls=$$('input[type="checkbox"]',filters).filter(c=>groups.includes(c.id.slice(0,2)));
+    function valueOf(el){return el.id.startsWith('sz')?standardSizes[Number(el.id.slice(2))]:el.id;}
+    const fieldIds={min:'#pmin', max:'#pmax'};
+    const parsePrice=v=>v.trim()===''?null:Number(v.trim().replace(',','.'));
+    function restore(){
+      controls.forEach(c=>c.checked=params.get(mapping[c.id.slice(0,2)])?.split(',').includes(valueOf(c))||false);
+      $('#pmin').value=params.get('min')||'';$('#pmax').value=params.get('max')||'';
+      const n=Number(params.get('sort')||0); sort.selectedIndex=Number.isInteger(n)&&n>=0&&n<=3?n:0;
     }
-    $('#srt').addEventListener('change',render);
-    $('.button-116',filters).addEventListener('click',render);
-    $('.button-117',filters).addEventListener('click',function(){ $$('input[type="checkbox"]',filters).forEach(function(x){x.checked=false;});$('#pmin').value='';$('#pmax').value='';render();});
+    function readState(){
+      const state={sz:[],ty:[],fm:[],ht:[],st:[],min:parsePrice($('#pmin').value),max:parsePrice($('#pmax').value),sort:sort.selectedIndex};
+      controls.filter(c=>c.checked).forEach(c=>state[c.id.slice(0,2)].push(valueOf(c)));
+      return state;
+    }
+    function valid(s){return [s.min,s.max].every(n=>n===null||Number.isFinite(n)&&n>=0)&&(s.min===null||s.max===null||s.min<=s.max);}
+    function selectedSizes(state){return sizeQuery.length?sizeQuery:state.sz;}
+    function offers(state){
+      return base.filter(p=>(!state.ty.length||state.ty.includes(p.type))&&(!state.fm.length||state.fm.includes(p.firmness))&&(!state.ht.length||state.ht.includes(p.height))&&(!state.st.length||state.st.includes(p.order?'st1':'st0')))
+        .map(p=>({p,offer:offerFor(p,selectedSizes(state),state.min,state.max)})).filter(x=>x.offer);
+    }
+    let applied;
+    function writeUrl(){
+      const url=new URL(location.href);
+      Object.entries(mapping).forEach(([key,param])=>applied[key].length?url.searchParams.set(param,applied[key].join(',')):url.searchParams.delete(param));
+      for(const field of ['min','max'])applied[field]!==null?url.searchParams.set(field,String(applied[field])):url.searchParams.delete(field);
+      applied.sort?url.searchParams.set('sort',String(applied.sort)):url.searchParams.delete('sort');
+      history.replaceState(null,'',url);
+    }
+    function setControls(state){
+      controls.forEach(c=>c.checked=state[c.id.slice(0,2)].includes(valueOf(c)));
+      $('#pmin').value=state.min??'';$('#pmax').value=state.max??'';sort.selectedIndex=state.sort;
+    }
+    function reset(){
+      const state={sz:[],ty:[],fm:[],ht:[],st:[],min:null,max:null,sort:applied?.sort||0};
+      setControls(state);apply();
+    }
+    function clearError(){
+      $('#filter-error').hidden=true;
+      Object.values(fieldIds).forEach(id=>$(id).removeAttribute('aria-invalid'));
+    }
+    function setError(){
+      const el=$('#filter-error');
+      el.textContent='Въведете валидни неотрицателни цени. Минималната цена не може да надвишава максималната.';
+      el.hidden=false;
+      Object.values(fieldIds).forEach(id=>$(id).setAttribute('aria-invalid','true'));
+    }
+    function focusAfterChip(){ ($('#active-filters button')||sort).focus(); }
+    function showChips(){
+      chips.replaceChildren();
+      function chip(label,fn){
+        const b=make('button','filter-chip',label+' ×');b.type='button';b.setAttribute('aria-label','Премахни филтъра: '+label);b.addEventListener('click',fn);chips.append(b);
+      }
+      controls.filter(c=>applied[c.id.slice(0,2)].includes(valueOf(c))).forEach(c=>{
+        const key=c.id.slice(0,2),label=$('span',c.parentElement).textContent, value=valueOf(c);
+        chip(label,()=>{applied[key]=applied[key].filter(x=>x!==value);setControls(applied);apply();focusAfterChip();});
+      });
+      if(applied.min!==null||applied.max!==null){
+        chip((applied.min!==null?money(applied.min):'0 €')+' – '+(applied.max!==null?money(applied.max):'без максимум'),()=>{applied.min=null;applied.max=null;setControls(applied);apply();focusAfterChip();});
+      }
+      if(chips.children.length){
+        const resetButton=make('button','clear-filters-link','Изчисти всички');resetButton.type='button';resetButton.addEventListener('click',()=>{reset();focusAfterChip();});chips.append(resetButton);chips.hidden=false;
+      }else chips.hidden=true;
+      const n=Object.keys(mapping).reduce((total,k)=>total+applied[k].length,0)+(applied.min!==null||applied.max!==null?1:0);
+      filterToggle.textContent='Филтри'+(n?' ('+n+')':'');
+    }
+    function updateFacetCounts(state){
+      controls.forEach(c=>{
+        const key=c.id.slice(0,2), value=valueOf(c);
+        const n=offers({...state,[key]:[value]}).length;
+        let counter=$('.facet-count',c.parentElement);
+        if(!counter){counter=make('span','facet-count');counter.id='facet-count-'+c.id;c.setAttribute('aria-label',$('span',c.parentElement).textContent);c.setAttribute('aria-describedby',counter.id);c.parentElement.append(counter);}
+        counter.textContent=String(n);counter.setAttribute('aria-label',countText(n));
+        c.disabled=n===0&&!c.checked&&!state[key].includes(value);
+      });
+    }
+    function emptyState(){
+      const empty=make('div','catalog-empty'), heading=make('h2','',q?'Няма съвпадения за това търсене':'Няма продукти, отговарящи на избора');
+      const p=make('p','',q?'Опитайте по-кратко търсене или потърсете по вид продукт.':group==='unknown'?'Изберете друга категория.':'Променете или премахнете някой от филтрите.');
+      const paths=make('div','empty-actions');empty.append(heading,p,paths);
+      if(useFilters&&base.length){
+        const btn=make('button','button-116','Изчисти филтрите');btn.addEventListener('click',reset);paths.append(btn);
+      }
+      if(q){
+        const suggestions=[...new Set(terms(q).filter(t=>t.length>=3&&!/^\d/.test(t)).filter(t=>matchSearch(t).items.length))].slice(0,3);
+        suggestions.forEach(t=>{const a=make('a','link-072','Потърси „'+t+'“');a.href='category.html?q='+encodeURIComponent(t);paths.append(a);});
+      }
+      const all=make('a','link-084','Всички категории');all.href='categories.html';paths.append(all);
+      if(q){const guide=make('p','empty-hint','Например: диван, матрак 160/200, гардероб.');empty.append(guide);}
+      return empty;
+    }
+    function render(){
+      const items=offers(applied);
+      if(applied.sort===1)items.sort((a,b)=>a.offer.price-b.offer.price);
+      if(applied.sort===2)items.sort((a,b)=>b.offer.price-a.offer.price);
+      if(applied.sort===3)items.sort((a,b)=>discount(b.offer)-discount(a.offer));
+      grid.replaceChildren();
+      $('#catalog-count').textContent=countText(items.length);
+      const sizes=selectedSizes(applied);
+      $('#catalog-context').textContent=sizes.length?'Размер: '+sizes.join(', ')+' см':q?(match.approx&&base.length?'Близки съвпадения':'Резултати от каталога'):group==='offers'?'Намалени модели с текуща и предишна цена':'Цени в евро с ДДС';
+      if(items.length)items.forEach((x,i)=>grid.append(buildCard(x.p,x.offer,i<3)));
+      else grid.append(emptyState());
+      grid.setAttribute('aria-busy','false');
+      showChips();updateFacetCounts(applied);
+    }
+    function apply(){
+      const s=readState();
+      if(!valid(s)){setError();return false;}
+      clearError();applied=s;writeUrl();render();return true;
+    }
+    function showFilters(open){
+      filterToggle.setAttribute('aria-expanded',String(open));filters.classList.toggle('filters-open',open);
+    }
+    filterToggle.addEventListener('click',()=>showFilters(filterToggle.getAttribute('aria-expanded')!=='true'));
+    $('.button-116',filters).addEventListener('click',()=>{
+      if(apply()&&filterToggle.getAttribute('aria-expanded')==='true'){showFilters(false);filterToggle.focus();}
+    });
+    $('.button-117',filters).addEventListener('click',reset);
+    [$('#pmin'),$('#pmax')].forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();apply();}}));
+    controls.forEach(c=>c.addEventListener('change',()=>{const draft=readState();if(valid(draft))updateFacetCounts(draft);}));
+    sort.addEventListener('change',()=>{applied.sort=sort.selectedIndex;writeUrl();render();});
+    restore();applied=readState();
+    if(!valid(applied)){applied.min=null;applied.max=null;setControls(applied);}
     render();
   }
 
-  if($('#product-title')) {
-    var requested=params.get('product');
-    var prod=requested?products.find(function(p){return p.id===requested;}):products[0];
-    if(!prod) {
+  if($('#product-title')){
+    const requested=params.get('product'), p=requested?products.find(p=>p.id===requested):products[0];
+    if(!p){
       document.title='Продуктът не е намерен – Домора';
-      var main=$('main');main.innerHTML='<nav class="nav-100"><a class="link-006" href="index.html">Начало</a></nav><div class="catalog-empty"><h1>Продуктът не е намерен</h1><p>Разгледайте останалите продукти в каталога.</p><a class="link-084" href="categories.html">Всички категории</a></div>';
+      $('main').innerHTML='<nav class="nav-100"><a class="link-006" href="index.html">Начало</a></nav><div class="catalog-empty"><h1>Продуктът не е намерен</h1><p>Разгледайте останалите модели или опитайте с търсене.</p><a class="link-084" href="categories.html">Всички категории</a></div>';
       return;
     }
-    var isMattress=prod.category==='mattresses', isOriginal=prod.id==='pocket', hasSizes=!!prod.sizes;
-    markActive(prod.category==='accessories'?'all':prod.category);
-    var size=hasSizes&&prod.sizes.includes(params.get('size'))?params.get('size'):defaultVariant(prod);
-    document.title=prod.name+' – Домора';
-    $('#product-title').textContent=prod.name; $('#product-crumb').textContent=prod.name;
-    $('#product-cat').textContent=categories[prod.category]; $('#product-cat').href=categoryUrl(prod.category);
-    $('#product-stock').textContent=prod.order?'По поръчка: 10–15 дни':'В наличност';
-    $('#product-stock').classList.toggle('stock-order',!!prod.order);
-    if(prod.order) $('#product-delivery').textContent='Доставка: срок и цена след потвърждение';
-    var firmness={fm0:'мек',fm1:'среден',fm2:'твърд'};
-    var type={ty0:'Покет пружини',ty1:'Бонел пружини',ty2:'Пяна и мемори пяна',ty3:'Латекс и кокос'};
-    if(!isOriginal) {
-      $('#product-code').textContent='Код: DM-'+prod.id.toUpperCase();
-      $('#product-firmness').textContent=isMattress?'Твърдост: '+firmness[prod.firmness]:prod.info;
-      $('#product-sizes').hidden=!hasSizes;
-      $('#product-desc').textContent=prod.name+'. '+prod.info+'.';
-      $('#product-desc2').textContent='За подробности относно материалите, наличността и размерите се свържете с магазина.';
-      var specs=isMattress?[['Вид',type[prod.type]],['Твърдост',firmness[prod.firmness]],['Размери',prod.info],['Гаранция','2 години']]:[['Категория',categories[prod.category]],['Размер / комплект',prod.info],['Гаранция','2 години']];
+    markActive(p.category==='accessories'?'all':p.category,false);
+    let size=p.sizes?.includes(params.get('size'))?params.get('size'):defaultSize(p);
+    document.title=p.name+' – Домора';$('meta[name="description"]').content=p.description;
+    $('#product-title').textContent=p.name;$('#product-crumb').textContent=p.name;
+    $('#product-cat').textContent=categories[p.category];$('#product-cat').href=categoryUrl(p.category);
+    $('#product-code').textContent='Код: '+p.code;
+    $('#product-stock').textContent=p.order?'По поръчка · 10–15 дни':'В наличност';
+    $('#product-stock').classList.toggle('stock-order',!!p.order);
+    $('#product-firmness').hidden=true;
+    $('#product-sizes').hidden=!p.sizes;
+    $('#product-desc').textContent=p.description;
+    $('#product-desc2').textContent='Характеристиките и снимките са примерни. За точни размери, материали и наличност проверете информацията в магазина.';
+    $('#product-specs').replaceChildren();
+    function drawSpecs(){
       $('#product-specs').replaceChildren();
-      specs.forEach(function(pair){var tr=document.createElement('tr'),th=document.createElement('th'),td=document.createElement('td');th.scope='row';th.textContent=pair[0];td.textContent=pair[1];tr.append(th,td);$('#product-specs').append(tr);});
-      $('#product-thumbs').hidden=true;
-      $('#product-image').classList.remove('isolated-photo');
-      $('#product-image img').src='assets/images/'+prod.image+'.jpg';$('#product-image img').alt=prod.name;
-      $('#product-image').classList.toggle('sofa-photo',prod.category==='sofas');
-    } else {
-      $$('#product-thumbs > div').forEach(function(thumb){
-        var img=$('img',thumb),btn=document.createElement('button');btn.type='button';btn.className='thumbnail-control';btn.setAttribute('aria-label',img.alt);btn.setAttribute('aria-pressed',String(thumb.classList.contains('layout-132')));
-        thumb.parentNode.replaceChild(btn,thumb);btn.append(thumb);
-        btn.addEventListener('click',function(){
-          $('#product-image img').src=img.src;$('#product-image img').alt=img.alt;
-          $('#product-image').classList.toggle('isolated-photo',img.src.endsWith('/mattress.jpg'));
-          $$('.thumbnail-control').forEach(function(b){var on=b===btn;b.setAttribute('aria-pressed',String(on));b.firstElementChild.className=on?'layout-132':'layout-134';});
+      const specs={...p.specs};
+      if(size)specs['Избран размер']=size.replace('/',' × ')+' см';
+      for(const [label,value] of Object.entries(specs)){
+        const tr=make('tr'), th=make('th','',label), td=make('td','',value);
+        th.scope='row';tr.append(th,td);$('#product-specs').append(tr);
+      }
+    }
+    const photo=$('#product-image img');
+    function setImage(image,alt){
+      photo.src='assets/images/'+image+'.jpg';photo.alt=alt;
+      const dims=imageDimensions[image];if(dims){photo.width=dims[0];photo.height=dims[1];}
+      $('#product-image').classList.toggle('isolated-photo',image==='mattress');
+    }
+    setImage(p.image,'Илюстрация: '+p.name);
+    const thumbs=$('#product-thumbs');
+    if(p.id==='pocket'){
+      $$('#product-thumbs>div').forEach((thumb,i)=>{
+        const img=$('img',thumb), btn=make('button','thumbnail-control');
+        btn.type='button';btn.setAttribute('aria-label',['Основна илюстрация','Илюстрация на текстил','Илюстрация на слоеве пяна','Илюстрация в спалня'][i]);btn.setAttribute('aria-pressed',String(i===0));
+        thumb.replaceWith(btn);btn.append(thumb);
+        btn.addEventListener('click',()=>{
+          setImage(img.getAttribute('src').split('/').pop().replace('.jpg',''),img.alt);
+          $$('.thumbnail-control').forEach(b=>{b.setAttribute('aria-pressed',String(b===btn));b.firstElementChild.className=b===btn?'layout-132':'layout-134';});
         });
       });
-    }
+    }else thumbs.hidden=true;
+    const dialog=$('.image-dialog'), zoom=$('.photo-zoom');
+    zoom.addEventListener('click',()=>{
+      const img=$('img',dialog);img.src=photo.src;img.alt=photo.alt;
+      if(typeof dialog.showModal==='function')dialog.showModal();else window.open(photo.src,'_blank','noopener');
+    });
+    $('.dialog-close',dialog).addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+    dialog.addEventListener('close',()=>zoom.focus());
     function draw(){
-      var current=variantPrice(prod,size);
-      $('#p-price').textContent=money(current.price); $('#p-old').textContent=current.old?money(current.old):'';$('#p-old').parentElement.hidden=!current.old;
-      $('#product-discount').hidden=!current.old; if(current.old) $('#product-discount').textContent='−'+Math.round((1-current.price/current.old)*100)+'%';
-      $('#p-save').textContent=(current.old?'Спестявате '+money(current.old-current.price)+' · ':'')+(hasSizes?'цена за размер '+size+', с ДДС':'Цена с ДДС');
-      $('#p-installment').textContent=money(current.price/12);
-      $$('.szb').forEach(function(b){var on=b.dataset.size===size;b.setAttribute('aria-pressed',String(on));b.style.background=on?'#1d3557':'#ffffff';b.style.color=on?'#ffffff':'#222222';b.style.borderColor=on?'#1d3557':'#b5b5b5';});
-
+      const v=priceFor(p,size);
+      $('#p-price').textContent=money(v.price);$('#p-old').textContent=v.old?money(v.old):'';$('#p-old').parentElement.hidden=!v.old;
+      $('#product-discount').hidden=!v.old;$('#product-discount').textContent=v.old?'−'+discount(v)+'%':'';
+      $('#p-save').textContent=(v.old?'Спестявате '+money(v.old-v.price)+' · ':'')+'Цена с ДДС'+(size?' за '+size.replace('/',' × ')+' см':'');
+      $('#p-installment').textContent=money(v.price/12);
+      $$('.szb').forEach(b=>{b.hidden=!!p.sizes&&!p.sizes.includes(b.dataset.size);b.setAttribute('aria-pressed',String(b.dataset.size===size));});
+      drawSpecs();
     }
-    $$('.szb').forEach(function(b){b.addEventListener('click',function(){size=b.dataset.size;draw();});});
-    var relatedGroups={mattresses:['accessories','beds','mattresses'],beds:['mattresses','accessories','bedrooms'],bedrooms:['beds','wardrobes','mattresses'],sofas:['dining','wardrobes','bedrooms'],wardrobes:['bedrooms','beds','dining'],dining:['sofas','kitchens','wardrobes'],kids:['beds','mattresses','wardrobes'],kitchens:['dining','wardrobes','sofas'],accessories:['mattresses','beds','accessories']};
-    var ranked=products.filter(function(p){return p.id!==prod.id;}).sort(function(a,b){var groups=relatedGroups[prod.category]||[];function score(p){var i=groups.indexOf(p.category);return i<0?99:i;}return score(a)-score(b);});
-    ranked.slice(0,4).forEach(function(p){$('#related-grid').append(buildCard(p));});
+    $$('.szb').forEach(b=>b.addEventListener('click',()=>{
+      size=b.dataset.size;draw();
+      const url=new URL(location.href);url.searchParams.set('size',size);history.replaceState(null,'',url);
+    }));
+    const relatedGroups={mattresses:['accessories','beds','mattresses'],beds:['mattresses','accessories','bedrooms'],bedrooms:['beds','wardrobes','mattresses'],sofas:['dining','wardrobes','bedrooms'],wardrobes:['bedrooms','beds','dining'],dining:['sofas','kitchens','wardrobes'],kids:['beds','mattresses','wardrobes'],kitchens:['dining','wardrobes','sofas'],accessories:['mattresses','beds','accessories']};
+    const groupRank=relatedGroups[p.category]||[];
+    const ranked=products.filter(x=>x.id!==p.id&&groupRank.includes(x.category)).sort((a,b)=>groupRank.indexOf(a.category)-groupRank.indexOf(b.category)).slice(0,4);
+    $('#related-grid').replaceChildren(...ranked.map(x=>buildCard(x)));
+    $('#related-section').hidden=!ranked.length;
     draw();
   }
-  if($('#pg-home')) markActive('home');
-  if($('#pg-directory')) markActive('all');
 })();
