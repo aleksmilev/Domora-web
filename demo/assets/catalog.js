@@ -23,7 +23,23 @@ window.DOMORA = {
       "type": "ty0",
       "firmness": "fm1",
       "height": "ht1",
-      "order": false
+      "order": false,
+      "sizes": [
+        "82/190",
+        "90/200",
+        "120/200",
+        "140/200",
+        "160/200",
+        "180/200"
+      ],
+      "sizePrices": {
+        "82/190": 329,
+        "90/200": 359,
+        "120/200": 479,
+        "140/200": 539,
+        "160/200": 599,
+        "180/200": 669
+      }
     },
     {
       "id": "bonnell",
@@ -36,7 +52,15 @@ window.DOMORA = {
       "type": "ty1",
       "firmness": "fm1",
       "height": "ht0",
-      "order": false
+      "order": false,
+      "sizes": [
+        "82/190",
+        "90/200",
+        "120/200",
+        "140/200",
+        "160/200",
+        "180/200"
+      ]
     },
     {
       "id": "cold-foam",
@@ -49,7 +73,15 @@ window.DOMORA = {
       "type": "ty2",
       "firmness": "fm1",
       "height": "ht0",
-      "order": false
+      "order": false,
+      "sizes": [
+        "82/190",
+        "90/200",
+        "120/200",
+        "140/200",
+        "160/200",
+        "180/200"
+      ]
     },
     {
       "id": "coconut",
@@ -62,7 +94,15 @@ window.DOMORA = {
       "type": "ty3",
       "firmness": "fm2",
       "height": "ht1",
-      "order": false
+      "order": false,
+      "sizes": [
+        "82/190",
+        "90/200",
+        "120/200",
+        "140/200",
+        "160/200",
+        "180/200"
+      ]
     },
     {
       "id": "cool-memory",
@@ -75,7 +115,15 @@ window.DOMORA = {
       "type": "ty2",
       "firmness": "fm0",
       "height": "ht2",
-      "order": false
+      "order": false,
+      "sizes": [
+        "82/190",
+        "90/200",
+        "120/200",
+        "140/200",
+        "160/200",
+        "180/200"
+      ]
     },
     {
       "id": "pocket-topper",
@@ -88,7 +136,15 @@ window.DOMORA = {
       "type": "ty0",
       "firmness": "fm1",
       "height": "ht2",
-      "order": false
+      "order": false,
+      "sizes": [
+        "82/190",
+        "90/200",
+        "120/200",
+        "140/200",
+        "160/200",
+        "180/200"
+      ]
     },
     {
       "id": "basic-bonnell",
@@ -101,7 +157,15 @@ window.DOMORA = {
       "type": "ty1",
       "firmness": "fm1",
       "height": "ht0",
-      "order": false
+      "order": false,
+      "sizes": [
+        "82/190",
+        "90/200",
+        "120/200",
+        "140/200",
+        "160/200",
+        "180/200"
+      ]
     },
     {
       "id": "latex",
@@ -114,7 +178,15 @@ window.DOMORA = {
       "type": "ty3",
       "firmness": "fm1",
       "height": "ht0",
-      "order": false
+      "order": false,
+      "sizes": [
+        "82/190",
+        "90/200",
+        "120/200",
+        "140/200",
+        "160/200",
+        "180/200"
+      ]
     },
     {
       "id": "guest-foam",
@@ -127,7 +199,15 @@ window.DOMORA = {
       "type": "ty2",
       "firmness": "fm0",
       "height": "ht0",
-      "order": false
+      "order": false,
+      "sizes": [
+        "82/190",
+        "90/200",
+        "120/200",
+        "140/200",
+        "160/200",
+        "180/200"
+      ]
     },
     {
       "id": "topper",
@@ -140,7 +220,15 @@ window.DOMORA = {
       "type": "ty2",
       "firmness": "fm0",
       "height": "ht0",
-      "order": false
+      "order": false,
+      "sizes": [
+        "82/190",
+        "90/200",
+        "120/200",
+        "140/200",
+        "160/200",
+        "180/200"
+      ]
     },
     {
       "id": "storage-bed",
@@ -162,7 +250,7 @@ window.DOMORA = {
       "image": "sofa",
       "price": 679.15,
       "old": 799,
-      "info": "По поръчка: 10–15 дни",
+      "info": "Разтегателен механизъм и ракла",
       "type": null,
       "firmness": null,
       "height": null,
@@ -231,7 +319,15 @@ window.DOMORA = {
       "type": null,
       "firmness": null,
       "height": null,
-      "order": false
+      "order": false,
+      "sizes": [
+        "82/190",
+        "90/200",
+        "120/200",
+        "140/200",
+        "160/200",
+        "180/200"
+      ]
     },
     {
       "id": "pillow",
@@ -245,6 +341,37 @@ window.DOMORA = {
       "firmness": null,
       "height": null,
       "order": false
+    },
+    {
+      "id": "kids-room",
+      "category": "kids",
+      "name": "Комплект за детска стая с легло и бюро",
+      "image": "kids",
+      "price": 599,
+      "old": null,
+      "info": "Легло, бюро и етажерки",
+      "order": true
+    },
+    {
+      "id": "modern-kitchen",
+      "category": "kitchens",
+      "name": "Модулна кухня в бяло",
+      "image": "kitchen",
+      "price": 899,
+      "old": null,
+      "info": "Горни и долни шкафове",
+      "order": true
     }
-  ]
+  ],
+  "categoryImages": {
+    "mattresses": "mattress",
+    "beds": "bed",
+    "bedrooms": "bedroom",
+    "sofas": "sofa",
+    "wardrobes": "wardrobe",
+    "dining": "dining",
+    "kids": "kids",
+    "kitchens": "kitchen",
+    "accessories": "pillows"
+  }
 };
