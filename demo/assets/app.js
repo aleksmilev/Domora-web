@@ -49,6 +49,7 @@
     return v ? {...v,from:!!p.sizes && !fixed && !sizes.length && min===null && max===null} : null;
   }
   function markActive(key, currentPage=true) {
+    if(!admin&&key&&!$$('[data-category]').some(a=>a.dataset.category===key)){key='all';currentPage=false;}
     $$('[data-category]').forEach(a=>{
       const active=a.dataset.category===key;
       a.classList.toggle('nav-active',active);
@@ -78,7 +79,7 @@
     if(params.has('q'))search.value=params.get('q');
     search.form.addEventListener('submit',e=>{
       search.value=search.value.trim();
-      if(!search.value){e.preventDefault();location.href=admin?admin.withPreview('/admin/categories/'):'categories.html';}
+      if(!search.value){e.preventDefault();location.href=admin?'/admin/categories/':'categories.html';}
     });
   }
 
@@ -160,7 +161,7 @@
     const base=q?match.items:products.filter(p=>group==='offers'?!!p.old&&(!params.get('group')||inCategory(p,params.get('group'))):inCategory(p,group));
     const title=q?'Резултати за „'+q+'“':group==='offers'?(params.get('group')==='mattresses'?'Намалени матраци':'Промоции'):group==='unknown'?'Категорията не е намерена':categories[group];
     $('#catalog-title').textContent=title;$('#category-crumb').textContent=q?'Търсене':title;document.title=title+' – Домора';
-    if(!q)markActive(group==='accessories'?'all':group,group!=='accessories');
+    if(!q)markActive(group);
     const filters=$('#catalog-filters'), filterToggle=$('.mobile-filter-toggle'), sort=$('#srt'), chips=$('#active-filters');
     const useMattress = base.length>0&&base.every(p=>inCategory(p,'mattresses'));
     const useFilters=base.length>0;
@@ -303,7 +304,7 @@
       $('main').innerHTML='<nav class="nav-100"><a class="link-006" href="index.html">Начало</a></nav><div class="catalog-empty"><h1>Продуктът не е намерен</h1><p>Разгледайте останалите модели или опитайте с търсене.</p><a class="link-084" href="categories.html">Всички категории</a></div>';
       return;
     }
-    markActive(p.category==='accessories'?'all':p.category,false);
+    markActive(p.category,false);
     let size=p.sizes?.includes(params.get('size'))?params.get('size'):defaultSize(p);
     document.title=p.name+' – Домора';$('meta[name="description"]').content=p.description;
     $('#product-title').textContent=p.name;$('#product-crumb').textContent=p.name;
