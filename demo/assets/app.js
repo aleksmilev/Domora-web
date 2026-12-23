@@ -78,7 +78,7 @@
     if(params.has('q'))search.value=params.get('q');
     search.form.addEventListener('submit',e=>{
       search.value=search.value.trim();
-      if(!search.value){e.preventDefault();location.href=admin?'/admin/categories/':'categories.html';}
+      if(!search.value){e.preventDefault();location.href=admin?admin.withPreview('/admin/categories/'):'categories.html';}
     });
   }
 
@@ -106,8 +106,8 @@
   }
   const featured=$('#home-offers'), popular=$('#home-mattresses');
   if(featured){
-    featured.replaceChildren(...['pocket','storage-bed','corner-sofa','sliding-wardrobe'].map(id=>products.find(p=>p.id===id)).filter(Boolean).map(p=>buildCard(p,p.id==='pocket'?offerFor(p,[],null,null,'160/200'):offerFor(p))));
-    popular.replaceChildren(...['bonnell','cold-foam','coconut','topper'].map(id=>products.find(p=>p.id===id)).filter(Boolean).map(p=>buildCard(p)));
+    featured.replaceChildren(...(admin?admin.state.home.featured:['pocket','storage-bed','corner-sofa','sliding-wardrobe']).map(id=>products.find(p=>p.id===id)).filter(Boolean).map(p=>buildCard(p,p.id==='pocket'?offerFor(p,[],null,null,'160/200'):offerFor(p))));
+    popular.replaceChildren(...(admin?admin.state.home.popular:['bonnell','cold-foam','coconut','topper']).map(id=>products.find(p=>p.id===id)).filter(Boolean).map(p=>buildCard(p)));
     markActive('home');
   }
   if($('#pg-directory')){
@@ -154,7 +154,7 @@
   const grid=$('#catalog-grid');
   if(grid){
     const q=(params.get('q')||'').trim();
-    let group=params.get('category')||'mattresses';
+    let group=params.get('category')||(admin?Object.keys(categories)[0]:'mattresses');
     if(!Object.hasOwn(categories,group)&&group!=='offers')group='unknown';
     const match=q?matchSearch(q):null;
     const base=q?match.items:products.filter(p=>group==='offers'?!!p.old&&(!params.get('group')||inCategory(p,params.get('group'))):inCategory(p,group));
@@ -307,7 +307,7 @@
     let size=p.sizes?.includes(params.get('size'))?params.get('size'):defaultSize(p);
     document.title=p.name+' – Домора';$('meta[name="description"]').content=p.description;
     $('#product-title').textContent=p.name;$('#product-crumb').textContent=p.name;
-    $('#product-cat').textContent=admin&&p.adminModel&&!p.adminModel.memberships.length?'Без категория':categories[p.category];$('#product-cat').href=admin&&p.adminModel&&!p.adminModel.memberships.length?'/admin/categories/':categoryUrl(p.category);
+    $('#product-cat').textContent=admin&&!p.category?'Без категория':categories[p.category];$('#product-cat').href=admin&&!p.category?'/admin/categories/':categoryUrl(p.category);
     $('#product-code').textContent='Код: '+p.code;
     $('#product-stock').textContent=p.order?'По поръчка · 10–15 дни':'В наличност';
     $('#product-stock').classList.toggle('stock-order',!!p.order);
