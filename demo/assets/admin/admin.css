@@ -1,0 +1,192 @@
+/* The customer layout remains the visual source of truth. */
+.admin-view { --admin-navy:#1d3557; --admin-border:#d4dce6; --admin-muted:#576579; }
+.admin-view [hidden], .admin-portal [hidden] {display:none!important}
+.admin-toolbar {background:#182c49;color:#fff;min-height:48px;display:flex;align-items:center;font-size:.875rem;position:sticky;top:0;z-index:90}
+.admin-toolbar-inner {width:min(1272px,calc(100% - 32px));margin:auto;display:flex;align-items:center;gap:14px;min-height:48px;flex-wrap:wrap}
+.admin-brand {display:flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap}
+.admin-mode {font-size:.75rem;color:#c5d4e5;border-left:1px solid #536781;padding-left:14px}
+.admin-toolbar-actions {margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.admin-toolbar a,.admin-toolbar button {font:inherit;color:white;text-decoration:none;background:transparent;border:0;display:inline-flex;align-items:center;gap:6px;padding:8px;min-height:38px;cursor:pointer}
+.admin-toolbar a:hover,.admin-toolbar button:hover {background:#2b4668}
+.admin-icon {width:17px;height:17px;flex:0 0 17px;display:inline-block;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.admin-icon-btn {display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:32px;height:32px;min-width:32px;border:1px solid #97a8be;background:#fff;color:#1d3557;border-radius:4px;cursor:pointer;padding:0;box-shadow:0 1px 3px #162b4620;z-index:5}
+.admin-icon-btn:hover {background:#ebf1f8;border-color:#1d3557}
+.admin-icon-btn.danger {color:#b71931}
+.admin-icon-btn.save {color:#167443}
+.admin-edit-host {position:relative!important}
+.admin-overlay {position:absolute!important;top:8px;right:8px;z-index:6}
+.admin-overlay:hover {outline:1px solid #1d3557}
+.admin-editable {display:inline-flex;align-items:flex-start;gap:5px;max-width:100%;min-width:0;vertical-align:middle}
+.admin-editable .admin-value {min-width:0;overflow-wrap:anywhere}
+.admin-editable .admin-icon-btn {width:25px;height:25px;min-width:25px;box-shadow:none;background:#fff}
+.admin-editable .admin-icon {width:14px;height:14px;flex-basis:14px}
+.admin-editable.admin-block {display:flex;width:100%;align-items:flex-start;}
+.admin-editable.admin-block>.admin-value {flex:1}
+.admin-editable.is-editing {width:100%;align-items:flex-start}
+.admin-inline-controls {display:flex;gap:5px;align-items:flex-start;flex:1;min-width:0;flex-wrap:wrap}
+.admin-inline-controls input,.admin-inline-controls textarea {flex:1;min-width:65px;max-width:100%;font:inherit;font-size:1rem;color:#202b3b;border:1px solid #97a8be;border-radius:3px;padding:6px 8px;line-height:1.4;background:white}
+.admin-inline-controls textarea {resize:vertical;min-height:90px}
+.admin-inline-error {font:500 .8rem/1.3 "Open Sans",sans-serif;color:#b71931;width:100%}
+.admin-view .footer-085 .admin-value {color:inherit}
+.admin-view .footer-085 .layout-087 {min-width:0}
+.admin-view .layout-031 {z-index:2}
+.admin-view .layout-029 > .admin-overlay {z-index:5}
+.admin-view .text-039 .admin-editable {max-width:100%}
+.admin-view .layout-031 .admin-editable {width:100%}
+.admin-view .layout-031 .admin-inline-controls {flex-wrap:wrap}
+.admin-view .layout-031 .admin-inline-controls input {width:100%;flex-basis:100%}
+.admin-view .layout-029:has(.is-editing) {min-height:490px}
+.admin-view .layout-043 .admin-editable {max-width:100%}
+.admin-view .layout-135 .admin-product-button {width:100%;justify-content:center;min-height:48px}
+.admin-view .admin-product-button {display:inline-flex;align-items:center;gap:9px;padding:11px 16px;font-weight:700;border-radius:4px;border:2px solid #1d3557;color:#1d3557;background:#fff;cursor:pointer}
+.admin-product-button:hover {background:#edf3fa}
+.admin-view .catalogue-card {position:relative}
+.admin-view .catalogue-card .admin-overlay {right:10px;top:10px}
+.admin-view .admin-category-heading {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.admin-view .admin-category-heading h1 {margin:0}
+.admin-view .category-directory .admin-overlay,.admin-view .layout-049 .admin-overlay {top:8px;right:8px}
+.admin-view .info-copy .admin-editable {width:100%}
+.admin-view .info-copy .admin-editable .admin-value {flex:1}
+.admin-view .info-copy .admin-editable .admin-icon-btn {margin-left:auto}
+.admin-view .info-copy .admin-editable .admin-value p {margin:0}
+.admin-view .info-copy .admin-editable .admin-value {white-space:pre-wrap}
+.admin-view .admin-editable .admin-value {white-space:pre-wrap}
+.admin-dialog {font-family:"Open Sans",sans-serif;color:#263444;border:1px solid #d5dce6;border-radius:8px;padding:0;width:min(760px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 40px);overflow:hidden;background:white;box-shadow:0 16px 75px #10243b40}
+.admin-dialog::backdrop {background:#101d31a8}
+.admin-dialog.admin-wide {width:min(900px,calc(100vw - 32px))}
+.admin-dialog.admin-small {width:min(500px,calc(100vw - 32px))}
+.admin-dialog form {display:flex;flex-direction:column;max-height:calc(100dvh - 44px);margin:0}
+.admin-modal-head {display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--admin-border);gap:10px;flex-shrink:0}
+.admin-modal-head h2 {margin:0;font:700 1.45rem/1.25 "Roboto Condensed","Open Sans",sans-serif;color:#192f50}
+.admin-modal-body {padding:22px 24px;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:16px}
+.admin-modal-foot {padding:14px 24px;border-top:1px solid var(--admin-border);display:flex;justify-content:flex-end;align-items:center;gap:10px;background:#fff;flex-shrink:0;flex-wrap:wrap}
+.admin-button {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 16px;cursor:pointer;font:600 .875rem/1.4 "Open Sans",sans-serif;border:1px solid #aebaca;border-radius:4px;color:#1d3557;background:white;text-decoration:none}
+.admin-button:hover {background:#eff4fa}
+.admin-button.primary {background:#1d3557;border-color:#1d3557;color:#fff}
+.admin-button.primary:hover {background:#29486f}
+.admin-button.danger {background:#b71931;border-color:#b71931;color:white}
+.admin-button:disabled {opacity:.55;cursor:not-allowed}
+.admin-field {display:flex;flex-direction:column;gap:6px;min-width:0;font-size:.875rem}
+.admin-field>span:first-child {font-weight:600;color:#263444}
+.admin-field input:not([type=checkbox]),.admin-field textarea,.admin-field select,.admin-control {width:100%;min-width:0;border:1px solid #b7c2cf;border-radius:4px;font:400 .9375rem/1.45 "Open Sans",sans-serif;padding:9px 11px;background:white;color:#1c2938;box-sizing:border-box}
+.admin-field textarea {resize:vertical;min-height:105px}
+.admin-field input:focus,.admin-field textarea:focus,.admin-field select:focus,.admin-control:focus {outline:2px solid #294e7a;outline-offset:1px}
+.admin-field input[type=checkbox] {width:18px;height:18px;accent-color:#1d3557}
+.admin-field small,.admin-hint {font-size:.8125rem;color:#59697a;line-height:1.5}
+.admin-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.admin-grid.three {grid-template-columns:repeat(3,minmax(0,1fr))}
+.admin-grid .full {grid-column:1/-1}
+.admin-check {display:flex;align-items:center;gap:8px;font-size:.875rem;cursor:pointer;min-height:32px}
+.admin-check input {width:18px;height:18px;accent-color:#1d3557}
+.admin-modal-section {border:1px solid #d9e0e8;border-radius:5px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.admin-modal-section h3 {font-size:1rem;margin:0;color:#1d3557}
+.admin-modal-section p {margin:0}
+.admin-section-title {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.admin-section-title h3 {font-size:1rem;margin:0;color:#1d3557}
+.admin-error {color:#a01329;background:#fff0f2;border-left:3px solid #b71931;padding:10px 12px;font-size:.875rem;line-height:1.45;margin:0}
+.admin-status {color:#425267;font-size:.825rem}
+.admin-toast {position:fixed;bottom:22px;right:22px;max-width:min(420px,calc(100vw - 32px));background:#182f4a;color:white;padding:13px 17px;box-shadow:0 8px 30px #1a304a30;border-radius:5px;z-index:150;font-size:.875rem;display:flex;gap:12px;align-items:center}
+.admin-toast .admin-icon {color:#a9e3bf}
+.admin-tabs {display:flex;gap:0;overflow:auto;flex-shrink:0;border-bottom:1px solid #d9e1eb;padding:0 24px;background:#f8fafc}
+.admin-tabs button {white-space:nowrap;padding:13px 14px;border:0;background:transparent;border-bottom:3px solid transparent;font:600 .875rem "Open Sans",sans-serif;color:#536478;cursor:pointer}
+.admin-tabs button[aria-selected=true] {border-bottom-color:#1d3557;color:#1d3557;background:white}
+.admin-tab-panel {display:flex;flex-direction:column;gap:16px}
+.admin-image-preview {width:100%;aspect-ratio:16/9;object-fit:contain;background:#f2f4f6;display:block;border:1px solid #dce1e7;border-radius:4px}
+.admin-image-row {display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:center}
+.admin-image-row img {width:130px;aspect-ratio:4/3;object-fit:contain;background:#f3f5f8;border:1px solid #dce1e7;border-radius:4px}
+.admin-image-row .admin-field {gap:8px}
+.admin-upload {padding:20px;border:2px dashed #b6c4d5;border-radius:5px;text-align:center;background:#f8fafc;display:flex;align-items:center;flex-direction:column;gap:9px;cursor:pointer}
+.admin-upload:hover,.admin-upload.drag {border-color:#1d3557;background:#edf3fa}
+.admin-upload input {max-width:100%;font-size:.875rem}
+.admin-upload .admin-icon {width:30px;height:30px;flex-basis:30px}
+.admin-list {border:1px solid #d9e1eb;border-radius:5px;overflow:auto;max-height:280px}
+.admin-list-row {display:flex;gap:12px;align-items:center;padding:10px;border-bottom:1px solid #e6eaf0;font-size:.875rem}
+.admin-list-row:last-child {border-bottom:0}
+.admin-list-row img {width:57px;height:48px;object-fit:cover;background:#f3f5f7;border-radius:3px}
+.admin-list-row .admin-row-text {flex:1;min-width:0}
+.admin-list-row input {width:18px;height:18px;accent-color:#1d3557}
+.admin-list-row strong {display:block;font-weight:600}
+.admin-list-row small {display:block;color:#667587;font-size:.75rem}
+.admin-price-preview {background:#f2f4f7;border:1px solid #dce2e9;padding:16px;display:flex;flex-direction:column;gap:4px;border-radius:4px}
+.admin-price-preview strong {font:700 1.8rem "Roboto Condensed",sans-serif;color:#bc1230}
+.admin-price-preview s {color:#536478;margin-left:10px}
+.admin-price-preview .admin-price-badge {align-self:flex-start;background:#bc1230;color:#fff;font-weight:700;padding:4px 8px;border-radius:2px;font-size:.875rem}
+.admin-variant-row {display:flex;flex-direction:column;gap:10px;border:1px solid #d9e1eb;border-radius:5px;padding:12px}
+.admin-row-actions {display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.admin-spec-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 32px;gap:8px;align-items:center}
+.admin-spec-row input {min-width:0}
+.admin-confirm-copy {margin:0;line-height:1.6;font-size:.9375rem}
+.admin-portal {font-family:"Open Sans",sans-serif;background:#f0f3f7;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;color:#263444}
+.admin-portal-card {width:min(420px,100%);background:#fff;border:1px solid #d8e0e9;border-radius:8px;padding:32px;display:flex;flex-direction:column;gap:20px}
+.admin-portal-logo {text-align:center;line-height:1.1}
+.admin-portal-logo strong {display:block;font:800 2.45rem "Roboto Condensed",sans-serif;letter-spacing:2px;color:#1d3557}
+.admin-portal-logo span {display:block;font-size:.75rem;letter-spacing:2px;font-weight:700;color:#c8102e}
+.admin-portal-card h1 {margin:0;font:700 1.55rem "Roboto Condensed",sans-serif;text-align:center;color:#1d3557}
+.admin-portal-card form {display:flex;flex-direction:column;gap:16px}
+.admin-password {position:relative;display:flex;align-items:center}
+.admin-password input {padding-right:44px!important}
+.admin-password button {position:absolute;right:5px;border:0;background:transparent;box-shadow:none}
+.admin-portal-note {font-size:.8125rem;line-height:1.5;color:#59697a;margin:0;text-align:center}
+.admin-portal-card .admin-portal-demo {text-align:center;min-height:42px}
+.admin-view :focus-visible,.admin-portal :focus-visible {outline:3px solid #4977ac;outline-offset:3px}
+@media(max-width:700px){
+ .admin-toolbar{position:relative}
+ .admin-toolbar-inner{width:calc(100% - 24px);gap:4px 10px;padding:5px 0}
+ .admin-mode{border:0;padding:0;font-size:.72rem}
+ .admin-toolbar-actions{width:100%;margin-left:0;justify-content:space-between}
+ .admin-toolbar a,.admin-toolbar button{min-height:38px;padding:5px 3px;font-size:.78rem}
+ .admin-view .layout-029:has(.is-editing){min-height:430px}
+ .admin-view .admin-icon-btn{min-width:34px;width:34px;height:34px}
+ .admin-view .admin-editable .admin-icon-btn{min-width:28px;width:28px;height:28px}
+ .admin-dialog,.admin-dialog.admin-wide,.admin-dialog.admin-small{width:calc(100vw - 20px);max-height:calc(100dvh - 20px)}
+ .admin-dialog form{max-height:calc(100dvh - 24px)}
+ .admin-modal-head,.admin-modal-body,.admin-modal-foot{padding:14px}
+ .admin-tabs{padding:0 6px}
+ .admin-tabs button{padding:12px 10px;font-size:.82rem}
+ .admin-grid,.admin-grid.three{grid-template-columns:1fr}
+ .admin-image-row{grid-template-columns:100px minmax(0,1fr)}
+ .admin-image-row img{width:100px}
+ .admin-spec-row{grid-template-columns:1fr 32px}
+ .admin-spec-row input:first-child{grid-column:1/-1}
+ .admin-portal-card{padding:24px}
+}
+.admin-category-card-wrap{position:relative;display:flex;min-width:0;height:100%}
+.admin-category-card-wrap>a{width:100%;height:100%}
+.admin-link-box{position:relative!important}
+.admin-stretched-link{position:absolute!important;inset:0;z-index:1}
+.admin-link-box .admin-editable{position:relative;z-index:3}
+.admin-link-box .text-039{z-index:2}
+.admin-link-box .text-039 .admin-editable{position:relative;z-index:4}
+.admin-link-box .text-039 .admin-value{white-space:normal}
+.admin-link-box .text-016{z-index:2}
+.admin-link-box .admin-overlay{z-index:5}
+.admin-info-image{position:relative}
+.admin-info-image img{display:block;width:100%}
+.admin-view .layout-031>.admin-editable{width:auto}
+.admin-view .layout-031 .link-035 + .admin-editable{position:absolute;bottom:24px;right:5px;width:auto}
+.admin-view .layout-031 .link-035 + .admin-editable.is-editing{position:relative;bottom:auto;right:auto;width:100%}
+.admin-view .layout-031 .text-032 .admin-icon-btn{color:#1d3557}
+.admin-view .layout-031 .text-032 .admin-value{color:white;white-space:normal}
+.admin-view .admin-inline-controls input,.admin-view .admin-inline-controls textarea{white-space:normal;text-transform:none;text-align:left;letter-spacing:normal}
+.admin-view .layout-043 .admin-stretched-link{z-index:1}
+.admin-view .layout-043 .admin-editable{z-index:2}
+.admin-view .storefront-contact .admin-editable{z-index:3}
+.admin-view .storefront-contact .mobile-contact-label{position:relative;z-index:2;pointer-events:none}
+.admin-view .storefront-contact .admin-value{white-space:nowrap}
+.admin-view .layout-087 .admin-editable{width:100%}
+.admin-view .layout-087 .admin-editable .admin-value{flex:1}
+.admin-modal-body > * {flex-shrink:0}
+.admin-list {min-height:110px;max-height:270px;flex-shrink:0}
+.admin-dialog .admin-category-picker .admin-image-preview {max-height:200px;aspect-ratio:auto}
+.admin-dialog .admin-category-picker .admin-upload {padding:12px}
+.admin-dialog .admin-image-preview {max-height:330px}
+.admin-dialog .admin-variant-row .admin-price-preview {padding:10px}
+.admin-upload input::file-selector-button {color:#1d3557;background:#fff;border:1px solid #aebaca;border-radius:4px;padding:7px 10px;font:600 .85rem "Open Sans",sans-serif;cursor:pointer}
+.admin-view .admin-inline-controls input[type=date]{min-width:145px;font-size:.875rem}
+.admin-view .layout-031 .text-032 .is-editing{color:#202b3b}
+.admin-portal,.admin-portal *{box-sizing:border-box}
+.admin-portal{margin:0}
+.admin-portal-card{max-width:100%}
+.admin-view .admin-link-box .admin-value{cursor:default}
+.admin-action-short{display:none}
+@media(max-width:700px){.admin-toolbar-actions{flex-wrap:nowrap;gap:7px}.admin-action-full{display:none}.admin-action-short{display:inline}.admin-toolbar-actions a,.admin-toolbar-actions button{white-space:nowrap;min-width:0;gap:5px}}
