@@ -1,0 +1,1654 @@
+{
+  "prices": [
+    {
+      "slug": "pocket",
+      "size": null,
+      "price": 44925,
+      "old": 59900
+    },
+    {
+      "slug": "pocket",
+      "size": "82/190",
+      "price": 24675,
+      "old": 32900
+    },
+    {
+      "slug": "pocket",
+      "size": "90/200",
+      "price": 26925,
+      "old": 35900
+    },
+    {
+      "slug": "pocket",
+      "size": "120/200",
+      "price": 35925,
+      "old": 47900
+    },
+    {
+      "slug": "pocket",
+      "size": "140/200",
+      "price": 40425,
+      "old": 53900
+    },
+    {
+      "slug": "pocket",
+      "size": "160/200",
+      "price": 44925,
+      "old": 59900
+    },
+    {
+      "slug": "pocket",
+      "size": "180/200",
+      "price": 50175,
+      "old": 66900
+    },
+    {
+      "slug": "bonnell",
+      "size": null,
+      "price": 15500,
+      "old": null
+    },
+    {
+      "slug": "bonnell",
+      "size": "82/190",
+      "price": 15500,
+      "old": null
+    },
+    {
+      "slug": "bonnell",
+      "size": "90/200",
+      "price": 16740,
+      "old": null
+    },
+    {
+      "slug": "bonnell",
+      "size": "120/200",
+      "price": 19220,
+      "old": null
+    },
+    {
+      "slug": "bonnell",
+      "size": "140/200",
+      "price": 21235,
+      "old": null
+    },
+    {
+      "slug": "bonnell",
+      "size": "160/200",
+      "price": 22940,
+      "old": null
+    },
+    {
+      "slug": "bonnell",
+      "size": "180/200",
+      "price": 25575,
+      "old": null
+    },
+    {
+      "slug": "cold-foam",
+      "size": null,
+      "price": 19100,
+      "old": null
+    },
+    {
+      "slug": "cold-foam",
+      "size": "82/190",
+      "price": 19100,
+      "old": null
+    },
+    {
+      "slug": "cold-foam",
+      "size": "90/200",
+      "price": 20628,
+      "old": null
+    },
+    {
+      "slug": "cold-foam",
+      "size": "120/200",
+      "price": 23684,
+      "old": null
+    },
+    {
+      "slug": "cold-foam",
+      "size": "140/200",
+      "price": 26167,
+      "old": null
+    },
+    {
+      "slug": "cold-foam",
+      "size": "160/200",
+      "price": 28268,
+      "old": null
+    },
+    {
+      "slug": "cold-foam",
+      "size": "180/200",
+      "price": 31515,
+      "old": null
+    },
+    {
+      "slug": "coconut",
+      "size": null,
+      "price": 31700,
+      "old": null
+    },
+    {
+      "slug": "coconut",
+      "size": "82/190",
+      "price": 31700,
+      "old": null
+    },
+    {
+      "slug": "coconut",
+      "size": "90/200",
+      "price": 34236,
+      "old": null
+    },
+    {
+      "slug": "coconut",
+      "size": "120/200",
+      "price": 39308,
+      "old": null
+    },
+    {
+      "slug": "coconut",
+      "size": "140/200",
+      "price": 43429,
+      "old": null
+    },
+    {
+      "slug": "coconut",
+      "size": "160/200",
+      "price": 46916,
+      "old": null
+    },
+    {
+      "slug": "coconut",
+      "size": "180/200",
+      "price": 52305,
+      "old": null
+    },
+    {
+      "slug": "cool-memory",
+      "size": null,
+      "price": 22960,
+      "old": 28700
+    },
+    {
+      "slug": "cool-memory",
+      "size": "82/190",
+      "price": 22960,
+      "old": 28700
+    },
+    {
+      "slug": "cool-memory",
+      "size": "90/200",
+      "price": 24797,
+      "old": 30996
+    },
+    {
+      "slug": "cool-memory",
+      "size": "120/200",
+      "price": 28470,
+      "old": 35588
+    },
+    {
+      "slug": "cool-memory",
+      "size": "140/200",
+      "price": 31455,
+      "old": 39319
+    },
+    {
+      "slug": "cool-memory",
+      "size": "160/200",
+      "price": 33981,
+      "old": 42476
+    },
+    {
+      "slug": "cool-memory",
+      "size": "180/200",
+      "price": 37884,
+      "old": 47355
+    },
+    {
+      "slug": "pocket-topper",
+      "size": null,
+      "price": 35300,
+      "old": null
+    },
+    {
+      "slug": "pocket-topper",
+      "size": "82/190",
+      "price": 35300,
+      "old": null
+    },
+    {
+      "slug": "pocket-topper",
+      "size": "90/200",
+      "price": 38124,
+      "old": null
+    },
+    {
+      "slug": "pocket-topper",
+      "size": "120/200",
+      "price": 43772,
+      "old": null
+    },
+    {
+      "slug": "pocket-topper",
+      "size": "140/200",
+      "price": 48361,
+      "old": null
+    },
+    {
+      "slug": "pocket-topper",
+      "size": "160/200",
+      "price": 52244,
+      "old": null
+    },
+    {
+      "slug": "pocket-topper",
+      "size": "180/200",
+      "price": 58245,
+      "old": null
+    },
+    {
+      "slug": "basic-bonnell",
+      "size": null,
+      "price": 10100,
+      "old": null
+    },
+    {
+      "slug": "basic-bonnell",
+      "size": "82/190",
+      "price": 10100,
+      "old": null
+    },
+    {
+      "slug": "basic-bonnell",
+      "size": "90/200",
+      "price": 10908,
+      "old": null
+    },
+    {
+      "slug": "basic-bonnell",
+      "size": "120/200",
+      "price": 12524,
+      "old": null
+    },
+    {
+      "slug": "basic-bonnell",
+      "size": "140/200",
+      "price": 13837,
+      "old": null
+    },
+    {
+      "slug": "basic-bonnell",
+      "size": "160/200",
+      "price": 14948,
+      "old": null
+    },
+    {
+      "slug": "basic-bonnell",
+      "size": "180/200",
+      "price": 16665,
+      "old": null
+    },
+    {
+      "slug": "latex",
+      "size": null,
+      "price": 32900,
+      "old": null
+    },
+    {
+      "slug": "latex",
+      "size": "82/190",
+      "price": 32900,
+      "old": null
+    },
+    {
+      "slug": "latex",
+      "size": "90/200",
+      "price": 35532,
+      "old": null
+    },
+    {
+      "slug": "latex",
+      "size": "120/200",
+      "price": 40796,
+      "old": null
+    },
+    {
+      "slug": "latex",
+      "size": "140/200",
+      "price": 45073,
+      "old": null
+    },
+    {
+      "slug": "latex",
+      "size": "160/200",
+      "price": 48692,
+      "old": null
+    },
+    {
+      "slug": "latex",
+      "size": "180/200",
+      "price": 54285,
+      "old": null
+    },
+    {
+      "slug": "guest-foam",
+      "size": null,
+      "price": 7700,
+      "old": null
+    },
+    {
+      "slug": "guest-foam",
+      "size": "82/190",
+      "price": 7700,
+      "old": null
+    },
+    {
+      "slug": "guest-foam",
+      "size": "90/200",
+      "price": 8316,
+      "old": null
+    },
+    {
+      "slug": "guest-foam",
+      "size": "120/200",
+      "price": 9548,
+      "old": null
+    },
+    {
+      "slug": "guest-foam",
+      "size": "140/200",
+      "price": 10549,
+      "old": null
+    },
+    {
+      "slug": "guest-foam",
+      "size": "160/200",
+      "price": 11396,
+      "old": null
+    },
+    {
+      "slug": "guest-foam",
+      "size": "180/200",
+      "price": 12705,
+      "old": null
+    },
+    {
+      "slug": "topper",
+      "size": null,
+      "price": 8300,
+      "old": null
+    },
+    {
+      "slug": "topper",
+      "size": "82/190",
+      "price": 8300,
+      "old": null
+    },
+    {
+      "slug": "topper",
+      "size": "90/200",
+      "price": 8964,
+      "old": null
+    },
+    {
+      "slug": "topper",
+      "size": "120/200",
+      "price": 10292,
+      "old": null
+    },
+    {
+      "slug": "topper",
+      "size": "140/200",
+      "price": 11371,
+      "old": null
+    },
+    {
+      "slug": "topper",
+      "size": "160/200",
+      "price": 12284,
+      "old": null
+    },
+    {
+      "slug": "topper",
+      "size": "180/200",
+      "price": 13695,
+      "old": null
+    },
+    {
+      "slug": "storage-bed",
+      "size": null,
+      "price": 39120,
+      "old": 48900
+    },
+    {
+      "slug": "corner-sofa",
+      "size": null,
+      "price": 67915,
+      "old": 79900
+    },
+    {
+      "slug": "sliding-wardrobe",
+      "size": null,
+      "price": 46320,
+      "old": 57900
+    },
+    {
+      "slug": "bedroom-set",
+      "size": null,
+      "price": 74900,
+      "old": null
+    },
+    {
+      "slug": "dining-set",
+      "size": null,
+      "price": 39900,
+      "old": null
+    },
+    {
+      "slug": "slatted-base",
+      "size": null,
+      "price": 12900,
+      "old": null
+    },
+    {
+      "slug": "protector",
+      "size": null,
+      "price": 2900,
+      "old": null
+    },
+    {
+      "slug": "protector",
+      "size": "82/190",
+      "price": 2900,
+      "old": null
+    },
+    {
+      "slug": "protector",
+      "size": "90/200",
+      "price": 3132,
+      "old": null
+    },
+    {
+      "slug": "protector",
+      "size": "120/200",
+      "price": 3596,
+      "old": null
+    },
+    {
+      "slug": "protector",
+      "size": "140/200",
+      "price": 3973,
+      "old": null
+    },
+    {
+      "slug": "protector",
+      "size": "160/200",
+      "price": 4292,
+      "old": null
+    },
+    {
+      "slug": "protector",
+      "size": "180/200",
+      "price": 4785,
+      "old": null
+    },
+    {
+      "slug": "pillow",
+      "size": null,
+      "price": 2880,
+      "old": 3600
+    },
+    {
+      "slug": "kids-room",
+      "size": null,
+      "price": 59900,
+      "old": null
+    },
+    {
+      "slug": "modern-kitchen",
+      "size": null,
+      "price": 89900,
+      "old": null
+    }
+  ],
+  "searches": [
+    {
+      "q": "матрак",
+      "ids": [
+        "pocket",
+        "bonnell",
+        "cold-foam",
+        "coconut",
+        "cool-memory",
+        "pocket-topper",
+        "basic-bonnell",
+        "latex",
+        "guest-foam",
+        "topper",
+        "storage-bed",
+        "slatted-base",
+        "protector"
+      ],
+      "approx": false,
+      "sizeQuery": []
+    },
+    {
+      "q": "Матраци",
+      "ids": [
+        "pocket",
+        "bonnell",
+        "cold-foam",
+        "coconut",
+        "cool-memory",
+        "pocket-topper",
+        "basic-bonnell",
+        "latex",
+        "guest-foam",
+        "topper",
+        "storage-bed",
+        "slatted-base",
+        "protector"
+      ],
+      "approx": false,
+      "sizeQuery": []
+    },
+    {
+      "q": "канапе",
+      "ids": [
+        "corner-sofa"
+      ],
+      "approx": false,
+      "sizeQuery": []
+    },
+    {
+      "q": "софа",
+      "ids": [
+        "corner-sofa"
+      ],
+      "approx": false,
+      "sizeQuery": []
+    },
+    {
+      "q": "топер",
+      "ids": [
+        "pocket-topper",
+        "topper"
+      ],
+      "approx": false,
+      "sizeQuery": []
+    },
+    {
+      "q": "мемори",
+      "ids": [
+        "pocket",
+        "cool-memory",
+        "topper",
+        "pillow"
+      ],
+      "approx": false,
+      "sizeQuery": []
+    },
+    {
+      "q": "DM-MAT-024",
+      "ids": [
+        "pocket"
+      ],
+      "approx": false,
+      "sizeQuery": []
+    },
+    {
+      "q": "dm-mat-024",
+      "ids": [
+        "pocket"
+      ],
+      "approx": false,
+      "sizeQuery": []
+    },
+    {
+      "q": "матрак 160х200",
+      "ids": [
+        "pocket",
+        "bonnell",
+        "cold-foam",
+        "coconut",
+        "cool-memory",
+        "pocket-topper",
+        "basic-bonnell",
+        "latex",
+        "guest-foam",
+        "topper",
+        "storage-bed",
+        "slatted-base",
+        "protector"
+      ],
+      "approx": false,
+      "sizeQuery": [
+        "160/200"
+      ]
+    },
+    {
+      "q": "матрак 160x200",
+      "ids": [
+        "pocket",
+        "bonnell",
+        "cold-foam",
+        "coconut",
+        "cool-memory",
+        "pocket-topper",
+        "basic-bonnell",
+        "latex",
+        "guest-foam",
+        "topper",
+        "storage-bed",
+        "slatted-base",
+        "protector"
+      ],
+      "approx": false,
+      "sizeQuery": [
+        "160/200"
+      ]
+    },
+    {
+      "q": "160*200",
+      "ids": [
+        "pocket",
+        "bonnell",
+        "cold-foam",
+        "coconut",
+        "cool-memory",
+        "pocket-topper",
+        "basic-bonnell",
+        "latex",
+        "guest-foam",
+        "topper",
+        "storage-bed",
+        "bedroom-set",
+        "slatted-base",
+        "protector"
+      ],
+      "approx": false,
+      "sizeQuery": [
+        "160/200"
+      ]
+    },
+    {
+      "q": "160 × 200",
+      "ids": [
+        "pocket",
+        "bonnell",
+        "cold-foam",
+        "coconut",
+        "cool-memory",
+        "pocket-topper",
+        "basic-bonnell",
+        "latex",
+        "guest-foam",
+        "topper",
+        "storage-bed",
+        "bedroom-set",
+        "slatted-base",
+        "protector"
+      ],
+      "approx": false,
+      "sizeQuery": [
+        "160/200"
+      ]
+    },
+    {
+      "q": "гардероб",
+      "ids": [
+        "sliding-wardrobe",
+        "bedroom-set"
+      ],
+      "approx": false,
+      "sizeQuery": []
+    },
+    {
+      "q": "гардероби",
+      "ids": [
+        "sliding-wardrobe",
+        "bedroom-set"
+      ],
+      "approx": false,
+      "sizeQuery": []
+    },
+    {
+      "q": "латексов",
+      "ids": [
+        "coconut",
+        "latex"
+      ],
+      "approx": false,
+      "sizeQuery": []
+    },
+    {
+      "q": "покетт",
+      "ids": [
+        "pocket",
+        "pocket-topper"
+      ],
+      "approx": true,
+      "sizeQuery": []
+    },
+    {
+      "q": "матракк",
+      "ids": [
+        "pocket",
+        "bonnell",
+        "cold-foam",
+        "coconut",
+        "cool-memory",
+        "pocket-topper",
+        "basic-bonnell",
+        "latex",
+        "guest-foam",
+        "topper",
+        "storage-bed",
+        "slatted-base",
+        "protector"
+      ],
+      "approx": true,
+      "sizeQuery": []
+    },
+    {
+      "q": "детски",
+      "ids": [
+        "kids-room"
+      ],
+      "approx": false,
+      "sizeQuery": []
+    },
+    {
+      "q": "кухненски",
+      "ids": [
+        "modern-kitchen"
+      ],
+      "approx": false,
+      "sizeQuery": []
+    },
+    {
+      "q": "възглавници",
+      "ids": [
+        "pillow"
+      ],
+      "approx": false,
+      "sizeQuery": []
+    },
+    {
+      "q": "несъществуващо",
+      "ids": [],
+      "approx": true,
+      "sizeQuery": []
+    },
+    {
+      "q": "",
+      "ids": [
+        "pocket",
+        "bonnell",
+        "cold-foam",
+        "coconut",
+        "cool-memory",
+        "pocket-topper",
+        "basic-bonnell",
+        "latex",
+        "guest-foam",
+        "topper",
+        "storage-bed",
+        "corner-sofa",
+        "sliding-wardrobe",
+        "bedroom-set",
+        "dining-set",
+        "slatted-base",
+        "protector",
+        "pillow",
+        "kids-room",
+        "modern-kitchen"
+      ],
+      "approx": false,
+      "sizeQuery": []
+    },
+    {
+      "q": "диван сив",
+      "ids": [],
+      "approx": true,
+      "sizeQuery": []
+    }
+  ],
+  "listings": [
+    {
+      "case": "category=mattresses",
+      "ids": [
+        "pocket",
+        "bonnell",
+        "cold-foam",
+        "coconut",
+        "cool-memory",
+        "pocket-topper",
+        "basic-bonnell",
+        "latex",
+        "guest-foam"
+      ],
+      "offers": [
+        {
+          "slug": "pocket",
+          "size": "82/190",
+          "price": 24675,
+          "old": 32900,
+          "from": true
+        },
+        {
+          "slug": "bonnell",
+          "size": "82/190",
+          "price": 15500,
+          "old": null,
+          "from": true
+        },
+        {
+          "slug": "cold-foam",
+          "size": "82/190",
+          "price": 19100,
+          "old": null,
+          "from": true
+        },
+        {
+          "slug": "coconut",
+          "size": "82/190",
+          "price": 31700,
+          "old": null,
+          "from": true
+        },
+        {
+          "slug": "cool-memory",
+          "size": "82/190",
+          "price": 22960,
+          "old": 28700,
+          "from": true
+        },
+        {
+          "slug": "pocket-topper",
+          "size": "82/190",
+          "price": 35300,
+          "old": null,
+          "from": true
+        },
+        {
+          "slug": "basic-bonnell",
+          "size": "82/190",
+          "price": 10100,
+          "old": null,
+          "from": true
+        },
+        {
+          "slug": "latex",
+          "size": "82/190",
+          "price": 32900,
+          "old": null,
+          "from": true
+        },
+        {
+          "slug": "guest-foam",
+          "size": "82/190",
+          "price": 7700,
+          "old": null,
+          "from": true
+        }
+      ],
+      "facetCounts": {
+        "sz0": 9,
+        "sz1": 9,
+        "sz2": 9,
+        "sz3": 9,
+        "sz4": 9,
+        "sz5": 9,
+        "ty0": 2,
+        "ty1": 2,
+        "ty2": 3,
+        "ty3": 2,
+        "fm0": 2,
+        "fm1": 6,
+        "fm2": 1,
+        "ht0": 5,
+        "ht1": 2,
+        "ht2": 2,
+        "st0": 9,
+        "st1": 0
+      }
+    },
+    {
+      "case": "category=mattresses&size=160/200",
+      "ids": [
+        "pocket",
+        "bonnell",
+        "cold-foam",
+        "coconut",
+        "cool-memory",
+        "pocket-topper",
+        "basic-bonnell",
+        "latex",
+        "guest-foam"
+      ],
+      "offers": [
+        {
+          "slug": "pocket",
+          "size": "160/200",
+          "price": 44925,
+          "old": 59900,
+          "from": false
+        },
+        {
+          "slug": "bonnell",
+          "size": "160/200",
+          "price": 22940,
+          "old": null,
+          "from": false
+        },
+        {
+          "slug": "cold-foam",
+          "size": "160/200",
+          "price": 28268,
+          "old": null,
+          "from": false
+        },
+        {
+          "slug": "coconut",
+          "size": "160/200",
+          "price": 46916,
+          "old": null,
+          "from": false
+        },
+        {
+          "slug": "cool-memory",
+          "size": "160/200",
+          "price": 33981,
+          "old": 42476,
+          "from": false
+        },
+        {
+          "slug": "pocket-topper",
+          "size": "160/200",
+          "price": 52244,
+          "old": null,
+          "from": false
+        },
+        {
+          "slug": "basic-bonnell",
+          "size": "160/200",
+          "price": 14948,
+          "old": null,
+          "from": false
+        },
+        {
+          "slug": "latex",
+          "size": "160/200",
+          "price": 48692,
+          "old": null,
+          "from": false
+        },
+        {
+          "slug": "guest-foam",
+          "size": "160/200",
+          "price": 11396,
+          "old": null,
+          "from": false
+        }
+      ],
+      "facetCounts": {
+        "sz0": 9,
+        "sz1": 9,
+        "sz2": 9,
+        "sz3": 9,
+        "sz4": 9,
+        "sz5": 9,
+        "ty0": 2,
+        "ty1": 2,
+        "ty2": 3,
+        "ty3": 2,
+        "fm0": 2,
+        "fm1": 6,
+        "fm2": 1,
+        "ht0": 5,
+        "ht1": 2,
+        "ht2": 2,
+        "st0": 9,
+        "st1": 0
+      }
+    },
+    {
+      "case": "category=mattresses&type=ty0,ty2&sort=1",
+      "ids": [
+        "guest-foam",
+        "cold-foam",
+        "cool-memory",
+        "pocket",
+        "pocket-topper"
+      ],
+      "offers": [
+        {
+          "slug": "guest-foam",
+          "size": "82/190",
+          "price": 7700,
+          "old": null,
+          "from": true
+        },
+        {
+          "slug": "cold-foam",
+          "size": "82/190",
+          "price": 19100,
+          "old": null,
+          "from": true
+        },
+        {
+          "slug": "cool-memory",
+          "size": "82/190",
+          "price": 22960,
+          "old": 28700,
+          "from": true
+        },
+        {
+          "slug": "pocket",
+          "size": "82/190",
+          "price": 24675,
+          "old": 32900,
+          "from": true
+        },
+        {
+          "slug": "pocket-topper",
+          "size": "82/190",
+          "price": 35300,
+          "old": null,
+          "from": true
+        }
+      ],
+      "facetCounts": {
+        "sz0": 5,
+        "sz1": 5,
+        "sz2": 5,
+        "sz3": 5,
+        "sz4": 5,
+        "sz5": 5,
+        "ty0": 2,
+        "ty1": 2,
+        "ty2": 3,
+        "ty3": 2,
+        "fm0": 2,
+        "fm1": 3,
+        "fm2": 0,
+        "ht0": 2,
+        "ht1": 1,
+        "ht2": 2,
+        "st0": 5,
+        "st1": 0
+      }
+    },
+    {
+      "case": "category=mattresses&firmness=fm1&height=ht0",
+      "ids": [
+        "bonnell",
+        "cold-foam",
+        "basic-bonnell",
+        "latex"
+      ],
+      "offers": [
+        {
+          "slug": "bonnell",
+          "size": "82/190",
+          "price": 15500,
+          "old": null,
+          "from": true
+        },
+        {
+          "slug": "cold-foam",
+          "size": "82/190",
+          "price": 19100,
+          "old": null,
+          "from": true
+        },
+        {
+          "slug": "basic-bonnell",
+          "size": "82/190",
+          "price": 10100,
+          "old": null,
+          "from": true
+        },
+        {
+          "slug": "latex",
+          "size": "82/190",
+          "price": 32900,
+          "old": null,
+          "from": true
+        }
+      ],
+      "facetCounts": {
+        "sz0": 4,
+        "sz1": 4,
+        "sz2": 4,
+        "sz3": 4,
+        "sz4": 4,
+        "sz5": 4,
+        "ty0": 0,
+        "ty1": 2,
+        "ty2": 1,
+        "ty3": 1,
+        "fm0": 1,
+        "fm1": 4,
+        "fm2": 0,
+        "ht0": 4,
+        "ht1": 1,
+        "ht2": 1,
+        "st0": 4,
+        "st1": 0
+      }
+    },
+    {
+      "case": "category=mattresses&min=200&max=400&sort=2",
+      "ids": [
+        "pocket-topper",
+        "latex",
+        "coconut",
+        "pocket",
+        "cool-memory",
+        "bonnell",
+        "cold-foam"
+      ],
+      "offers": [
+        {
+          "slug": "pocket-topper",
+          "size": "82/190",
+          "price": 35300,
+          "old": null,
+          "from": false
+        },
+        {
+          "slug": "latex",
+          "size": "82/190",
+          "price": 32900,
+          "old": null,
+          "from": false
+        },
+        {
+          "slug": "coconut",
+          "size": "82/190",
+          "price": 31700,
+          "old": null,
+          "from": false
+        },
+        {
+          "slug": "pocket",
+          "size": "82/190",
+          "price": 24675,
+          "old": 32900,
+          "from": false
+        },
+        {
+          "slug": "cool-memory",
+          "size": "82/190",
+          "price": 22960,
+          "old": 28700,
+          "from": false
+        },
+        {
+          "slug": "bonnell",
+          "size": "140/200",
+          "price": 21235,
+          "old": null,
+          "from": false
+        },
+        {
+          "slug": "cold-foam",
+          "size": "90/200",
+          "price": 20628,
+          "old": null,
+          "from": false
+        }
+      ],
+      "facetCounts": {
+        "sz0": 5,
+        "sz1": 6,
+        "sz2": 4,
+        "sz3": 3,
+        "sz4": 3,
+        "sz5": 3,
+        "ty0": 2,
+        "ty1": 1,
+        "ty2": 2,
+        "ty3": 2,
+        "fm0": 1,
+        "fm1": 5,
+        "fm2": 1,
+        "ht0": 3,
+        "ht1": 2,
+        "ht2": 2,
+        "st0": 7,
+        "st1": 0
+      }
+    },
+    {
+      "case": "category=offers",
+      "ids": [
+        "pocket",
+        "cool-memory",
+        "storage-bed",
+        "corner-sofa",
+        "sliding-wardrobe",
+        "pillow"
+      ],
+      "offers": [
+        {
+          "slug": "pocket",
+          "size": "82/190",
+          "price": 24675,
+          "old": 32900,
+          "from": true
+        },
+        {
+          "slug": "cool-memory",
+          "size": "82/190",
+          "price": 22960,
+          "old": 28700,
+          "from": true
+        },
+        {
+          "slug": "storage-bed",
+          "size": null,
+          "price": 39120,
+          "old": 48900,
+          "from": false
+        },
+        {
+          "slug": "corner-sofa",
+          "size": null,
+          "price": 67915,
+          "old": 79900,
+          "from": false
+        },
+        {
+          "slug": "sliding-wardrobe",
+          "size": null,
+          "price": 46320,
+          "old": 57900,
+          "from": false
+        },
+        {
+          "slug": "pillow",
+          "size": null,
+          "price": 2880,
+          "old": 3600,
+          "from": false
+        }
+      ],
+      "facetCounts": {
+        "st0": 5,
+        "st1": 1
+      }
+    },
+    {
+      "case": "category=offers&group=mattresses",
+      "ids": [
+        "pocket",
+        "cool-memory"
+      ],
+      "offers": [
+        {
+          "slug": "pocket",
+          "size": "82/190",
+          "price": 24675,
+          "old": 32900,
+          "from": true
+        },
+        {
+          "slug": "cool-memory",
+          "size": "82/190",
+          "price": 22960,
+          "old": 28700,
+          "from": true
+        }
+      ],
+      "facetCounts": {
+        "sz0": 2,
+        "sz1": 2,
+        "sz2": 2,
+        "sz3": 2,
+        "sz4": 2,
+        "sz5": 2,
+        "ty0": 1,
+        "ty1": 0,
+        "ty2": 1,
+        "ty3": 0,
+        "fm0": 1,
+        "fm1": 1,
+        "fm2": 0,
+        "ht0": 0,
+        "ht1": 1,
+        "ht2": 1,
+        "st0": 2,
+        "st1": 0
+      }
+    },
+    {
+      "case": "category=accessories",
+      "ids": [
+        "topper",
+        "slatted-base",
+        "protector",
+        "pillow"
+      ],
+      "offers": [
+        {
+          "slug": "topper",
+          "size": "82/190",
+          "price": 8300,
+          "old": null,
+          "from": true
+        },
+        {
+          "slug": "slatted-base",
+          "size": null,
+          "price": 12900,
+          "old": null,
+          "from": false
+        },
+        {
+          "slug": "protector",
+          "size": "82/190",
+          "price": 2900,
+          "old": null,
+          "from": true
+        },
+        {
+          "slug": "pillow",
+          "size": null,
+          "price": 2880,
+          "old": 3600,
+          "from": false
+        }
+      ],
+      "facetCounts": {
+        "st0": 4,
+        "st1": 0
+      }
+    },
+    {
+      "case": "category=sofas",
+      "ids": [
+        "corner-sofa"
+      ],
+      "offers": [
+        {
+          "slug": "corner-sofa",
+          "size": null,
+          "price": 67915,
+          "old": 79900,
+          "from": false
+        }
+      ],
+      "facetCounts": {
+        "st0": 0,
+        "st1": 1
+      }
+    },
+    {
+      "case": "q=матрак 160/200&sort=3",
+      "ids": [
+        "pocket",
+        "cool-memory",
+        "storage-bed",
+        "bonnell",
+        "cold-foam",
+        "coconut",
+        "pocket-topper",
+        "basic-bonnell",
+        "latex",
+        "guest-foam",
+        "topper",
+        "slatted-base",
+        "protector"
+      ],
+      "offers": [
+        {
+          "slug": "pocket",
+          "size": "160/200",
+          "price": 44925,
+          "old": 59900,
+          "from": false
+        },
+        {
+          "slug": "cool-memory",
+          "size": "160/200",
+          "price": 33981,
+          "old": 42476,
+          "from": false
+        },
+        {
+          "slug": "storage-bed",
+          "size": null,
+          "price": 39120,
+          "old": 48900,
+          "from": false
+        },
+        {
+          "slug": "bonnell",
+          "size": "160/200",
+          "price": 22940,
+          "old": null,
+          "from": false
+        },
+        {
+          "slug": "cold-foam",
+          "size": "160/200",
+          "price": 28268,
+          "old": null,
+          "from": false
+        },
+        {
+          "slug": "coconut",
+          "size": "160/200",
+          "price": 46916,
+          "old": null,
+          "from": false
+        },
+        {
+          "slug": "pocket-topper",
+          "size": "160/200",
+          "price": 52244,
+          "old": null,
+          "from": false
+        },
+        {
+          "slug": "basic-bonnell",
+          "size": "160/200",
+          "price": 14948,
+          "old": null,
+          "from": false
+        },
+        {
+          "slug": "latex",
+          "size": "160/200",
+          "price": 48692,
+          "old": null,
+          "from": false
+        },
+        {
+          "slug": "guest-foam",
+          "size": "160/200",
+          "price": 11396,
+          "old": null,
+          "from": false
+        },
+        {
+          "slug": "topper",
+          "size": "160/200",
+          "price": 12284,
+          "old": null,
+          "from": false
+        },
+        {
+          "slug": "slatted-base",
+          "size": null,
+          "price": 12900,
+          "old": null,
+          "from": false
+        },
+        {
+          "slug": "protector",
+          "size": "160/200",
+          "price": 4292,
+          "old": null,
+          "from": false
+        }
+      ],
+      "facetCounts": {
+        "st0": 13,
+        "st1": 0
+      }
+    },
+    {
+      "case": "category=mattresses&stock=st1",
+      "ids": [],
+      "offers": [],
+      "facetCounts": {
+        "sz0": 0,
+        "sz1": 0,
+        "sz2": 0,
+        "sz3": 0,
+        "sz4": 0,
+        "sz5": 0,
+        "ty0": 0,
+        "ty1": 0,
+        "ty2": 0,
+        "ty3": 0,
+        "fm0": 0,
+        "fm1": 0,
+        "fm2": 0,
+        "ht0": 0,
+        "ht1": 0,
+        "ht2": 0,
+        "st0": 9,
+        "st1": 0
+      }
+    }
+  ],
+  "related": {
+    "pocket": [
+      "topper",
+      "slatted-base",
+      "protector",
+      "pillow"
+    ],
+    "bonnell": [
+      "topper",
+      "slatted-base",
+      "protector",
+      "pillow"
+    ],
+    "cold-foam": [
+      "topper",
+      "slatted-base",
+      "protector",
+      "pillow"
+    ],
+    "coconut": [
+      "topper",
+      "slatted-base",
+      "protector",
+      "pillow"
+    ],
+    "cool-memory": [
+      "topper",
+      "slatted-base",
+      "protector",
+      "pillow"
+    ],
+    "pocket-topper": [
+      "topper",
+      "slatted-base",
+      "protector",
+      "pillow"
+    ],
+    "basic-bonnell": [
+      "topper",
+      "slatted-base",
+      "protector",
+      "pillow"
+    ],
+    "latex": [
+      "topper",
+      "slatted-base",
+      "protector",
+      "pillow"
+    ],
+    "guest-foam": [
+      "topper",
+      "slatted-base",
+      "protector",
+      "pillow"
+    ],
+    "topper": [
+      "pocket",
+      "bonnell",
+      "cold-foam",
+      "coconut"
+    ],
+    "storage-bed": [
+      "pocket",
+      "bonnell",
+      "cold-foam",
+      "coconut"
+    ],
+    "corner-sofa": [
+      "dining-set",
+      "sliding-wardrobe",
+      "bedroom-set"
+    ],
+    "sliding-wardrobe": [
+      "bedroom-set",
+      "storage-bed",
+      "dining-set"
+    ],
+    "bedroom-set": [
+      "storage-bed",
+      "sliding-wardrobe",
+      "pocket",
+      "bonnell"
+    ],
+    "dining-set": [
+      "corner-sofa",
+      "modern-kitchen",
+      "sliding-wardrobe"
+    ],
+    "slatted-base": [
+      "pocket",
+      "bonnell",
+      "cold-foam",
+      "coconut"
+    ],
+    "protector": [
+      "pocket",
+      "bonnell",
+      "cold-foam",
+      "coconut"
+    ],
+    "pillow": [
+      "pocket",
+      "bonnell",
+      "cold-foam",
+      "coconut"
+    ],
+    "kids-room": [
+      "storage-bed",
+      "pocket",
+      "bonnell",
+      "cold-foam"
+    ],
+    "modern-kitchen": [
+      "dining-set",
+      "sliding-wardrobe",
+      "corner-sofa"
+    ]
+  }
+}
