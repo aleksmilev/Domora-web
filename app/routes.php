@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use App\Controllers\Admin\AuthController;
 use App\Controllers\Api\CartApi;
 use App\Controllers\Api\OrderApi;
 use App\Controllers\Store\CatalogController;
@@ -30,6 +31,15 @@ return static function (Router $r): void {
 
     $r->post('/api/cart/quote', [CartApi::class, 'quote'], ['sameOrigin', 'json:16384']);
     $r->post('/api/orders', [OrderApi::class, 'create'], ['sameOrigin', 'json:32768']);
+
+    // Admin auth (stage 06).
+    $r->get('/admin/portal', [AuthController::class, 'portalForm'], ['session']);
+    $r->post('/admin/portal', [AuthController::class, 'portalSubmit'], ['session', 'sameOrigin', 'csrf']);
+    $r->get('/admin/2fa', [AuthController::class, 'twoFactorForm'], ['session']);
+    $r->post('/admin/2fa', [AuthController::class, 'twoFactorSubmit'], ['session', 'sameOrigin', 'csrf']);
+    $r->get('/admin/2fa/setup', [AuthController::class, 'setupForm'], ['session']);
+    $r->post('/admin/2fa/setup', [AuthController::class, 'setupSubmit'], ['session', 'sameOrigin', 'csrf']);
+    $r->post('/admin/logout', [AuthController::class, 'logout'], ['session', 'sameOrigin', 'csrf']);
 
     // Legacy demo URLs (stage 04).
     $r->get('/index.html', [LegacyRedirectController::class, 'home']);

@@ -269,6 +269,15 @@ final class Kernel
                 $c->get(Clock::class),
             );
         });
+        $c->set(Crypto::class, static function (): Crypto {
+            return new Crypto((string) config('security.app_key'));
+        });
+        $c->set(\App\Services\LoginThrottle::class, static function ($c): \App\Services\LoginThrottle {
+            return new \App\Services\LoginThrottle(
+                $c->get(Database::class),
+                $c->get(Clock::class),
+            );
+        });
         $c->set('App\\Core\\View', static function (): object {
             $class = 'App\\Core\\View';
             return new $class(APP_ROOT . '/app/Views');

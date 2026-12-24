@@ -16,11 +16,14 @@ abstract class HttpTestCase extends DatabaseTestCase
     /** @var array<string, string> */
     private array $cookies = [];
 
+    private string $clientIp = '127.0.0.1';
+
     public function setUp(): void
     {
         // Fresh kernel each HTTP test so routes like /_boom do not leak.
         new Kernel();
         parent::setUp();
+        $this->clientIp = '127.0.0.1';
     }
 
     /** @param array<string, string> $headers */
@@ -55,6 +58,12 @@ abstract class HttpTestCase extends DatabaseTestCase
         return $this;
     }
 
+    protected function withIp(string $ip): static
+    {
+        $this->clientIp = $ip;
+        return $this;
+    }
+
     protected function clock(string $isoUtc): void
     {
         $fixed = new DateTimeImmutable($isoUtc, new DateTimeZone('UTC'));
@@ -63,7 +72,34 @@ abstract class HttpTestCase extends DatabaseTestCase
             Clock::class,
             static fn (): Clock => new Clock($fixed)
         );
-        // Rebuild Auth so it picks up the new Clock instance.
+        // Rebuild clock-dependent services so they pick up the new Clock.
+        if ($container->has(\App\Models\AdminUserRepository::class)) {
+            $container->set(
+                \App\Models\AdminUserRepository::class,
+                static fn ($c) => new \App\Models\AdminUserRepository(
+                    $c->get(\App\Core\Database::class),
+                    $c->get(Clock::class),
+                )
+            );
+        }
+        if ($container->has(\App\Models\AuditLog::class)) {
+            $container->set(
+                \App\Models\AuditLog::class,
+                static fn ($c) => new \App\Models\AuditLog(
+                    $c->get(\App\Core\Database::class),
+                    $c->get(Clock::class),
+                )
+            );
+        }
+        if ($container->has(\App\Services\LoginThrottle::class)) {
+            $container->set(
+                \App\Services\LoginThrottle::class,
+                static fn ($c) => new \App\Services\LoginThrottle(
+                    $c->get(\App\Core\Database::class),
+                    $c->get(Clock::class),
+                )
+            );
+        }
         if ($container->has(Auth::class)) {
             $container->set(Auth::class, static function ($c): Auth {
                 return new Auth(
@@ -100,7 +136,7 @@ abstract class HttpTestCase extends DatabaseTestCase
         $server = [
             'REQUEST_METHOD' => $method,
             'REQUEST_URI' => $uri,
-            'REMOTE_ADDR' => '127.0.0.1',
+            'REMOTE_ADDR' => $this->clientIp,
         ];
         if (isset($headers['Content-Type'])) {
             $server['CONTENT_TYPE'] = $headers['Content-Type'];

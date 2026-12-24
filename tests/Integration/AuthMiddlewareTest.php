@@ -58,6 +58,7 @@ final class AuthMiddlewareTest extends HttpTestCase
     {
         $userId = $this->createUser();
         $this->clock('2026-01-01T10:00:00Z');
+        $this->users = Kernel::instance()->container()->get(AdminUserRepository::class);
         $this->loginUser($userId);
 
         $this->get('/admin/_me')->assertStatus(200)->assertSee((string) $userId);
@@ -70,6 +71,7 @@ final class AuthMiddlewareTest extends HttpTestCase
     {
         $userId = $this->createUser();
         $this->clock('2026-01-01T00:00:00Z');
+        $this->users = Kernel::instance()->container()->get(AdminUserRepository::class);
         $this->loginUser($userId);
 
         // Keep activity every hour for 12 hours.
@@ -86,9 +88,13 @@ final class AuthMiddlewareTest extends HttpTestCase
     {
         $userId = $this->createUser();
         $this->clock('2026-01-01T10:00:00Z');
+        $this->users = Kernel::instance()->container()->get(AdminUserRepository::class);
         $this->loginUser($userId);
         $this->get('/admin/_me')->assertStatus(200);
 
+        // Advance the clock so password_changed_at differs from the session value.
+        $this->clock('2026-01-01T10:00:01Z');
+        $this->users = Kernel::instance()->container()->get(AdminUserRepository::class);
         $this->users->updatePassword($userId, Passwords::hash('brand-new-password-1'));
 
         $this->get('/admin/_me')->assertRedirect('/admin/portal?next=%2Fadmin%2F_me');
@@ -98,6 +104,7 @@ final class AuthMiddlewareTest extends HttpTestCase
     {
         $userId = $this->createUser();
         $this->clock('2026-01-01T10:00:00Z');
+        $this->users = Kernel::instance()->container()->get(AdminUserRepository::class);
         $this->loginUser($userId);
         $this->get('/admin/_me')->assertStatus(200);
 
