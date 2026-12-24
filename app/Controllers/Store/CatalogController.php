@@ -8,6 +8,8 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Models\CatalogRepository;
 use App\Services\Listing;
+use App\Services\ListingQuery;
+use App\Services\ListingResult;
 use App\Services\StorePage;
 
 final class CatalogController
@@ -51,33 +53,86 @@ final class CatalogController
     public function category(Request $request): Response
     {
         $slug = (string) ($request->attributes['slug'] ?? '');
-        $snapshot = $this->catalog->activeSnapshot();
-        $category = $snapshot->categoryBySlug($slug);
-        $listing = new Listing($snapshot, $this->clock->todaySofia());
-        $items = [];
-        if ($category !== null) {
-            $categoryId = (int) $category['id'];
-            foreach ($snapshot->products() as $product) {
-                if (!$snapshot->inCategory($product, $categoryId)) {
-                    continue;
-                }
-                $offer = $listing->offerFor($product);
-                if ($offer === null) {
-                    continue;
-                }
-                $items[] = ['product' => $product, 'offer' => $offer];
-            }
+        $query = ListingQuery::fromQuery($request->queryAll(), 'category', $slug);
+        return $this->renderListing($request, $query, $slug);
+    }
+
+    public function promotions(Request $request): Response
+    {
+        $query = ListingQuery::fromQuery($request->queryAll(), 'offers', null);
+        return $this->renderListing($request, $query, 'offers');
+    }
+
+    public function search(Request $request): Response
+    {
+        $rawQ = $request->query('q');
+        $q = is_string($rawQ) ? trim($rawQ) : '';
+        if ($q === '') {
+            return Response::redirect('/categories', 302);
         }
+        $query = ListingQuery::fromQuery($request->queryAll(), 'search', null);
+        return $this->renderListing($request, $query, null);
+    }
+
+    private function renderListing(Request $request, ListingQuery $query, ?string $navActive): Response
+    {
+        $snapshot = $this->catalog->activeSnapshot();
+        $listing = new Listing($snapshot, $this->clock->todaySofia());
+        $result = $listing->build($query);
+
+        $formAction = match ($query->mode) {
+            'search' => '/search',
+            'offers' => '/promotions',
+            default => $query->categorySlug !== null
+                ? '/category/' . $query->categorySlug
+                : '/categories',
+        };
+
+        $filtered = $this->hasFilterOrSortParams($request);
+        $canonical = url($formAction, match ($query->mode) {
+            'search' => $query->q !== '' ? ['q' => $query->q] : [],
+            'offers' => $query->group !== null ? ['group' => $query->group] : [],
+            default => [],
+        });
 
         return $this->storePage->render('store/listing', [
-            'items' => $items,
+            'result' => $result,
+            'query' => $query,
+            'formAction' => $formAction,
+            'allSizes' => $snapshot->allSizes(),
         ], [
-            'title' => $category !== null ? (string) $category['name'] : 'Категорията не е намерена',
-            'description' => $category !== null ? (string) ($category['description'] ?? '') : '',
+            'title' => $result->title,
+            'description' => $result->contextText,
             'pageId' => 'pg-category',
-            'navActive' => $slug !== '' ? $slug : 'all',
+            'navActive' => $navActive,
             'navCurrent' => true,
-            'status' => $category !== null ? 200 : 404,
+            'canonical' => $canonical,
+            'robots' => $filtered ? 'noindex,follow' : null,
+            'status' => $result->notFound ? 404 : 200,
         ]);
+    }
+
+    private function hasFilterOrSortParams(Request $request): bool
+    {
+        $query = $request->queryAll();
+        foreach (['size', 'type', 'firmness', 'height', 'stock', 'min', 'max'] as $key) {
+            if (!array_key_exists($key, $query)) {
+                continue;
+            }
+            $value = $query[$key];
+            if (is_array($value) && $value !== []) {
+                return true;
+            }
+            if (is_string($value) && trim($value) !== '') {
+                return true;
+            }
+        }
+        if (array_key_exists('sort', $query)) {
+            $sort = $query['sort'];
+            if ($sort !== null && $sort !== '' && (string) $sort !== '0') {
+                return true;
+            }
+        }
+        return false;
     }
 }

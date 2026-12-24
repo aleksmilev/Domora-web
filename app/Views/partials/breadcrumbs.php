@@ -10,7 +10,7 @@ $class = (string) ($data['navClass'] ?? 'nav-100');
 <?php foreach ($crumbs as $i => $crumb): ?>
 <?php if ($i > 0): ?><span aria-hidden="true">›</span><?php endif; ?>
 <?php if (!empty($crumb['current'])): ?>
-<span class="text-101" aria-current="page"><?= e((string) $crumb['label']) ?></span>
+<span class="text-101" aria-current="page"<?= !empty($crumb['id']) ? ' id="' . e((string) $crumb['id']) . '"' : '' ?>><?= e((string) $crumb['label']) ?></span>
 <?php elseif (!empty($crumb['href'])): ?>
 <a class="link-006" href="<?= e((string) $crumb['href']) ?>"><?= e((string) $crumb['label']) ?></a>
 <?php else: ?>
