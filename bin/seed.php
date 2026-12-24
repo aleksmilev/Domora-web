@@ -6,6 +6,7 @@ require dirname(__DIR__) . '/app/bootstrap.php';
 
 use App\Core\Clock;
 use App\Core\Database;
+use App\Models\CatalogRepository;
 use App\Services\Seed\DemoSeeder;
 use App\Services\Seed\SeedImages;
 
@@ -50,6 +51,7 @@ $seeder = new DemoSeeder(
 
 try {
     $counts = $seeder->run($fresh);
+    $reindexed = (new CatalogRepository($db))->reindexSearchText();
 } catch (Throwable $e) {
     fwrite(STDERR, $e->getMessage() . "\n");
     exit(1);
@@ -62,4 +64,5 @@ echo sprintf(
     $counts['variants'],
     $counts['images']
 );
+echo "Reindexed {$reindexed} products.\n";
 exit(0);

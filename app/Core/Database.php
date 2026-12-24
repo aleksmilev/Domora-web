@@ -10,10 +10,22 @@ final class Database
 {
     private ?PDO $pdo = null;
     private int $transactionDepth = 0;
+    private int $queryCount = 0;
 
     /** @param array<string, mixed> $cfg */
     public function __construct(private array $cfg)
     {
+    }
+
+    /** Query counter for tests (Database is final, so no decorator substitute). */
+    public function queryCount(): int
+    {
+        return $this->queryCount;
+    }
+
+    public function resetQueryCount(): void
+    {
+        $this->queryCount = 0;
     }
 
     public function pdo(): PDO
@@ -43,6 +55,7 @@ final class Database
     /** @param array<string, mixed> $params */
     public function one(string $sql, array $params = []): ?array
     {
+        $this->queryCount++;
         $stmt = $this->pdo()->prepare($sql);
         $stmt->execute($params);
         $row = $stmt->fetch();
@@ -55,6 +68,7 @@ final class Database
      */
     public function all(string $sql, array $params = []): array
     {
+        $this->queryCount++;
         $stmt = $this->pdo()->prepare($sql);
         $stmt->execute($params);
         /** @var list<array<string, mixed>> $rows */
@@ -68,6 +82,7 @@ final class Database
      */
     public function column(string $sql, array $params = []): array
     {
+        $this->queryCount++;
         $stmt = $this->pdo()->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_COLUMN);
@@ -76,6 +91,7 @@ final class Database
     /** @param array<string, mixed> $params */
     public function scalar(string $sql, array $params = []): mixed
     {
+        $this->queryCount++;
         $stmt = $this->pdo()->prepare($sql);
         $stmt->execute($params);
         $value = $stmt->fetchColumn();
@@ -85,6 +101,7 @@ final class Database
     /** @param array<string, mixed> $params */
     public function run(string $sql, array $params = []): int
     {
+        $this->queryCount++;
         $stmt = $this->pdo()->prepare($sql);
         $stmt->execute($params);
         return $stmt->rowCount();
@@ -93,6 +110,7 @@ final class Database
     /** @param array<string, mixed> $params */
     public function insert(string $sql, array $params = []): int
     {
+        $this->queryCount++;
         $stmt = $this->pdo()->prepare($sql);
         $stmt->execute($params);
         return (int) $this->pdo()->lastInsertId();
