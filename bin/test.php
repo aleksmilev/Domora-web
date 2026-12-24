@@ -35,7 +35,7 @@ $tests = [];
 
 foreach ($files as $path) {
     // KernelTest (Task 6) is written before HttpTestCase (Task 9).
-    if (str_contains($path, '/Integration/') && !is_file($root . '/app/Testing/HttpTestCase.php')) {
+    if (str_ends_with($path, '/KernelTest.php') && !is_file($root . '/app/Testing/HttpTestCase.php')) {
         continue;
     }
     $before = get_declared_classes();
