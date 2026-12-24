@@ -9,6 +9,7 @@ use App\Controllers\AdminApi\CategoryApi;
 use App\Controllers\AdminApi\ContentApi;
 use App\Controllers\AdminApi\HomeApi;
 use App\Controllers\AdminApi\ImageApi;
+use App\Controllers\AdminApi\OrderAdminApi;
 use App\Controllers\AdminApi\ProductApi;
 use App\Controllers\AdminApi\PromotionApi;
 use App\Controllers\Api\CartApi;
@@ -78,6 +79,11 @@ return static function (Router $r): void {
     $r->get('/api/admin/home', [HomeApi::class, 'show'], ['session', 'auth']);
     $r->post('/api/admin/home', [HomeApi::class, 'save'], ['session', 'auth', 'sameOrigin', 'csrf', 'json:65536']);
     $r->get('/api/admin/promotions', [PromotionApi::class, 'index'], ['session', 'auth']);
+
+    // Admin orders (stage 10).
+    $r->get('/api/admin/orders', [OrderAdminApi::class, 'index'], ['session', 'auth']);
+    $r->get('/api/admin/orders/{id:\d+}', [OrderAdminApi::class, 'show'], ['session', 'auth']);
+    $r->post('/api/admin/orders/{id:\d+}', [OrderAdminApi::class, 'update'], ['session', 'auth', 'sameOrigin', 'csrf', 'json:16384']);
 
     // Admin twins — catch-all after every other /admin route (stage 08).
     $r->get('/admin', [EditorController::class, 'show'], ['session', 'auth']);
