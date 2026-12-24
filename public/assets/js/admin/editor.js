@@ -263,6 +263,33 @@
         });
       });
     });
+
+    const main = document.querySelector('main[data-category-id]');
+    if (
+      main instanceof HTMLElement &&
+      document.body.getAttribute('data-template') === 'category'
+    ) {
+      const raw = main.getAttribute('data-category-id') || '';
+      if (/^\d+$/.test(raw)) {
+        const categoryId = Number(raw);
+        const host = main.querySelector('div.layout-102');
+        if (host instanceof HTMLElement) {
+          overlay(host, 'Редактирай категорията', () => {
+            if (
+              !window.DomoraCategoryEditor ||
+              typeof window.DomoraCategoryEditor.open !== 'function'
+            ) {
+              UI.notice('Редакторът на категории не е зареден.');
+              return;
+            }
+            window.DomoraCategoryEditor.open({
+              id: categoryId,
+              mode: 'edit',
+            });
+          });
+        }
+      }
+    }
   }
 
   UI.showFeedback();

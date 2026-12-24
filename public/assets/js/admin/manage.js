@@ -213,6 +213,156 @@
     draw();
   }
 
+  /**
+   * @param {HTMLElement} content
+   * @param {HTMLElement} actions
+   * @param {HTMLElement} error
+   */
+  function renderCategories(content, actions, error) {
+    const { el, btn, errorText, reload, confirmDialog } = UI();
+
+    actions.append(
+      btn(
+        'Нова категория',
+        () => window.DomoraCategoryEditor.open({ mode: 'create' }),
+        { sym: 'plus', kind: 'primary' }
+      )
+    );
+
+    content.append(
+      el(
+        'p',
+        'admin-hint',
+        'Подредбата определя менюто и списъка с категории. Първите шест активни категории се показват в навигацията и на началната страница.'
+      )
+    );
+    const list = el('div', 'cms-list');
+    content.append(list);
+
+    async function draw() {
+      errorText(error, '');
+      try {
+        const data = await Api().get('/api/admin/categories');
+        const all = Array.isArray(data) ? data : [];
+        const activeCats = all.filter((c) => !c.archived);
+        list.replaceChildren();
+
+        /**
+         * @param {number} id
+         * @param {number} delta
+         */
+        async function move(id, delta) {
+          const ids = activeCats.map((c) => Number(c.id));
+          const index = ids.indexOf(id);
+          const other = ids[index + delta];
+          if (other == null) {
+            return;
+          }
+          ids[index] = other;
+          ids[index + delta] = id;
+          try {
+            await Api().post('/api/admin/categories/order', { ids });
+            reload('Подредбата е запазена.');
+          } catch (err) {
+            errorText(
+              error,
+              err && err.message ? String(err.message) : 'Възникна грешка.'
+            );
+          }
+        }
+
+        for (const c of [
+          ...activeCats,
+          ...all.filter((cat) => cat.archived),
+        ]) {
+          const row = el('div', 'cms-row category-row');
+          const i = activeCats.indexOf(c);
+          const moves = el('div', 'cms-actions');
+          const ops = el('div', 'cms-actions');
+          const up = btn(
+            'Премести ' + c.name + ' нагоре',
+            () => move(Number(c.id), -1),
+            { sym: 'up', iconOnly: true }
+          );
+          const down = btn(
+            'Премести ' + c.name + ' надолу',
+            () => move(Number(c.id), 1),
+            { sym: 'down', iconOnly: true }
+          );
+          up.disabled = !!c.archived || i === 0;
+          down.disabled = !!c.archived || i === activeCats.length - 1;
+          moves.append(up, down);
+
+          ops.append(
+            btn('Редактирай', () =>
+              window.DomoraCategoryEditor.open({ id: c.id, mode: 'edit' }), {
+              sym: 'pencil',
+            }),
+            btn(
+              c.archived ? 'Възстанови' : 'Архивирай',
+              () => archiveCategory(c),
+              { kind: c.archived ? '' : 'danger' }
+            )
+          );
+
+          const n = Number(c.activeProductCount) || 0;
+          const countLabel =
+            n === 1 ? '1 активен продукт' : n + ' активни продукта';
+          const twin = c.archived
+            ? null
+            : '/admin/category/' + encodeURIComponent(c.slug);
+          row.append(
+            moves,
+            rowIdentity(c, '/' + c.slug + ' · ' + countLabel, twin),
+            chip(
+              c.archived ? 'Архивирана' : 'Активна',
+              c.archived ? 'neutral' : 'good'
+            ),
+            ops
+          );
+          list.append(row);
+        }
+      } catch (err) {
+        errorText(
+          error,
+          err && err.message ? String(err.message) : 'Възникна грешка.'
+        );
+      }
+    }
+
+    /**
+     * @param {object} c
+     */
+    async function archiveCategory(c) {
+      const ok = await confirmDialog(
+        c.archived ? 'Възстановяване на категория' : 'Архивиране на категория',
+        c.archived
+          ? 'Категорията отново ще присъства в менюто.'
+          : 'Категорията ще бъде премахната от навигацията. Продуктите и връзките им с категорията се запазват.',
+        c.archived ? 'Възстанови' : 'Архивирай',
+        !c.archived
+      );
+      if (!ok) {
+        return;
+      }
+      try {
+        const path =
+          '/api/admin/categories/' +
+          c.id +
+          (c.archived ? '/restore' : '/archive');
+        await Api().post(path, {});
+        reload('Категорията е обновена.');
+      } catch (err) {
+        errorText(
+          error,
+          err && err.message ? String(err.message) : 'Възникна грешка.'
+        );
+      }
+    }
+
+    draw();
+  }
+
   function renderManager() {
     const root = document.querySelector('#cms-root');
     if (!root || !UI() || !Api()) {
@@ -259,6 +409,8 @@
 
     if (active === 'products') {
       renderProducts(content, actions, error);
+    } else if (active === 'categories') {
+      renderCategories(content, actions, error);
     } else if (active === 'orders' && window.DomoraOrders) {
       window.DomoraOrders.render(content, actions, error);
     } else {

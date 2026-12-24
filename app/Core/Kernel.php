@@ -339,6 +339,23 @@ final class Kernel
                 $c->get(Clock::class),
             );
         });
+        $c->set(\App\Models\CategoryRepository::class, static function ($c): \App\Models\CategoryRepository {
+            return new \App\Models\CategoryRepository(
+                $c->get(Database::class),
+                $c->get(Clock::class),
+            );
+        });
+        $c->set(\App\Services\CategoryEditor::class, static function ($c): \App\Services\CategoryEditor {
+            return new \App\Services\CategoryEditor(
+                $c->get(Database::class),
+                $c->get(\App\Models\CategoryRepository::class),
+                $c->get(\App\Models\CatalogRepository::class),
+                $c->get(\App\Models\ImageRepository::class),
+                $c->get(\App\Models\AuditLog::class),
+                $c->get(\App\Services\CacheInvalidator::class),
+                $c->get(Clock::class),
+            );
+        });
         $c->set('App\\Models\\CatalogRepository', static function ($c): object {
             return new \App\Models\CatalogRepository($c->get(Database::class));
         });

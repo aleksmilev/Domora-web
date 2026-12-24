@@ -39,6 +39,7 @@ $bodyAttrs = $editMode ? ' class="admin-view" data-template="' . e($adminTemplat
 <script defer src="<?= e(asset('js/admin/api.js')) ?>"></script>
 <script defer src="<?= e(asset('js/admin/ui.js')) ?>"></script>
 <script defer src="<?= e(asset('js/admin/images.js')) ?>"></script>
+<script defer src="<?= e(asset('js/admin/category-editor.js')) ?>"></script>
 <script defer src="<?= e(asset('js/admin/editor.js')) ?>"></script>
 <script defer src="<?= e(asset('js/store.js')) ?>"></script>
 <?php else: ?>
