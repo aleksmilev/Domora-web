@@ -126,6 +126,13 @@ require APP_ROOT . '/app/Views/partials/picture.php';
 </form>
 <a class="link-147" href="<?= e(url('/stores')) ?>#contacts-detail">Нужен ви е друг размер? Свържете се с нас</a>
 </div>
+<div id="product-cart" class="product-cart-action" hidden>
+<label class="product-cart-quantity"><span>Количество</span>
+<input class="order-quantity" type="number" min="1" max="99" value="1" aria-label="Количество">
+</label>
+<button type="button" class="order-button order-primary">Добави в количката</button>
+<p class="product-cart-message" role="status"></p>
+</div>
 <div class="layout-154">
 <span class="text-155">Информация в магазина: <a class="inline-link" href="<?= e(url('/stores')) ?>#contacts-detail"><b><?= t('shared.phone') ?></b></a></span>
 <span class="text-155"><a class="inline-link" href="<?= e(url('/delivery')) ?>" id="product-delivery"><?= t('shared.product.delivery') ?></a></span>
