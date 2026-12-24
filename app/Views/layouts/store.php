@@ -29,6 +29,7 @@ $content = (string) ($data['content'] ?? '');
 <link rel="stylesheet" href="<?= e(asset('css/styles.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/orders.css')) ?>">
 <script defer src="<?= e(asset('js/cart.js')) ?>"></script>
+<script defer src="<?= e(asset('js/checkout.js')) ?>"></script>
 <script defer src="<?= e(asset('js/store.js')) ?>"></script>
 </head>
 <body>

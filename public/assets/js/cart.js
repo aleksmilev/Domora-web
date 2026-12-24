@@ -166,6 +166,16 @@
     set(key, 0);
   }
 
+  function invalidateQuote() {
+    cachedQuote = null;
+    quotePromise = null;
+  }
+
+  function applyQuote(q) {
+    cachedQuote = q && typeof q === 'object' ? q : null;
+    quotePromise = null;
+  }
+
   async function quote() {
     if (cachedQuote) {
       return cachedQuote;
@@ -505,6 +515,8 @@
       fallbackToken = null;
     },
     quote,
+    invalidateQuote,
+    applyQuote,
     renderLines,
     money,
   };

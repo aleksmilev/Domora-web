@@ -72,10 +72,37 @@ foreach ([
     'mattresses_200' => '/category/mattresses',
     'product_200' => '/product/pocket',
     'about_200' => '/about',
+    'order_200' => '/order',
 ] as $name => $path) {
     $res = smoke_request($base . $path);
     smoke_check($name, $res['status'] === 200, 'status=' . $res['status']);
 }
+
+// Public cart quote without Origin must be rejected
+$quoteCtx = stream_context_create([
+    'http' => [
+        'method' => 'POST',
+        'ignore_errors' => true,
+        'follow_location' => 0,
+        'timeout' => 5,
+        'header' => "Content-Type: application/json\r\nAccept: application/json\r\n",
+        'content' => '{"items":[]}',
+    ],
+]);
+$quoteBody = @file_get_contents($base . '/api/cart/quote', false, $quoteCtx);
+$quoteStatus = 0;
+foreach ($http_response_header ?? [] as $line) {
+    if (preg_match('#^HTTP/\S+\s+(\d+)#', $line, $m)) {
+        $quoteStatus = (int) $m[1];
+        break;
+    }
+}
+smoke_check(
+    'quote_no_origin_403',
+    $quoteStatus === 403,
+    'status=' . $quoteStatus
+);
+unset($quoteBody);
 
 // Legacy demo URL → 301
 $legacy = smoke_request($base . '/product.html?product=pocket');

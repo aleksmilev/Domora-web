@@ -6,6 +6,7 @@ use App\Controllers\Api\OrderApi;
 use App\Controllers\Store\CatalogController;
 use App\Controllers\Store\HomeController;
 use App\Controllers\Store\LegacyRedirectController;
+use App\Controllers\Store\OrderController;
 use App\Controllers\Store\PageController;
 use App\Controllers\Store\ProductController;
 use App\Core\Router;
@@ -22,6 +23,7 @@ return static function (Router $r): void {
     $r->get('/promotions', [CatalogController::class, 'promotions']);
     $r->get('/search', [CatalogController::class, 'search']);
     $r->get('/product/{slug}', [ProductController::class, 'show']);
+    $r->get('/order', [OrderController::class, 'show']);
     foreach (['about', 'stores', 'delivery', 'payments', 'installments', 'returns', 'terms', 'privacy'] as $page) {
         $r->get('/' . $page, [PageController::class, 'show']);
     }
