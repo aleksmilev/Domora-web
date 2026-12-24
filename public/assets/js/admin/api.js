@@ -56,21 +56,43 @@
   }
 
   /**
-   * Multipart upload (no Content-Type header — browser sets the boundary).
    * @param {string} path
-   * @param {FormData} formData
+   * @param {Record<string, string|number|boolean|null|undefined>} [params]
+   * @returns {string}
+   */
+  function withQuery(path, params) {
+    if (!params) {
+      return path;
+    }
+    const qs = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (value === undefined || value === null) {
+        continue;
+      }
+      qs.set(key, String(value));
+    }
+    const encoded = qs.toString();
+    if (!encoded) {
+      return path;
+    }
+    return path + (path.includes('?') ? '&' : '?') + encoded;
+  }
+
+  /**
+   * @param {string} path
+   * @param {RequestInit} init
    * @returns {Promise<any>}
    */
-  async function upload(path, formData) {
+  async function request(path, init) {
     let response;
     try {
       response = await fetch(path, {
-        method: 'POST',
         credentials: 'same-origin',
+        ...init,
         headers: {
           'X-CSRF-Token': csrfToken(),
+          ...(init.headers || {}),
         },
-        body: formData,
       });
     } catch {
       throw new ApiError('Връзката е прекъсната. Опитайте отново.');
@@ -83,8 +105,49 @@
     return body.data;
   }
 
+  /**
+   * @param {string} path
+   * @param {Record<string, string|number|boolean|null|undefined>} [params]
+   * @returns {Promise<any>}
+   */
+  function get(path, params) {
+    return request(withQuery(path, params), {
+      method: 'GET',
+    });
+  }
+
+  /**
+   * @param {string} path
+   * @param {unknown} body
+   * @returns {Promise<any>}
+   */
+  function post(path, body) {
+    return request(path, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body ?? {}),
+    });
+  }
+
+  /**
+   * Multipart upload (no Content-Type header — browser sets the boundary).
+   * @param {string} path
+   * @param {FormData} formData
+   * @returns {Promise<any>}
+   */
+  async function upload(path, formData) {
+    return request(path, {
+      method: 'POST',
+      body: formData,
+    });
+  }
+
   window.DomoraApi = {
     ApiError,
+    get,
+    post,
     upload,
   };
 })();
