@@ -1,0 +1,61 @@
+CREATE TABLE orders (
+  id                  INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  reference           CHAR(7) NOT NULL,
+  request_id          CHAR(36) NOT NULL,
+  request_hash        CHAR(64) NOT NULL,
+  status              ENUM('placed','confirmed','processing','shipped','delivered','cancelled') NOT NULL DEFAULT 'placed',
+  customer_name       VARCHAR(120) NOT NULL,
+  phone               VARCHAR(35)  NOT NULL,
+  email               VARCHAR(180) NOT NULL,
+  delivery_method     ENUM('delivery','pickup') NOT NULL,
+  city                VARCHAR(120) NOT NULL DEFAULT '',
+  postal_code         VARCHAR(20)  NOT NULL DEFAULT '',
+  address             VARCHAR(300) NOT NULL DEFAULT '',
+  notes               VARCHAR(1000) NOT NULL DEFAULT '',
+  items_count         SMALLINT UNSIGNED NOT NULL,
+  total_cents         INT UNSIGNED NOT NULL,
+  admin_note          VARCHAR(2000) NOT NULL DEFAULT '',
+  shipment_reference  VARCHAR(120) NOT NULL DEFAULT '',
+  ip                  VARBINARY(16) NULL,
+  anonymized_at       DATETIME NULL,
+  created_at          DATETIME NOT NULL,
+  updated_at          DATETIME NOT NULL,
+  UNIQUE KEY uq_orders_reference (reference),
+  UNIQUE KEY uq_orders_request (request_id),
+  KEY ix_orders_status_time (status, created_at),
+  KEY ix_orders_time (created_at),
+  KEY ix_orders_phone (phone),
+  KEY ix_orders_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
+-- statement
+CREATE TABLE order_items (
+  id                   INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  order_id             INT UNSIGNED NOT NULL,
+  product_id           INT UNSIGNED NULL,
+  variant_id           INT UNSIGNED NULL,
+  product_slug         VARCHAR(120) NOT NULL,
+  name                 VARCHAR(220) NOT NULL,
+  code                 VARCHAR(80)  NOT NULL,
+  size                 VARCHAR(30)  NULL,
+  quantity             TINYINT UNSIGNED NOT NULL,
+  unit_price_cents     INT UNSIGNED NOT NULL,
+  regular_price_cents  INT UNSIGNED NOT NULL,
+  image_path           VARCHAR(120) NULL,
+  sort_order           SMALLINT NOT NULL DEFAULT 0,
+  KEY ix_oi_order (order_id),
+  KEY ix_oi_name (name),
+  CONSTRAINT fk_oi_order   FOREIGN KEY (order_id)   REFERENCES orders(id)   ON DELETE CASCADE,
+  CONSTRAINT fk_oi_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
+-- statement
+CREATE TABLE order_events (
+  id             BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  order_id       INT UNSIGNED NOT NULL,
+  admin_user_id  INT UNSIGNED NULL,
+  type           ENUM('created','status','note','shipment') NOT NULL,
+  from_status    VARCHAR(20) NULL,
+  to_status      VARCHAR(20) NULL,
+  created_at     DATETIME NOT NULL,
+  KEY ix_oe_order (order_id, created_at),
+  CONSTRAINT fk_oe_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
