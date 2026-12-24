@@ -98,6 +98,12 @@ final class Content
         return $this->registry;
     }
 
+    public function flush(): void
+    {
+        $this->blocks = null;
+        $this->images = null;
+    }
+
     private function preload(): void
     {
         if ($this->blocks !== null && $this->images !== null) {

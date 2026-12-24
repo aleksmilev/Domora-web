@@ -4,6 +4,7 @@ declare(strict_types=1);
 use App\Controllers\Admin\AccountController;
 use App\Controllers\Admin\AuthController;
 use App\Controllers\Admin\EditorController;
+use App\Controllers\AdminApi\ContentApi;
 use App\Controllers\AdminApi\ImageApi;
 use App\Controllers\Api\CartApi;
 use App\Controllers\Api\OrderApi;
@@ -45,6 +46,10 @@ return static function (Router $r): void {
     // Admin images (stage 07).
     $r->post('/api/admin/images', [ImageApi::class, 'upload'], ['session', 'auth', 'sameOrigin', 'csrf']);
     $r->post('/api/admin/images/{id:\d+}/cutout', [ImageApi::class, 'setCutout'], ['session', 'auth', 'sameOrigin', 'csrf']);
+
+    // Admin content groups (stage 08).
+    $r->get('/api/admin/content/groups/{id:[a-z0-9.]+}', [ContentApi::class, 'show'], ['session', 'auth']);
+    $r->post('/api/admin/content/groups/{id:[a-z0-9.]+}', [ContentApi::class, 'save'], ['session', 'auth', 'sameOrigin', 'csrf']);
 
     // Admin twins — catch-all after every other /admin route (stage 08).
     $r->get('/admin', [EditorController::class, 'show'], ['session', 'auth']);

@@ -296,7 +296,10 @@ final class Kernel
         });
 
         $c->set('App\\Models\\ContentRepository', static function ($c): object {
-            return new \App\Models\ContentRepository($c->get(Database::class));
+            return new \App\Models\ContentRepository(
+                $c->get(Database::class),
+                $c->get(Clock::class),
+            );
         });
         $c->set('App\\Services\\Content', static function ($c): object {
             /** @var array{keys: array<string, mixed>, images: array<string, mixed>, groups: array<string, mixed>} $registry */
@@ -304,6 +307,19 @@ final class Kernel
             return new \App\Services\Content(
                 $c->get(\App\Models\ContentRepository::class),
                 $registry
+            );
+        });
+        $c->set(\App\Services\CacheInvalidator::class, static function (): \App\Services\CacheInvalidator {
+            return new \App\Services\NullCacheInvalidator();
+        });
+        $c->set(\App\Services\ContentEditor::class, static function ($c): \App\Services\ContentEditor {
+            return new \App\Services\ContentEditor(
+                $c->get(\App\Services\Content::class),
+                $c->get(\App\Models\ContentRepository::class),
+                $c->get(\App\Models\ImageRepository::class),
+                $c->get(\App\Models\AuditLog::class),
+                $c->get(Database::class),
+                $c->get(\App\Services\CacheInvalidator::class),
             );
         });
         $c->set('App\\Models\\CatalogRepository', static function ($c): object {
