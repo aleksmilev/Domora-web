@@ -18,7 +18,28 @@ if (!is_array($cfg) || trim((string) ($cfg['name'] ?? '')) === '') {
     exit(1);
 }
 
-$dir = APP_ROOT . '/database/migrations';
+// --dir=<path> applies another folder of migrations (e.g. database/prod_seed).
+// Relative paths are resolved against the project root.
+$customDir = null;
+foreach ($argv as $arg) {
+    if (str_starts_with($arg, '--dir=')) {
+        $customDir = substr($arg, strlen('--dir='));
+    }
+}
+
+if ($customDir !== null) {
+    if ($customDir === '') {
+        fwrite(STDERR, "--dir needs a path, e.g. --dir=database/prod_seed\n");
+        exit(1);
+    }
+    $dir = str_starts_with($customDir, '/') ? $customDir : APP_ROOT . '/' . $customDir;
+    if (!is_dir($dir)) {
+        fwrite(STDERR, "Migrations directory not found: {$dir}\n");
+        exit(1);
+    }
+} else {
+    $dir = APP_ROOT . '/database/migrations';
+}
 if (!is_dir($dir)) {
     if (!mkdir($dir, 0750, true) && !is_dir($dir)) {
         fwrite(STDERR, "Cannot create migrations directory: {$dir}\n");
