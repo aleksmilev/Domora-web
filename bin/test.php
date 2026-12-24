@@ -28,16 +28,18 @@ foreach ($iterator as $file) {
 }
 sort($files);
 
-$skipIntegration = trim((string) config('db_test.name', '')) === '';
-
 /** @var list<array{class: class-string, method: string, file: string}> $tests */
 $tests = [];
 
+$skipIntegration = trim((string) config('db_test.name', '')) === '';
+$dbName = trim((string) config('db.name', ''));
+$dbTestName = trim((string) config('db_test.name', ''));
+if (!$skipIntegration && $dbName !== '' && $dbName === $dbTestName) {
+    fwrite(STDERR, "Refusing to run: db_test.name must differ from db.name.\n");
+    exit(1);
+}
+
 foreach ($files as $path) {
-    // KernelTest (Task 6) is written before HttpTestCase (Task 9).
-    if (str_ends_with($path, '/KernelTest.php') && !is_file($root . '/app/Testing/HttpTestCase.php')) {
-        continue;
-    }
     $before = get_declared_classes();
     require_once $path;
     $after = get_declared_classes();

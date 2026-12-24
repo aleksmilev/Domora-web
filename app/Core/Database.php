@@ -120,6 +120,25 @@ final class Database
         }
     }
 
+    /** Open an outer transaction for integration tests (rolled back in tearDown). */
+    public function beginTestTransaction(): void
+    {
+        if ($this->transactionDepth !== 0) {
+            throw new \RuntimeException('Test transaction already open.');
+        }
+        $this->pdo()->beginTransaction();
+        $this->transactionDepth = 1;
+    }
+
+    /** Roll back the outer test transaction. */
+    public function rollBackTestTransaction(): void
+    {
+        $this->transactionDepth = 0;
+        if ($this->pdo !== null && $this->pdo->inTransaction()) {
+            $this->pdo->rollBack();
+        }
+    }
+
     /**
      * @param list<mixed> $values
      * @return array{0: string, 1: array<string, mixed>}
