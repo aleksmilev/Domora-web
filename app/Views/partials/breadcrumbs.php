@@ -18,3 +18,15 @@ $class = (string) ($data['navClass'] ?? 'nav-100');
 <?php endif; ?>
 <?php endforeach; ?>
 </nav>
+<?php if (($data['ld'] ?? false) === true && !is_edit_mode()): ?>
+<?php
+$ldItems = [];
+foreach ($crumbs as $crumb) {
+    $ldItems[] = [
+        'name' => (string) $crumb['label'],
+        'url' => !empty($crumb['href']) && empty($crumb['current']) ? seo()->absolute((string) $crumb['href']) : null,
+    ];
+}
+?>
+<script type="application/ld+json"><?= \App\Services\Seo::encode(seo()->breadcrumbs($ldItems)) ?></script>
+<?php endif; ?>

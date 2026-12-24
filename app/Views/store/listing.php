@@ -37,6 +37,7 @@ if ($query->mode === 'search') {
 <main class="main-099" id="main-content" tabindex="-1"<?= is_edit_mode() && is_int($categoryId) ? ' data-category-id="' . e((string) $categoryId) . '"' : '' ?>>
 <?php
 $data['crumbs'] = $crumbs;
+$data['ld'] = true;
 require APP_ROOT . '/app/Views/partials/breadcrumbs.php';
 ?>
 <div class="layout-102"><h1 class="heading-103" id="catalog-title"><?= e($result->title) ?></h1><span class="text-076" id="catalog-count" aria-live="polite"><?= e(plural_products($result->count)) ?></span></div>

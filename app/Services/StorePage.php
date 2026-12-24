@@ -15,6 +15,7 @@ final class StorePage
         private Content $content,
         private CatalogRepository $catalog,
         private Clock $clock,
+        private Seo $seo,
     ) {
     }
 
@@ -26,7 +27,12 @@ final class StorePage
      *   pageId?: string,
      *   navActive?: ?string,
      *   navCurrent?: bool,
-     *   canonical?: ?string,
+     *   canonicalPath?: ?string,
+     *   canonicalQuery?: array<string, string>,
+     *   ogType?: string,
+     *   ogImage?: ?array<string, mixed>,
+     *   organization?: bool,
+     *   jsonLd?: list<array<string, mixed>>,
      *   robots?: ?string,
      *   status?: int,
      *   adminTemplate?: string
@@ -70,7 +76,33 @@ final class StorePage
         $data['pageId'] = $pageId !== '' ? $pageId : 'pg-store';
         $data['documentTitle'] = $documentTitle;
         $data['metaDescription'] = (string) ($meta['description'] ?? '');
-        $data['canonical'] = $meta['canonical'] ?? null;
+        $canonical = null;
+        $jsonLd = [];
+        $ogTags = [];
+        if (!$editMode) {
+            $canonicalPath = $meta['canonicalPath'] ?? null;
+            if (is_string($canonicalPath)) {
+                $canonical = $this->seo->canonical($canonicalPath, $meta['canonicalQuery'] ?? []);
+            }
+            $ogImage = $meta['ogImage'] ?? null;
+            $ogTags = $this->seo->openGraph([
+                'type' => (string) ($meta['ogType'] ?? 'website'),
+                'title' => $documentTitle,
+                'description' => (string) ($meta['description'] ?? ''),
+                'url' => $canonical,
+                'image' => $this->seo->imageUrl(is_array($ogImage) ? $ogImage : $this->content->image('home.hero')),
+                'siteName' => $brand,
+            ]);
+            if (($meta['organization'] ?? false) === true) {
+                $jsonLd[] = $this->seo->organization();
+            }
+            foreach ($meta['jsonLd'] ?? [] as $block) {
+                $jsonLd[] = $block;
+            }
+        }
+        $data['canonical'] = $canonical;
+        $data['ogTags'] = $ogTags;
+        $data['jsonLd'] = $jsonLd;
         $data['robots'] = $meta['robots'] ?? null;
         $data['sofiaYear'] = (int) $this->clock->now()->setTimezone(new \DateTimeZone('Europe/Sofia'))->format('Y');
         $data['editMode'] = $editMode;

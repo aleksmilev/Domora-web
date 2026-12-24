@@ -73,7 +73,7 @@ final class LayoutTest extends HttpTestCase
             if (preg_match_all('/<script\b([^>]*)>/i', $body, $matches)) {
                 foreach ($matches[1] as $attrs) {
                     $hasSrc = preg_match('/\bsrc\s*=/i', $attrs) === 1;
-                    $isJson = preg_match('/\btype\s*=\s*["\']application\/json["\']/i', $attrs) === 1;
+                    $isJson = preg_match('/\btype\s*=\s*["\']application\/(ld\+)?json["\']/i', $attrs) === 1;
                     $this->assertTrue(
                         $hasSrc || $isJson,
                         "Inline script on {$path}: <script{$attrs}>"

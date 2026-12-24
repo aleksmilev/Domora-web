@@ -59,7 +59,7 @@ $productData = [
 ];
 $productJson = json_encode(
     $productData,
-    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE
+    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
 );
 if ($productJson === false) {
     $productJson = '{}';
@@ -68,6 +68,7 @@ if ($productJson === false) {
 <main class="main-099" id="main-content" tabindex="-1"<?= is_edit_mode() ? ' data-product-id="' . e((string) ($product['id'] ?? '')) . '"' : '' ?>>
 <?php
 $data['crumbs'] = $crumbs;
+$data['ld'] = true;
 require APP_ROOT . '/app/Views/partials/breadcrumbs.php';
 ?>
 <div class="layout-126">

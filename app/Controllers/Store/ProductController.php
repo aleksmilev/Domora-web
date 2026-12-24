@@ -8,6 +8,7 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Models\CatalogRepository;
 use App\Services\ProductView;
+use App\Services\Seo;
 use App\Services\StorePage;
 
 final class ProductController
@@ -16,6 +17,7 @@ final class ProductController
         private StorePage $storePage,
         private CatalogRepository $catalog,
         private Clock $clock,
+        private Seo $seo,
     ) {
     }
 
@@ -72,6 +74,10 @@ final class ProductController
             'pageId' => 'pg-product',
             'navActive' => $primarySlug,
             'navCurrent' => false,
+            'canonicalPath' => '/product/' . (string) $product['slug'],
+            'ogType' => 'product',
+            'ogImage' => $view['gallery'][0] ?? ($product['image'] ?? null),
+            'jsonLd' => [$this->seo->product($view, $primaryName)],
         ]);
     }
 }

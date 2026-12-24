@@ -99,6 +99,11 @@ function content_service(): \App\Services\Content
     return \App\Core\Kernel::instance()->container()->get(\App\Services\Content::class);
 }
 
+function seo(): \App\Services\Seo
+{
+    return \App\Core\Kernel::instance()->container()->get(\App\Services\Seo::class);
+}
+
 function t(string $key): string
 {
     return e(content_service()->get($key));

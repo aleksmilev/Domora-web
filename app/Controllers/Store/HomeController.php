@@ -88,6 +88,8 @@ final class HomeController
             'pageId' => 'pg-home',
             'navActive' => 'home',
             'navCurrent' => true,
+            'canonicalPath' => '/',
+            'organization' => true,
         ]);
     }
 

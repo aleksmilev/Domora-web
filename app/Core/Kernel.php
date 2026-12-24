@@ -395,12 +395,19 @@ final class Kernel
         $c->set('App\\Models\\CatalogRepository', static function ($c): object {
             return new \App\Models\CatalogRepository($c->get(Database::class));
         });
+        $c->set(\App\Services\Seo::class, static function ($c): \App\Services\Seo {
+            return new \App\Services\Seo(
+                $c->get(\App\Services\Content::class),
+                (string) config('app_url'),
+            );
+        });
         $c->set('App\\Services\\StorePage', static function ($c): object {
             return new \App\Services\StorePage(
                 $c->get(View::class),
                 $c->get(\App\Services\Content::class),
                 $c->get(\App\Models\CatalogRepository::class),
                 $c->get(Clock::class),
+                $c->get(\App\Services\Seo::class),
             );
         });
         $c->set(\App\Models\SettingsRepository::class, static function ($c): \App\Models\SettingsRepository {

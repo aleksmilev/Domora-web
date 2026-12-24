@@ -47,6 +47,7 @@ final class CatalogController
             'pageId' => 'pg-directory',
             'navActive' => 'all',
             'navCurrent' => true,
+            'canonicalPath' => '/categories',
         ]);
     }
 
@@ -98,11 +99,16 @@ final class CatalogController
         }
 
         $filtered = $this->hasFilterOrSortParams($request);
-        $canonical = url($formPath, match ($query->mode) {
-            'search' => $query->q !== '' ? ['q' => $query->q] : [],
-            'offers' => $query->group !== null ? ['group' => $query->group] : [],
-            default => [],
-        });
+        // Canonical is always the clean listing URL; search pages have none.
+        $canonicalPath = $query->mode === 'search' || $result->notFound ? null : $formPath;
+        $canonicalQuery = $query->mode === 'offers' && $query->group !== null
+            ? ['group' => $query->group]
+            : [];
+        $ogImage = null;
+        if ($query->mode === 'category' && $query->categorySlug !== null) {
+            $image = $snapshot->categoryBySlug($query->categorySlug)['image'] ?? null;
+            $ogImage = is_array($image) ? $image : null;
+        }
 
         return $this->storePage->render('store/listing', [
             'result' => $result,
@@ -116,8 +122,10 @@ final class CatalogController
             'pageId' => 'pg-category',
             'navActive' => $navActive,
             'navCurrent' => true,
-            'canonical' => $canonical,
-            'robots' => $filtered ? 'noindex,follow' : null,
+            'canonicalPath' => $canonicalPath,
+            'canonicalQuery' => $canonicalQuery,
+            'ogImage' => $ogImage,
+            'robots' => $filtered || $query->mode === 'search' ? 'noindex,follow' : null,
             'status' => $result->notFound ? 404 : 200,
         ]);
     }

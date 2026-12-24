@@ -29,6 +29,16 @@ $bodyAttrs = $editMode ? ' class="admin-view" data-template="' . e($adminTemplat
 <?php if (is_string($canonical) && $canonical !== ''): ?>
 <link rel="canonical" href="<?= e($canonical) ?>">
 <?php endif; ?>
+<?php foreach (($data['ogTags'] ?? []) as $ogName => $ogValue): ?>
+<?php if (str_starts_with((string) $ogName, 'twitter:')): ?>
+<meta name="<?= e((string) $ogName) ?>" content="<?= e((string) $ogValue) ?>">
+<?php else: ?>
+<meta property="<?= e((string) $ogName) ?>" content="<?= e((string) $ogValue) ?>">
+<?php endif; ?>
+<?php endforeach; ?>
+<?php foreach (($data['jsonLd'] ?? []) as $ldBlock): ?>
+<script type="application/ld+json"><?= \App\Services\Seo::encode($ldBlock) ?></script>
+<?php endforeach; ?>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <title><?= e($documentTitle) ?></title>
 <link rel="stylesheet" href="<?= e(asset('fonts/fonts.css')) ?>">

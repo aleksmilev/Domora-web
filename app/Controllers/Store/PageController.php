@@ -50,6 +50,8 @@ final class PageController
             'pageId' => 'pg-info',
             'navActive' => null,
             'navCurrent' => true,
+            'canonicalPath' => '/' . $name,
+            'organization' => $name === 'stores',
         ]);
     }
 }
