@@ -82,6 +82,29 @@ foreach ($files as $path) {
     }
 }
 
+// Integration tests each run inside a transaction on the shared test database. A second
+// run (or a migrate/seed against it) at the same time makes them deadlock, so hold a
+// server-wide named lock for the whole run. The lock is released when this process exits.
+$hasIntegration = false;
+foreach ($tests as $test) {
+    if (str_contains($test['file'], DIRECTORY_SEPARATOR . 'Integration' . DIRECTORY_SEPARATOR)
+        || str_contains($test['file'], '/Integration/')) {
+        $hasIntegration = true;
+        break;
+    }
+}
+$suiteLockDb = null;
+if ($hasIntegration && !$skipIntegration) {
+    /** @var array<string, mixed> $lockCfg */
+    $lockCfg = config('db_test');
+    $suiteLockDb = new App\Core\Database($lockCfg);
+    $lockName = 'test_suite:' . $dbTestName;
+    if ((int) $suiteLockDb->scalar('SELECT GET_LOCK(:name, 0)', ['name' => $lockName]) !== 1) {
+        fwrite(STDERR, "Another test run is using the test database '{$dbTestName}'. Wait for it to finish and try again.\n");
+        exit(1);
+    }
+}
+
 TestCase::resetAssertionCount();
 
 $passed = 0;
