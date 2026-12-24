@@ -9,7 +9,7 @@ final class SecurityHeadersTest extends HttpTestCase
 {
     public function testHtmlHasCsp(): void
     {
-        $response = $this->get('/_health');
+        $response = $this->get('/');
         $response->assertStatus(200);
         $csp = null;
         foreach ($response->response()->headers() as $name => $value) {
@@ -30,7 +30,7 @@ final class SecurityHeadersTest extends HttpTestCase
 
     public function testNoHstsByDefault(): void
     {
-        $response = $this->get('/_health');
+        $response = $this->get('/');
         foreach ($response->response()->headers() as $name => $value) {
             $this->assertTrue(
                 strcasecmp($name, 'Strict-Transport-Security') !== 0,

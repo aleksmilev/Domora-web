@@ -21,7 +21,25 @@ final class CatalogController
 
     public function categories(Request $request): Response
     {
-        return $this->storePage->render('store/categories', [], [
+        $snapshot = $this->catalog->activeSnapshot();
+        $cards = [];
+        foreach ($snapshot->categories() as $category) {
+            $count = 0;
+            $categoryId = (int) $category['id'];
+            foreach ($snapshot->products() as $product) {
+                if ($snapshot->inCategory($product, $categoryId)) {
+                    $count++;
+                }
+            }
+            $cards[] = [
+                'category' => $category,
+                'count' => $count,
+            ];
+        }
+
+        return $this->storePage->render('store/categories', [
+            'cards' => $cards,
+        ], [
             'title' => t_raw('categories.heading'),
             'description' => 'Всички категории мебели и матраци.',
             'pageId' => 'pg-directory',

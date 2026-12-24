@@ -26,9 +26,9 @@ final class KernelTest extends HttpTestCase
 
     public function testTrailingSlashRedirects(): void
     {
-        $response = $this->get('/_health/?a=1');
+        $response = $this->get('/categories/?a=1');
         $response->assertStatus(301);
-        $response->assertHeader('Location', '/_health?a=1');
+        $response->assertHeader('Location', '/categories?a=1');
     }
 
     public function testWarningBecomes500(): void

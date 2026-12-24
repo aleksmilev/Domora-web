@@ -14,7 +14,7 @@ PHP_IMAGE="domora-php:8.3"
 
 echo "==> Domora dev server"
 echo "    root: $ROOT"
-echo "    url:  http://${HOST}:${PORT}/_health"
+echo "    url:  http://${HOST}:${PORT}/"
 
 # --- config ---
 if [[ ! -f config/config.local.php ]]; then

@@ -238,5 +238,11 @@ final class Kernel
                 $c->get(Clock::class),
             );
         });
+        $c->set('App\\Models\\SettingsRepository', static function ($c): object {
+            return new \App\Models\SettingsRepository(
+                $c->get(Database::class),
+                $c->get(Clock::class),
+            );
+        });
     }
 }

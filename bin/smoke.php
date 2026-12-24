@@ -62,17 +62,9 @@ function smoke_check(string $name, bool $ok, string $detail = ''): void
     }
 }
 
-// / or /_health → 200
+// / → 200
 $home = smoke_request($base . '/');
-$health = smoke_request($base . '/_health');
-$homeOk = $home['status'] === 200 || $health['status'] === 200;
-smoke_check(
-    'home_or_health_200',
-    $homeOk,
-    $homeOk
-        ? ('status=' . ($home['status'] === 200 ? $home['status'] . ' (/)' : $health['status'] . ' (/_health)'))
-        : ('/=' . $home['status'] . ' /_health=' . $health['status'])
-);
+smoke_check('home_200', $home['status'] === 200, 'status=' . $home['status']);
 
 // /nope → 404
 $nope = smoke_request($base . '/nope');
@@ -89,8 +81,7 @@ foreach (['/config/config.php', '/.git/config', '/../app/bootstrap.php'] as $pat
 }
 
 // CSP present on a successful page
-$probe = $health['status'] === 200 ? $health : $home;
-$csp = $probe['headers']['content-security-policy'] ?? '';
+$csp = $home['headers']['content-security-policy'] ?? '';
 smoke_check('csp_present', $csp !== '' && str_contains($csp, "script-src 'self'"), $csp !== '' ? 'ok' : 'missing');
 
 exit($failed > 0 ? 1 : 0);
