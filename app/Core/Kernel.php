@@ -227,5 +227,16 @@ final class Kernel
                 $registry
             );
         });
+        $c->set('App\\Models\\CatalogRepository', static function ($c): object {
+            return new \App\Models\CatalogRepository($c->get(Database::class));
+        });
+        $c->set('App\\Services\\StorePage', static function ($c): object {
+            return new \App\Services\StorePage(
+                $c->get(View::class),
+                $c->get(\App\Services\Content::class),
+                $c->get(\App\Models\CatalogRepository::class),
+                $c->get(Clock::class),
+            );
+        });
     }
 }

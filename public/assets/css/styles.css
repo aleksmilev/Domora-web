@@ -615,3 +615,7 @@ input[aria-invalid=true] { border:2px solid #981328!important; }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; }
 }
+
+/* === Server additions === */
+.no-js .mobile-filter-toggle{display:none}
+.no-js #catalog-filters{display:block}
