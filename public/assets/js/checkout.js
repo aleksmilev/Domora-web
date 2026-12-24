@@ -66,6 +66,7 @@
   }
 
   function setStep(n) {
+    const changed = n !== step;
     step = n;
     document.querySelectorAll('.order-stepper li').forEach((li) => {
       const i = Number(li.dataset.step);
@@ -77,11 +78,24 @@
         li.removeAttribute('aria-current');
       }
     });
-    void render();
+    void render().then(() => {
+      // Keep keyboard and screen-reader users oriented: focus the new step's heading.
+      if (!changed) {
+        return;
+      }
+      const heading = root.querySelector('h2');
+      if (heading) {
+        heading.setAttribute('tabindex', '-1');
+        heading.focus({ preventScroll: true });
+      }
+    });
     if (n > 1) {
       const shell = document.querySelector('.order-shell');
       if (shell) {
-        shell.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        shell.scrollIntoView({
+          block: 'start',
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        });
       }
     }
   }
@@ -300,6 +314,8 @@
     });
 
     const hpWrap = el('div', 'order-hp');
+    // Spam trap: invisible to people and to assistive technology.
+    hpWrap.setAttribute('aria-hidden', 'true');
     const hp = el('input');
     hp.type = 'text';
     hp.name = 'website';

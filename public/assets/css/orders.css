@@ -1,5 +1,5 @@
 /* Cart and guest checkout use the existing Domora navy, white and grey palette. */
-:root{--order-navy:#1d3557;--order-navy-hover:#2f4d72;--order-line:#dfe4ea;--order-muted:#697384;--order-soft:#f5f7fa}
+:root{--order-navy:#1d3557;--order-navy-hover:#2f4d72;--order-line:#dfe4ea;--order-muted:#5b6677;--order-soft:#f5f7fa}
 .cart-trigger{flex:none;position:relative;display:flex;align-items:center;gap:7px;min-height:44px;background:white;color:var(--order-navy);border:1px solid #d5dce5;border-radius:4px;padding:8px 11px;font-weight:700;white-space:nowrap;line-height:1}
 .cart-trigger:hover,.cart-trigger:focus-visible{background:var(--order-soft)}
 .cart-trigger .cart-icon{width:26px;height:26px}
@@ -18,7 +18,7 @@
 .cart-item-description{min-width:0;display:grid;gap:5px}
 .cart-item-name{font-weight:700;font-size:.9rem;line-height:1.35;color:#24374c;overflow-wrap:anywhere}
 .cart-item-meta{font-size:.78rem;color:var(--order-muted);line-height:1.4}
-.cart-unit-price{color:#667285;font-size:.78rem;line-height:1.1}
+.cart-unit-price{color:#5b6677;font-size:.78rem;line-height:1.1}
 .cart-item-actions{display:grid;justify-items:end;gap:8px}
 .cart-quantity{display:flex;align-items:center;white-space:nowrap;gap:0;line-height:1}
 .cart-qty-btn{background:#fff;color:var(--order-navy);border:1px solid #d3dae2;min-width:30px;height:32px;padding:0;font-weight:700;font-size:1.1rem}
@@ -54,7 +54,7 @@
 .order-breadcrumb a{color:var(--order-navy)}
 .order-shell h1{font:700 clamp(1.75rem,4vw,2.4rem) 'Roboto Condensed','Open Sans',Arial,sans-serif;color:var(--order-navy);margin:0 0 24px}
 .order-stepper{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;list-style:none;padding:0;margin:0 0 32px;border:1px solid var(--order-line);border-radius:6px;overflow:hidden;background:var(--order-soft)}
-.order-stepper li{display:flex;justify-content:center;align-items:center;gap:11px;padding:18px 9px;color:#687687;font-size:.95rem;border-right:1px solid var(--order-line);position:relative}
+.order-stepper li{display:flex;justify-content:center;align-items:center;gap:11px;padding:18px 9px;color:#5b6677;font-size:.95rem;border-right:1px solid var(--order-line);position:relative}
 .order-stepper li:last-child{border-right:0}
 .order-stepper li span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid #bac7d6;font-weight:700;flex:none}
 .order-stepper li.active{color:var(--order-navy);background:white;box-shadow:inset 0 -3px var(--order-navy)}
@@ -108,3 +108,5 @@
 @media(max-width:760px){.order-shell{padding:18px 12px 40px}.order-layout{grid-template-columns:1fr;gap:16px}.order-stepper{margin-bottom:20px}.order-stepper li{padding:12px 5px;gap:7px;flex-direction:column;font-size:.78rem;text-align:center}.order-stepper li span{width:30px;height:30px}.order-panel{padding:16px}.cart-dialog{margin:65px 10px auto auto;max-height:calc(100dvh - 85px);width:min(440px,calc(100vw - 20px))}.cart-trigger{padding:5px 7px;gap:4px;min-height:42px}.cart-trigger .cart-icon{width:23px;height:23px}.cart-badge{min-width:20px;height:20px;padding:0 5px}.cart-item{grid-template-columns:64px minmax(0,1fr) auto;gap:9px}.cart-item-image{width:64px;height:64px}.cart-dialog-head,.cart-dialog-footer{padding:14px}.cart-dialog-list{padding:0 14px}.checkout-items .cart-item{grid-template-columns:67px minmax(0,1fr) auto}.checkout-items .cart-item-image{width:67px;height:68px}.order-fields{grid-template-columns:1fr}.order-confirmed{padding:30px 18px}}
 @media(max-width:420px){.cart-item,.checkout-items .cart-item{grid-template-columns:60px minmax(0,1fr)}.cart-item-actions{grid-column:2;grid-template-columns:auto 1fr;align-items:center;justify-items:start}.cart-line-price{justify-self:end}.cart-remove{grid-column:1/-1}.cart-item-image,.checkout-items .cart-item-image{width:60px;height:64px}.order-stepper li strong{font-size:.72rem}.cart-trigger-label{display:none}:root .storefront-header{gap:7px}.cart-badge{font-size:.68rem}:root .storefront-contact{margin-left:0}}
 @media(max-width:380px){.storefront-contact .mobile-contact-label{display:none!important}.cart-trigger{padding-inline:6px}:root .storefront-header{gap:6px}}
+/* Step headings take focus programmatically after a step change; no ring needed. */
+.order-shell h2:focus{outline:none}

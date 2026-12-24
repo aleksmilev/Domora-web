@@ -107,7 +107,7 @@
 .admin-list-row .admin-row-text {flex:1;min-width:0}
 .admin-list-row input {width:18px;height:18px;accent-color:#1d3557}
 .admin-list-row strong {display:block;font-weight:600}
-.admin-list-row small {display:block;color:#667587;font-size:.75rem}
+.admin-list-row small {display:block;color:#5b6677;font-size:.75rem}
 .admin-price-preview {background:#f2f4f7;border:1px solid #dce2e9;padding:16px;display:flex;flex-direction:column;gap:4px;border-radius:4px}
 .admin-price-preview strong {font:700 1.8rem "Roboto Condensed",sans-serif;color:#bc1230}
 .admin-price-preview s {color:#536478;margin-left:10px}
@@ -241,10 +241,10 @@
 .cms-identity img{width:64px;height:53px;object-fit:cover;border:1px solid #e5e9ef;border-radius:3px;flex-shrink:0}
 .cms-identity div{min-width:0}
 .cms-identity a,.cms-identity strong{font-weight:700;color:#1d3557;font-size:.9rem;display:block;overflow-wrap:anywhere;line-height:1.35}
-.cms-identity small,.cms-row small{display:block;color:#697586;font-size:.77rem;line-height:1.5;overflow-wrap:anywhere}
+.cms-identity small,.cms-row small{display:block;color:#5b6677;font-size:.77rem;line-height:1.5;overflow-wrap:anywhere}
 .cms-price{white-space:nowrap;font-size:.9rem}
 .cms-row .admin-button{min-height:36px;font-size:.8rem;padding:6px 10px}
-.cms-empty{padding:24px;color:#687789;text-align:center}
+.cms-empty{padding:24px;color:#5b6677;text-align:center}
 .cms-home-panels{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .cms-subpanel{min-width:0;display:flex;flex-direction:column;gap:12px}
 .cms-subpanel:first-child{grid-column:1/-1}
@@ -389,7 +389,7 @@
 .cms-orders-table td{padding:15px 12px;border-bottom:1px solid #e8ebef;vertical-align:middle;line-height:1.4}
 .cms-orders-table tr:last-child td{border-bottom:0}
 .cms-orders-table tbody tr:hover{background:#fbfcfe}
-.cms-orders-table td small{display:block;color:#667789;font-size:.76rem;overflow-wrap:anywhere;max-width:210px}
+.cms-orders-table td small{display:block;color:#5b6677;font-size:.76rem;overflow-wrap:anywhere;max-width:210px}
 .cms-orders-table td .cms-price,.cms-orders-table td.cms-price{white-space:nowrap;color:#1d3557}
 .order-admin-ref{color:#1d3557;white-space:nowrap}
 .cms-orders-table td .admin-button{white-space:nowrap}
@@ -400,7 +400,7 @@
 .cms-chip.order-status-delivered{background:#e8f5ed;color:#28633d;border-color:#b9ddc6}
 .cms-chip.order-status-cancelled{background:#fff1f1;color:#a52a38;border-color:#efc9cd}
 .cms-orders-empty{padding:30px 10px;text-align:center;color:#39516a}
-.cms-orders-empty p{margin:8px 0 0;color:#657689}
+.cms-orders-empty p{margin:8px 0 0;color:#5b6677}
 .cms-orders-pagination{display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:14px 0}
 .order-admin-product{display:flex;align-items:center;gap:10px;min-width:200px}
 .order-admin-product img{width:58px;height:51px;object-fit:cover;border-radius:5px;background:#f4f6f8}
