@@ -256,6 +256,19 @@ final class Kernel
                 $c->get(Clock::class),
             );
         });
+        $c->set(\App\Models\AdminUserRepository::class, static function ($c): \App\Models\AdminUserRepository {
+            return new \App\Models\AdminUserRepository(
+                $c->get(Database::class),
+                $c->get(Clock::class),
+            );
+        });
+        $c->set(Auth::class, static function ($c): Auth {
+            return new Auth(
+                $c->get(Session::class),
+                $c->get(\App\Models\AdminUserRepository::class),
+                $c->get(Clock::class),
+            );
+        });
         $c->set('App\\Core\\View', static function (): object {
             $class = 'App\\Core\\View';
             return new $class(APP_ROOT . '/app/Views');

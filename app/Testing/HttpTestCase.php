@@ -3,9 +3,11 @@ declare(strict_types=1);
 
 namespace App\Testing;
 
+use App\Core\Auth;
 use App\Core\Clock;
 use App\Core\Kernel;
 use App\Core\Request;
+use App\Core\Session;
 use DateTimeImmutable;
 use DateTimeZone;
 
@@ -56,10 +58,21 @@ abstract class HttpTestCase extends DatabaseTestCase
     protected function clock(string $isoUtc): void
     {
         $fixed = new DateTimeImmutable($isoUtc, new DateTimeZone('UTC'));
-        Kernel::instance()->container()->set(
+        $container = Kernel::instance()->container();
+        $container->set(
             Clock::class,
             static fn (): Clock => new Clock($fixed)
         );
+        // Rebuild Auth so it picks up the new Clock instance.
+        if ($container->has(Auth::class)) {
+            $container->set(Auth::class, static function ($c): Auth {
+                return new Auth(
+                    $c->get(Session::class),
+                    $c->get(\App\Models\AdminUserRepository::class),
+                    $c->get(Clock::class),
+                );
+            });
+        }
     }
 
     /**
