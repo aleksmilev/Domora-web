@@ -103,7 +103,8 @@ final class StorePage
         $data['canonical'] = $canonical;
         $data['ogTags'] = $ogTags;
         $data['jsonLd'] = $jsonLd;
-        $data['robots'] = $meta['robots'] ?? null;
+        // Staging and local copies must never be indexed (stage 12).
+        $data['robots'] = config('env') === 'production' ? ($meta['robots'] ?? null) : 'noindex,nofollow';
         $data['sofiaYear'] = (int) $this->clock->now()->setTimezone(new \DateTimeZone('Europe/Sofia'))->format('Y');
         $data['editMode'] = $editMode;
         $data['adminTemplate'] = $adminTemplate;

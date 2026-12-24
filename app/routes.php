@@ -20,6 +20,8 @@ use App\Controllers\Store\LegacyRedirectController;
 use App\Controllers\Store\OrderController;
 use App\Controllers\Store\PageController;
 use App\Controllers\Store\ProductController;
+use App\Controllers\Store\RobotsController;
+use App\Controllers\Store\SitemapController;
 use App\Core\Router;
 
 /**
@@ -35,6 +37,8 @@ return static function (Router $r): void {
     $r->get('/search', [CatalogController::class, 'search'], ['cache']);
     $r->get('/product/{slug}', [ProductController::class, 'show'], ['cache']);
     $r->get('/order', [OrderController::class, 'show'], ['cache']);
+    $r->get('/sitemap.xml', [SitemapController::class, 'show'], ['cache']);
+    $r->get('/robots.txt', [RobotsController::class, 'show'], ['cache']);
     foreach (['about', 'stores', 'delivery', 'payments', 'installments', 'returns', 'terms', 'privacy'] as $page) {
         $r->get('/' . $page, [PageController::class, 'show'], ['cache']);
     }

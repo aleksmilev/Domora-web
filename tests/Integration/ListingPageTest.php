@@ -129,10 +129,14 @@ final class ListingPageTest extends HttpTestCase
 
     public function testFilteredIsNoindex(): void
     {
+        // Outside production every page is noindex,nofollow (stage 12), which would mask this rule.
+        $previousEnv = config('env');
+        \App\Core\Config::instance()->set('env', 'production');
         $filtered = $this->get('/category/mattresses?size=160/200')->assertStatus(200)->body();
         $this->assertStringContains('noindex,follow', $filtered);
         $clean = $this->get('/category/mattresses')->assertStatus(200)->body();
         $this->assertStringNotContains('noindex,follow', $clean);
+        \App\Core\Config::instance()->set('env', $previousEnv);
     }
 
     /** @return list<string> */

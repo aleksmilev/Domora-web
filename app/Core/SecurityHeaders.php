@@ -21,6 +21,9 @@ final class SecurityHeaders
         }
 
         $path = $request->path();
+        if (config('env') !== 'production') {
+            $response = $response->withHeader('X-Robots-Tag', 'noindex, nofollow');
+        }
         if (str_starts_with($path, '/admin') || str_starts_with($path, '/api')) {
             $response = $response
                 ->withHeader('Cache-Control', 'no-store')

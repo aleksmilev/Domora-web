@@ -33,6 +33,16 @@ final class TestResponse
         return $this;
     }
 
+    public function header(string $name): ?string
+    {
+        foreach ($this->response->headers() as $headerName => $headerValue) {
+            if (strcasecmp($headerName, $name) === 0) {
+                return $headerValue;
+            }
+        }
+        return null;
+    }
+
     public function assertHeader(string $name, ?string $value = null): self
     {
         $found = null;

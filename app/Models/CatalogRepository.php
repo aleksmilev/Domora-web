@@ -35,6 +35,7 @@ final class CatalogRepository
             'SELECT p.id, p.slug, p.code, p.name, p.info, p.description,
                     p.primary_category_id, p.type_code, p.firmness_code, p.height_code,
                     p.made_to_order, p.delivery_text, p.default_size, p.sort_order, p.search_text,
+                    p.updated_at,
                     i.path AS image_path, i.thumb_path, i.width, i.height,
                     i.thumb_width, i.thumb_height, i.is_cutout, pi.alt AS image_alt
              FROM products p
@@ -111,6 +112,7 @@ final class CatalogRepository
                 'defaultSize' => $row['default_size'] !== null ? (string) $row['default_size'] : null,
                 'sortOrder' => (int) $row['sort_order'],
                 'searchText' => (string) $row['search_text'],
+                'updatedAt' => (string) $row['updated_at'],
                 'image' => $this->mapImage($row, (string) ($row['image_alt'] ?? '')),
                 'variants' => $variantsByProduct[$id] ?? [],
                 'categoryIds' => $categoryIdsByProduct[$id] ?? [],
