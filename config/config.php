@@ -21,6 +21,7 @@ return [
         'orders_to' => 'orders@domora.example',
         'alerts_to' => 'info@domora.example',
         'enabled' => true,
+        'transport' => 'mail', // mail | file
     ],
     'cache' => ['enabled' => true, 'max_files' => 2000],
     'orders' => ['page_size' => 20, 'rate_per_10min' => 5, 'rate_per_day' => 20, 'retention_years' => 5],

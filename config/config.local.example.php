@@ -46,5 +46,7 @@ return [
         'alerts_to' => 'info@domora.example',
         // Set false locally if sendmail is unavailable
         'enabled' => false,
+        // file writes .eml under storage/mail (recommended locally)
+        'transport' => 'file',
     ],
 ];

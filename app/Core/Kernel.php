@@ -277,5 +277,25 @@ final class Kernel
                 $c->get(Clock::class),
             );
         });
+
+        $c->set(Mailer::class, static function ($c): Mailer {
+            /** @var array<string, mixed> $mail */
+            $mail = config('mail');
+            if (!is_array($mail)) {
+                $mail = [];
+            }
+            return new Mailer(
+                $mail,
+                (string) config('paths.storage'),
+                $c->get(Logger::class),
+            );
+        });
+        $c->set(\App\Services\OrderNotifier::class, static function ($c): object {
+            return new \App\Services\OrderMailer(
+                $c->get(Mailer::class),
+                $c->get(View::class),
+                $c->get(\App\Services\Content::class),
+            );
+        });
     }
 }
