@@ -5,10 +5,10 @@ namespace App\Controllers\Admin;
 
 use App\Core\Auth;
 use App\Core\Passwords;
-use App\Core\RecoveryCodes;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Session;
+use App\Core\UnauthorizedException;
 use App\Core\ValidationException;
 use App\Core\View;
 use App\Models\AdminUserRepository;
@@ -34,7 +34,6 @@ final class AccountController
         return $this->accountPage($user, [
             'flash' => $flash ?? '',
             'passwordMessage' => '',
-            'recoveryMessage' => '',
         ]);
     }
 
@@ -49,7 +48,6 @@ final class AccountController
             return $this->accountPage($user, [
                 'flash' => '',
                 'passwordMessage' => 'Текущата парола е грешна.',
-                'recoveryMessage' => '',
             ], 422);
         }
 
@@ -57,7 +55,6 @@ final class AccountController
             return $this->accountPage($user, [
                 'flash' => '',
                 'passwordMessage' => 'Паролите не съвпадат.',
-                'recoveryMessage' => '',
             ], 422);
         }
 
@@ -67,7 +64,6 @@ final class AccountController
             return $this->accountPage($user, [
                 'flash' => '',
                 'passwordMessage' => $e->getMessage(),
-                'recoveryMessage' => '',
             ], 422);
         }
 
@@ -91,49 +87,7 @@ final class AccountController
         return $this->accountPage($fresh, [
             'flash' => 'Паролата е сменена.',
             'passwordMessage' => '',
-            'recoveryMessage' => '',
         ]);
-    }
-
-    public function regenerateRecoveryCodes(Request $request): Response
-    {
-        $user = $this->requireUser();
-        $current = (string) $request->input('current_password', '');
-
-        if (!Passwords::verify($current, (string) $user['password_hash'])) {
-            return $this->accountPage($user, [
-                'flash' => '',
-                'passwordMessage' => '',
-                'recoveryMessage' => 'Текущата парола е грешна.',
-            ], 422);
-        }
-
-        if (!isset($user['totp_secret_enc']) || $user['totp_secret_enc'] === null || $user['totp_secret_enc'] === '') {
-            return $this->accountPage($user, [
-                'flash' => '',
-                'passwordMessage' => '',
-                'recoveryMessage' => 'Двуфакторната автентикация все още не е настроена.',
-            ], 422);
-        }
-
-        $generated = RecoveryCodes::generate();
-        $this->users->setRecoveryCodes((int) $user['id'], $generated['hashes']);
-        $this->audit->record(
-            (int) $user['id'],
-            'totp',
-            'admin',
-            (int) $user['id'],
-            'Прегенерирани кодове за възстановяване',
-            $request->ip()
-        );
-
-        $html = $this->view->render('admin/recovery-codes', [
-            'title' => 'Кодове за възстановяване',
-            'codes' => $generated['plain'],
-            'message' => 'Запазете тези кодове на сигурно място. Всеки код може да се използва само веднъж.',
-            'continueMode' => 'account',
-        ], 'layouts/auth');
-        return Response::html($html);
     }
 
     /** @return array<string, mixed> */
@@ -141,14 +95,14 @@ final class AccountController
     {
         $user = $this->auth->user();
         if ($user === null) {
-            throw new \App\Core\UnauthorizedException();
+            throw new UnauthorizedException();
         }
         return $user;
     }
 
     /**
      * @param array<string, mixed> $user
-     * @param array{flash: string, passwordMessage: string, recoveryMessage: string} $messages
+     * @param array{flash: string, passwordMessage: string} $messages
      */
     private function accountPage(array $user, array $messages, int $status = 200): Response
     {
@@ -166,10 +120,6 @@ final class AccountController
             'lastLogin' => $lastLogin,
             'flash' => $messages['flash'],
             'passwordMessage' => $messages['passwordMessage'],
-            'recoveryMessage' => $messages['recoveryMessage'],
-            'hasTotp' => isset($user['totp_secret_enc'])
-                && $user['totp_secret_enc'] !== null
-                && $user['totp_secret_enc'] !== '',
         ], 'layouts/auth');
         return Response::html($html, $status);
     }

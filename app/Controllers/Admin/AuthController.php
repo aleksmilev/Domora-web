@@ -5,15 +5,12 @@ namespace App\Controllers\Admin;
 
 use App\Core\Auth;
 use App\Core\Clock;
-use App\Core\Crypto;
 use App\Core\Logger;
 use App\Core\Mailer;
 use App\Core\Passwords;
-use App\Core\RecoveryCodes;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Session;
-use App\Core\Totp;
 use App\Core\View;
 use App\Models\AdminUserRepository;
 use App\Models\AuditLog;
@@ -30,7 +27,6 @@ final class AuthController
         private LoginThrottle $throttle,
         private AuditLog $audit,
         private Clock $clock,
-        private Crypto $crypto,
         private Mailer $mailer,
         private Logger $log,
     ) {
@@ -102,197 +98,8 @@ final class AuthController
             }
         }
 
-        $this->session->regenerate();
-        $this->auth->setPending((int) $user['id']);
         $this->session->set('login_next', $next);
-
-        if (config('security.totp_required') !== true) {
-            return $this->completeLogin($user, $ip);
-        }
-
-        $hasTotp = isset($user['totp_secret_enc']) && $user['totp_secret_enc'] !== null && $user['totp_secret_enc'] !== '';
-        if ($hasTotp) {
-            return Response::redirect('/admin/2fa');
-        }
-        return Response::redirect('/admin/2fa/setup');
-    }
-
-    public function twoFactorForm(Request $request): Response
-    {
-        if ($this->auth->pendingUserId() === null) {
-            return Response::redirect('/admin/portal');
-        }
-        return $this->twoFactorResponse(['message' => '', 'recovery' => false]);
-    }
-
-    public function twoFactorSubmit(Request $request): Response
-    {
-        $pendingId = $this->auth->pendingUserId();
-        if ($pendingId === null) {
-            $this->session->flash('auth', 'Сесията изтече. Влезте отново.');
-            return Response::redirect('/admin/portal');
-        }
-
-        $ip = $request->ip();
-        $user = $this->users->find($pendingId);
-        if ($user === null) {
-            $this->auth->clearPending();
-            $this->session->flash('auth', 'Сесията изтече. Влезте отново.');
-            return Response::redirect('/admin/portal');
-        }
-        $email = (string) $user['email'];
-
-        if ($this->throttle->blocked($email, $ip)) {
-            return $this->twoFactorResponse([
-                'message' => 'Твърде много неуспешни опити. Опитайте отново след 15 минути.',
-                'recovery' => false,
-            ], 429);
-        }
-
-        $code = trim((string) $request->input('code', ''));
-        $usedRecovery = false;
-        $remainingCodes = 0;
-
-        if (preg_match('/^\d{6}$/', $code) === 1) {
-            $secretEnc = $user['totp_secret_enc'] ?? null;
-            if (!is_string($secretEnc) || $secretEnc === '') {
-                $this->throttle->record($email, $ip, 'totp', false);
-                return $this->twoFactorResponse(['message' => 'Невалиден код.', 'recovery' => false], 401);
-            }
-            try {
-                $secret = $this->crypto->decrypt($secretEnc);
-            } catch (\Throwable) {
-                $this->throttle->record($email, $ip, 'totp', false);
-                return $this->twoFactorResponse(['message' => 'Невалиден код.', 'recovery' => false], 401);
-            }
-            $last = $user['totp_last_step'] ?? null;
-            $lastStep = $last === null ? null : (int) $last;
-            $matched = Totp::verify(
-                $secret,
-                $code,
-                Totp::stepAt($this->clock->now()->getTimestamp()),
-                $lastStep
-            );
-            if ($matched === null) {
-                $this->throttle->record($email, $ip, 'totp', false);
-                return $this->twoFactorResponse(['message' => 'Невалиден код.', 'recovery' => false], 401);
-            }
-            $this->users->setTotpLastStep($pendingId, $matched);
-        } else {
-            $hashes = $this->decodeRecoveryHashes($user['recovery_codes'] ?? null);
-            $remaining = RecoveryCodes::consume($code, $hashes);
-            if ($remaining === null) {
-                $this->throttle->record($email, $ip, 'totp', false);
-                return $this->twoFactorResponse(['message' => 'Невалиден код.', 'recovery' => true], 401);
-            }
-            $this->users->setRecoveryCodes($pendingId, $remaining);
-            $usedRecovery = true;
-            $remainingCodes = count($remaining);
-        }
-
-        $this->throttle->record($email, $ip, 'totp', true);
-        $fresh = $this->users->find($pendingId);
-        if ($fresh === null) {
-            $this->session->flash('auth', 'Сесията изтече. Влезте отново.');
-            return Response::redirect('/admin/portal');
-        }
-        $recoveryFlash = $usedRecovery
-            ? ('Използвахте код за възстановяване. Остават ' . $remainingCodes . ' кода.')
-            : null;
-        return $this->completeLogin($fresh, $ip, $recoveryFlash);
-    }
-
-    public function setupForm(Request $request): Response
-    {
-        $pendingId = $this->auth->pendingUserId();
-        if ($pendingId === null) {
-            return Response::redirect('/admin/portal');
-        }
-        $user = $this->users->find($pendingId);
-        if ($user === null) {
-            return Response::redirect('/admin/portal');
-        }
-        if (isset($user['totp_secret_enc']) && $user['totp_secret_enc'] !== null && $user['totp_secret_enc'] !== '') {
-            return Response::redirect('/admin/2fa');
-        }
-
-        $secret = $this->session->get('totp_setup_secret');
-        if (!is_string($secret) || strlen($secret) !== 32) {
-            $secret = Totp::generateSecret();
-            $this->session->set('totp_setup_secret', $secret);
-        }
-
-        $email = (string) $user['email'];
-        $grouped = trim(chunk_split($secret, 4, ' '));
-        $uri = Totp::uri($secret, $email);
-
-        return $this->authHtml('admin/twofactor-setup', [
-            'title' => 'Настройка на двуфакторна автентикация',
-            'secretGrouped' => $grouped,
-            'otpauthUri' => $uri,
-            'message' => '',
-        ]);
-    }
-
-    public function setupSubmit(Request $request): Response
-    {
-        if ((string) $request->input('continue', '') === '1') {
-            return $this->continueAfterSetup($request);
-        }
-
-        $pendingId = $this->auth->pendingUserId();
-        if ($pendingId === null) {
-            $this->session->flash('auth', 'Сесията изтече. Влезте отново.');
-            return Response::redirect('/admin/portal');
-        }
-        $user = $this->users->find($pendingId);
-        if ($user === null) {
-            return Response::redirect('/admin/portal');
-        }
-
-        $secret = $this->session->get('totp_setup_secret');
-        if (!is_string($secret) || strlen($secret) !== 32) {
-            return Response::redirect('/admin/2fa/setup');
-        }
-
-        $code = trim((string) $request->input('code', ''));
-        $matched = Totp::verify(
-            $secret,
-            $code,
-            Totp::stepAt($this->clock->now()->getTimestamp()),
-            null
-        );
-        if ($matched === null) {
-            $grouped = trim(chunk_split($secret, 4, ' '));
-            return $this->authHtml('admin/twofactor-setup', [
-                'title' => 'Настройка на двуфакторна автентикация',
-                'secretGrouped' => $grouped,
-                'otpauthUri' => Totp::uri($secret, (string) $user['email']),
-                'message' => 'Невалиден код.',
-            ], 401);
-        }
-
-        $generated = RecoveryCodes::generate();
-        $enc = $this->crypto->encrypt($secret);
-        $this->users->setTotp($pendingId, $enc, $generated['hashes']);
-        $this->users->setTotpLastStep($pendingId, $matched);
-        $this->session->forget('totp_setup_secret');
-        $this->session->set('totp_setup_done', true);
-
-        $this->audit->record(
-            $pendingId,
-            'totp',
-            'admin',
-            $pendingId,
-            'Активирана двуфакторна автентикация',
-            $request->ip()
-        );
-
-        return $this->authHtml('admin/recovery-codes', [
-            'title' => 'Кодове за възстановяване',
-            'codes' => $generated['plain'],
-            'message' => 'Запазете тези кодове на сигурно място. Всеки код може да се използва само веднъж.',
-        ]);
+        return $this->completeLogin($user, $ip);
     }
 
     public function logout(Request $request): Response
@@ -305,20 +112,6 @@ final class AuthController
         return Response::redirect('/admin/portal');
     }
 
-    private function continueAfterSetup(Request $request): Response
-    {
-        $pendingId = $this->auth->pendingUserId();
-        if ($pendingId === null) {
-            $this->session->flash('auth', 'Сесията изтече. Влезте отново.');
-            return Response::redirect('/admin/portal');
-        }
-        $user = $this->users->find($pendingId);
-        if ($user === null || !($user['totp_secret_enc'] ?? null)) {
-            return Response::redirect('/admin/portal');
-        }
-        return $this->completeLogin($user, $request->ip());
-    }
-
     /** @param array<string, mixed> $user */
     private function completeLogin(array $user, string $ip, ?string $flash = null): Response
     {
@@ -327,9 +120,6 @@ final class AuthController
 
         $this->auth->login($user, $ip);
         $this->users->recordLogin((int) $user['id'], $ip);
-        $this->auth->clearPending();
-        $this->session->forget('totp_setup_secret');
-        $this->session->forget('totp_setup_done');
 
         $this->audit->record(
             (int) $user['id'],
@@ -383,53 +173,12 @@ final class AuthController
      */
     private function portalResponse(array $data, int $status = 200): Response
     {
-        return $this->authHtml('admin/portal', [
+        $html = $this->view->render('admin/portal', [
             'title' => 'Административен вход',
             'email' => (string) ($data['email'] ?? ''),
             'message' => (string) ($data['message'] ?? ''),
             'next' => (string) ($data['next'] ?? ''),
-        ], $status);
-    }
-
-    /**
-     * @param array{message?: string, recovery?: bool} $data
-     */
-    private function twoFactorResponse(array $data, int $status = 200): Response
-    {
-        return $this->authHtml('admin/twofactor', [
-            'title' => 'Двуфакторна автентикация',
-            'message' => (string) ($data['message'] ?? ''),
-            'recovery' => (bool) ($data['recovery'] ?? false),
-        ], $status);
-    }
-
-    /** @param array<string, mixed> $data */
-    private function authHtml(string $template, array $data, int $status = 200): Response
-    {
-        $html = $this->view->render($template, $data, 'layouts/auth');
+        ], 'layouts/auth');
         return Response::html($html, $status);
-    }
-
-    /** @return list<string> */
-    private function decodeRecoveryHashes(mixed $raw): array
-    {
-        if (!is_string($raw) || $raw === '') {
-            return [];
-        }
-        try {
-            $decoded = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
-        } catch (\JsonException) {
-            return [];
-        }
-        if (!is_array($decoded)) {
-            return [];
-        }
-        $out = [];
-        foreach ($decoded as $item) {
-            if (is_string($item) && $item !== '') {
-                $out[] = $item;
-            }
-        }
-        return $out;
     }
 }

@@ -6,8 +6,6 @@ $email = (string) ($data['email'] ?? '');
 $lastLogin = (string) ($data['lastLogin'] ?? '');
 $flash = (string) ($data['flash'] ?? '');
 $passwordMessage = (string) ($data['passwordMessage'] ?? '');
-$recoveryMessage = (string) ($data['recoveryMessage'] ?? '');
-$hasTotp = (bool) ($data['hasTotp'] ?? false);
 ?>
 <main class="admin-portal-card">
 <a class="admin-portal-logo" href="/admin/"><strong>ДОМОРА</strong><span>МЕБЕЛИ И МАТРАЦИ</span></a>
@@ -43,22 +41,6 @@ $hasTotp = (bool) ($data['hasTotp'] ?? false);
 <button class="admin-button primary" type="submit">Смени паролата</button>
 </form>
 </section>
-
-<?php if ($hasTotp): ?>
-<section>
-<h2>Кодове за възстановяване</h2>
-<form method="post" action="/admin/account/recovery-codes" novalidate>
-<?= csrf_field() ?>
-<label for="recovery_current_password">Текуща парола
-<input id="recovery_current_password" name="current_password" type="password" autocomplete="current-password" required>
-</label>
-<?php if ($recoveryMessage !== ''): ?>
-<p class="admin-portal-note" role="alert"><?= e($recoveryMessage) ?></p>
-<?php endif; ?>
-<button class="admin-button" type="submit">Генерирай нови кодове</button>
-</form>
-</section>
-<?php endif; ?>
 
 <form class="admin-inline-form" method="post" action="/admin/logout">
 <?= csrf_field() ?>

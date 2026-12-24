@@ -33,17 +33,12 @@ return static function (Router $r): void {
     $r->post('/api/cart/quote', [CartApi::class, 'quote'], ['sameOrigin', 'json:16384']);
     $r->post('/api/orders', [OrderApi::class, 'create'], ['sameOrigin', 'json:32768']);
 
-    // Admin auth (stage 06).
+    // Admin auth (stage 06) — password only (no 2FA).
     $r->get('/admin/portal', [AuthController::class, 'portalForm'], ['session']);
     $r->post('/admin/portal', [AuthController::class, 'portalSubmit'], ['session', 'sameOrigin', 'csrf']);
-    $r->get('/admin/2fa', [AuthController::class, 'twoFactorForm'], ['session']);
-    $r->post('/admin/2fa', [AuthController::class, 'twoFactorSubmit'], ['session', 'sameOrigin', 'csrf']);
-    $r->get('/admin/2fa/setup', [AuthController::class, 'setupForm'], ['session']);
-    $r->post('/admin/2fa/setup', [AuthController::class, 'setupSubmit'], ['session', 'sameOrigin', 'csrf']);
     $r->post('/admin/logout', [AuthController::class, 'logout'], ['session', 'sameOrigin', 'csrf']);
     $r->get('/admin/account', [AccountController::class, 'show'], ['session', 'auth']);
     $r->post('/admin/account/password', [AccountController::class, 'changePassword'], ['session', 'auth', 'sameOrigin', 'csrf']);
-    $r->post('/admin/account/recovery-codes', [AccountController::class, 'regenerateRecoveryCodes'], ['session', 'auth', 'sameOrigin', 'csrf']);
 
     // Legacy demo URLs (stage 04).
     $r->get('/index.html', [LegacyRedirectController::class, 'home']);

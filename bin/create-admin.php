@@ -63,7 +63,7 @@ if ($users->findByEmail($email) !== null) {
 }
 
 $id = $users->create($email, $name, Passwords::hash($password));
-echo "Created admin #{$id}. TOTP will be set up at first login.\n";
+echo "Created admin #{$id}.\n";
 exit(0);
 
 function readPassword(string $prompt): string

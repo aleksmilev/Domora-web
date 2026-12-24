@@ -14,7 +14,7 @@ return [
     'db_test' => ['host' => 'localhost', 'port' => 3306, 'name' => '', 'user' => '', 'pass' => ''],
     'paths' => ['storage' => APP_ROOT . '/storage', 'uploads' => null /* set in bootstrap to public dir + /uploads */],
     'session' => ['name' => 'domora_admin', 'idle_seconds' => 7200, 'absolute_seconds' => 43200],
-    'security' => ['app_key' => '', 'totp_required' => true, 'hsts' => false, 'trusted_origin' => null],
+    'security' => ['app_key' => '', 'totp_required' => false, 'hsts' => false, 'trusted_origin' => null],
     'mail' => [
         'from' => 'noreply@domora.example',
         'from_name' => 'Домора',
