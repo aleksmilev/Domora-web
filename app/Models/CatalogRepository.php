@@ -196,6 +196,55 @@ final class CatalogRepository
     }
 
     /**
+     * @return list<array{label: string, value: string}>
+     */
+    public function specsFor(int $productId): array
+    {
+        $rows = $this->db->all(
+            'SELECT label, value FROM product_specs
+             WHERE product_id = :id
+             ORDER BY sort_order ASC, id ASC',
+            ['id' => $productId]
+        );
+        $out = [];
+        foreach ($rows as $row) {
+            $out[] = [
+                'label' => (string) $row['label'],
+                'value' => (string) $row['value'],
+            ];
+        }
+        return $out;
+    }
+
+    /**
+     * Gallery images with main first, then gallery role by sort_order.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function galleryFor(int $productId): array
+    {
+        $rows = $this->db->all(
+            'SELECT pi.role, pi.alt, pi.sort_order,
+                    i.path AS image_path, i.thumb_path, i.width, i.height,
+                    i.thumb_width, i.thumb_height, i.is_cutout
+             FROM product_images pi
+             INNER JOIN images i ON i.id = pi.image_id
+             WHERE pi.product_id = :id
+             ORDER BY CASE pi.role WHEN \'main\' THEN 0 ELSE 1 END ASC,
+                      pi.sort_order ASC, pi.id ASC',
+            ['id' => $productId]
+        );
+        $out = [];
+        foreach ($rows as $row) {
+            $image = $this->mapImage($row, (string) $row['alt']);
+            if ($image !== null) {
+                $out[] = $image;
+            }
+        }
+        return $out;
+    }
+
+    /**
      * @param array<string, mixed> $row
      * @return array<string, mixed>
      */
