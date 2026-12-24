@@ -363,3 +363,37 @@
 }
 .admin-view .layout-053.admin-edit-host{padding-right:46px}
 .admin-view .layout-053.admin-edit-host>.admin-overlay{top:0;right:0}
+
+/* Order management, aligned with the CMS table and modal system. */
+.order-filters .admin-field:first-child{flex:2;min-width:220px}
+.order-filters .admin-field{min-width:135px}
+.cms-orders-subtitle{display:flex;align-items:center;justify-content:space-between;color:#59697a;padding:14px 0}
+.cms-orders-table-wrap{width:100%;overflow:auto;border:1px solid #dfe5ec;border-radius:7px;background:#fff}
+.cms-orders-table{border-collapse:collapse;text-align:left;width:100%;min-width:870px;font-size:.88rem}
+.cms-orders-table th{background:#f2f5f8;color:#425870;font-size:.76rem;white-space:nowrap;padding:14px 12px;font-weight:700;border-bottom:1px solid #dfe5ec}
+.cms-orders-table td{padding:15px 12px;border-bottom:1px solid #e8ebef;vertical-align:middle;line-height:1.4}
+.cms-orders-table tr:last-child td{border-bottom:0}
+.cms-orders-table tbody tr:hover{background:#fbfcfe}
+.cms-orders-table td small{display:block;color:#667789;font-size:.76rem;overflow-wrap:anywhere;max-width:210px}
+.cms-orders-table td .cms-price,.cms-orders-table td.cms-price{white-space:nowrap;color:#1d3557}
+.order-admin-ref{color:#1d3557;white-space:nowrap}
+.cms-orders-table td .admin-button{white-space:nowrap}
+.cms-chip.order-status-placed{background:#fff2d6;color:#825005;border-color:#e4c785}
+.cms-chip.order-status-confirmed{background:#e8f4ec;color:#236740;border-color:#bbdec7}
+.cms-chip.order-status-processing{background:#eaf1fb;color:#234f91;border-color:#bfd1e9}
+.cms-chip.order-status-shipped{background:#f1eafb;color:#5a3c95;border-color:#d6c6ed}
+.cms-chip.order-status-delivered{background:#e8f5ed;color:#28633d;border-color:#b9ddc6}
+.cms-chip.order-status-cancelled{background:#fff1f1;color:#a52a38;border-color:#efc9cd}
+.cms-orders-empty{padding:30px 10px;text-align:center;color:#39516a}
+.cms-orders-empty p{margin:8px 0 0;color:#657689}
+.cms-orders-pagination{display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:14px 0}
+.order-admin-product{display:flex;align-items:center;gap:10px;min-width:200px}
+.order-admin-product img{width:58px;height:51px;object-fit:cover;border-radius:5px;background:#f4f6f8}
+.order-admin-product small{margin-top:4px}
+.order-detail-table{min-width:600px}
+.order-detail-table td:last-child,.order-detail-table td:nth-last-child(2){white-space:nowrap}
+.order-admin-total{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0 0;color:#1d3557;font-weight:600}
+.order-admin-total strong{font-size:1.17rem}
+.admin-field input:disabled,.admin-field textarea:disabled{background:#f1f3f6;color:#516276;border-color:#dce1e8;opacity:1;cursor:not-allowed}
+@media(max-width:600px){.order-filters .admin-field{width:100%}.cms-orders-pagination{justify-content:space-between}}
+.admin-dialog .admin-field input:disabled,.admin-dialog .admin-field textarea:disabled{background:#f1f3f6!important;color:#516276!important;border-color:#dce1e8!important}

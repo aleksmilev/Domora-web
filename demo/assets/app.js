@@ -372,6 +372,15 @@
       size=b.dataset.size;draw();
       const url=new URL(location.href);url.searchParams.set('size',size);history.replaceState(null,'',url);
     }));
+    if(!admin && window.DOMORA_CART){
+      const wrap=make('div','product-cart-action'), quantity=make('input','order-quantity');
+      quantity.type='number';quantity.min='1';quantity.max='99';quantity.value='1';quantity.setAttribute('aria-label','Количество');
+      const qLabel=make('label','product-cart-quantity');qLabel.append(make('span','','Количество'),quantity);
+      const add=make('button','order-button order-primary','Добави в количката');add.type='button';
+      const msg=make('p','product-cart-message');msg.setAttribute('role','status');
+      add.addEventListener('click',()=>{const n=Number(quantity.value);if(!Number.isInteger(n)||n<1||n>99){quantity.reportValidity();return;}try{window.DOMORA_CART.add(p.id,size,n);msg.textContent='Продуктът е добавен в количката.';window.DOMORA_CART.open();}catch(e){msg.textContent=e.message;}});
+      wrap.append(qLabel,add,msg);$('.layout-154').before(wrap);
+    }
     const relatedGroups={mattresses:['accessories','beds','mattresses'],beds:['mattresses','accessories','bedrooms'],bedrooms:['beds','wardrobes','mattresses'],sofas:['dining','wardrobes','bedrooms'],wardrobes:['bedrooms','beds','dining'],dining:['sofas','kitchens','wardrobes'],kids:['beds','mattresses','wardrobes'],kitchens:['dining','wardrobes','sofas'],accessories:['mattresses','beds','accessories']};
     const groupRank=relatedGroups[p.category]||[];
     const ranked=products.filter(x=>x.id!==p.id&&groupRank.includes(x.category)).sort((a,b)=>groupRank.indexOf(a.category)-groupRank.indexOf(b.category)).slice(0,4);

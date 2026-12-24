@@ -237,7 +237,7 @@
  }
  function toolbar(){
    const bar=el('div','admin-toolbar'),inner=el('div','admin-toolbar-inner'),brand=el('a','admin-brand');brand.href='/admin/';brand.append(icon('shield'),document.createTextNode('Административен панел'));
-   const actions=el('div','admin-toolbar-actions'),manager=link('Управление','/admin/manage/'),logout=link('Изход','/admin/portal/','logout');
+   const actions=el('div','admin-toolbar-actions'),manager=link('Управление','/admin/manage/'),logout=link('Изход','/signout-with-chatgpt?return_to=%2Fadmin%2Fportal%2F','logout');logout.dataset.publicLink='1';logout.target='_top';
    if(template==='manage')manager.setAttribute('aria-current','page');
    actions.append(manager,logout);inner.append(brand,actions);bar.append(inner);document.body.prepend(bar);
    bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Административна навигация');
@@ -309,15 +309,78 @@
    // One page-level pencil controls every editable heading, text and photo.
    group($('.layout-102'),'Страница – '+title.value,fields,images,{wide:true});
  }
+ const orderStatuses=[['placed','Нова'],['confirmed','Потвърдена'],['processing','В обработка'],['shipped','Изпратена'],['delivered','Доставена'],['cancelled','Отказана']];
+ const orderLabel=status=>orderStatuses.find(s=>s[0]===status)?.[1]||status;
+ const orderMoney=cents=>money(cents/100);
+ const orderDate=date=>new Intl.DateTimeFormat('bg-BG',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Sofia'}).format(new Date(date));
+ async function orderAPI(path,options){
+   const resp=await fetch('/api/admin/orders'+path,{...options,headers:{'Content-Type':'application/json',...(options?.headers||{})}});
+   const d=await resp.json();if(!resp.ok)throw Error(d.error||'Възникна грешка при зареждане.');return d;
+ }
+ function orderItemTable(items){
+   const table=el('table','cms-orders-table order-detail-table'),head=el('thead'),tr=el('tr');
+   for(const t of ['Продукт','Размер','Брой','Ед. цена','Стойност'])tr.append(el('th','',t));head.append(tr);const body=el('tbody');
+   for(const i of items){const row=el('tr'),name=el('div','order-admin-product'),img=el('img');img.src='/assets/images/'+i.image+'.jpg';img.alt='';const copy=el('div');copy.append(el('strong','',i.name),el('small','',i.code));name.append(img,copy);const cell=el('td');cell.append(name);row.append(cell,el('td','',i.size?.replace('/',' × ')||'—'),el('td','',String(i.quantity)),el('td','',orderMoney(i.unitCents)),el('td','',orderMoney(i.unitCents*i.quantity)));body.append(row);}
+   table.append(head,body);const wrap=el('div','cms-orders-table-wrap');wrap.append(table);return wrap;
+ }
+ async function editOrder(id,refresh){
+   let data;
+   try{data=await orderAPI('/'+encodeURIComponent(id));}catch(e){notice(e.message);return;}
+   const order=data;
+   const locked=(label,value,type='text')=>{const ctrl=type==='textarea'?textarea(value||''):input(value||'',type);ctrl.disabled=true;return field(label,ctrl);};
+   const status=select(orderStatuses,order.status),adminNote=textarea(order.admin_note||''),ship=input(order.shipment_reference||'');
+   adminNote.maxLength=2000;ship.maxLength=120;
+   const m=modal('Поръчка #'+order.reference,{wide:true,description:'Получена на '+orderDate(order.created_at),saveLabel:'Запази промените',onSave:async()=>{
+     await orderAPI('/'+encodeURIComponent(order.id),{method:'PATCH',body:JSON.stringify({status:status.value,adminNote:adminNote.value,shipmentReference:ship.value})});
+     notice('Поръчката е обновена.');refresh();
+   }});
+   const received=section('Данни от клиента',grid(locked('Име и фамилия',order.name),locked('Телефон',order.phone,'tel'),locked('Имейл',order.email,'email'),locked('Начин на получаване',order.delivery_method==='delivery'?'Доставка до адрес':'Вземане от магазин'),locked('Населено място',order.city),locked('Пощенски код',order.postal_code)),locked('Адрес за доставка',order.address),locked('Допълнителни указания',order.notes,'textarea'));
+   const total=el('div','order-admin-total');total.append(el('span','','Общо за артикулите'),el('strong','',orderMoney(order.total_cents)));
+   m.body.append(section('Поръчани артикули',orderItemTable(order.items),total),received,section('Обработка на поръчката',grid(field('Статус',status),field('Номер на пратка (по желание)',ship)),field('Вътрешна бележка',adminNote,'Вижда се само от администратора.')));
+ }
+ function renderOrders(content,actions,error){
+   const q=input('','search',{placeholder:'Номер, име, телефон, имейл, продукт…'}),status=select([['all','Всички статуси'],...orderStatuses],'placed'),from=input('','date'),to=input('','date');
+   const filters=el('div','cms-filters order-filters'),count=el('span','admin-hint'),tableWrap=el('div','cms-orders-table-wrap'),pagination=el('div','cms-orders-pagination');
+   filters.append(field('Търсене на поръчка',q),field('Статус',status),field('От дата',from),field('До дата',to),btn('Изчисти',()=>{q.value='';status.value='placed';from.value='';to.value='';page=1;draw();},{sym:'reset'}));
+   const subtitle=el('div','cms-orders-subtitle');subtitle.append(count);
+   content.append(filters,subtitle,tableWrap,pagination);
+   actions.append(btn('Обнови',()=>{draw();},{sym:'reset'}));
+   let page=1,seq=0,timer;
+   async function draw(){
+     const call=++seq;clearTimeout(timer);errorText(error,'');count.textContent='Зареждане…';tableWrap.replaceChildren();pagination.replaceChildren();
+     const params=new URLSearchParams({status:status.value,q:q.value.trim(),from:from.value,to:to.value,page:String(page)});
+     try{
+       const data=await orderAPI('?'+params);if(call!==seq)return;
+       const pages=Math.max(1,Math.ceil(data.total/data.pageSize));if(page>pages){page=pages;draw();return;}
+       count.textContent=data.total+(data.total===1?' поръчка':' поръчки');
+       const table=el('table','cms-orders-table'),thead=el('thead'),headers=el('tr');
+       for(const t of ['Номер','Дата','Клиент','Артикули','Обща стойност','Статус','Действие'])headers.append(el('th','',t));thead.append(headers);const body=el('tbody');
+       for(const o of data.orders){
+         const row=el('tr'),customer=el('td'),ref=el('td'),item=el('td'),state=el('td'),op=el('td');
+         ref.append(el('strong','order-admin-ref','#'+o.reference));
+         customer.append(el('strong','',o.name),el('small','',o.phone),el('small','',o.email));
+         const itemsCount=o.items.reduce((s,i)=>s+i.quantity,0);item.append(el('strong','',itemsCount+(itemsCount===1?' бр.':' бр.')),el('small','',o.delivery_method==='pickup'?'Вземане от магазин':o.city||'Доставка'));
+         const badge=el('span','cms-chip order-status-'+o.status,orderLabel(o.status));state.append(badge);
+         op.append(btn('Редактирай',()=>editOrder(o.id,draw),{sym:'pencil'}));
+         row.append(ref,el('td','',orderDate(o.created_at)),customer,item,el('td','cms-price',orderMoney(o.total_cents)),state,op);body.append(row);
+       }
+       table.append(thead,body);tableWrap.append(table);
+       if(!data.orders.length){const empty=el('div','cms-orders-empty');empty.append(el('strong','',status.value==='placed'?'Няма нови поръчки.':'Няма поръчки по избраните филтри.'),el('p','','Променете филтрите или обновете списъка.'));tableWrap.append(empty);}
+       if(data.total>data.pageSize){const prev=btn('Предишна',()=>{page--;draw();}),next=btn('Следваща',()=>{page++;draw();});prev.disabled=page<=1;next.disabled=page>=pages;pagination.append(prev,el('span','',page+' / '+pages),next);}
+     }catch(e){if(call!==seq)return;count.textContent='';errorText(error,e.message);if(/достъп/.test(e.message)){const auth=link('Вход в администрацията','/admin/portal/');auth.dataset.publicLink='1';tableWrap.append(auth);}}
+   }
+   function change(){page=1;draw();}
+   q.addEventListener('input',()=>{page=1;clearTimeout(timer);timer=setTimeout(draw,250);});[status,from,to].forEach(x=>x.addEventListener('change',change));draw();
+ }
  function renderManager(){
    const root=$('#cms-root');if(!root)return;
-   const tabs=[['products','Продукти'],['categories','Категории'],['home','Начална страница'],['promotions','Промоции']];
+   const tabs=[['products','Продукти'],['categories','Категории'],['home','Начална страница'],['promotions','Промоции'],['orders','Поръчки']];
    const active=tabs.some(t=>t[0]===A.params.get('tab'))?A.params.get('tab'):'products';
    const header=el('div','cms-heading'),heading=el('div');heading.append(el('h1','','Управление на сайта'));
    header.append(heading);const nav=el('nav','cms-tabs');nav.setAttribute('aria-label','Раздели за управление');
    tabs.forEach(([id,label])=>{const a=link(label,'/admin/manage/?tab='+id);if(id===active)a.setAttribute('aria-current','page');nav.append(a);});
    const content=el('div','cms-content');root.append(header,nav,content);if(active==='home')content.addEventListener('input',()=>managerDirty=true);
-   const titles={products:'Продукти',categories:'Категории',home:'Начална страница',promotions:'Промоции'};
+   const titles={products:'Продукти',categories:'Категории',home:'Начална страница',promotions:'Промоции',orders:'Поръчки'};
    const head=el('div','cms-panel-head'),h=el('h2','',titles[active]),actions=el('div','cms-actions');head.append(h,actions);content.append(head);
    const error=el('p','admin-error');error.role='alert';error.hidden=true;content.append(error);
    function perform(fn,msg){try{fn();managerDirty=false;reload(msg);}catch(e){errorText(error,e.message);}}
@@ -328,6 +391,7 @@
    const empty=label=>el('p','cms-empty',label);
    function rowIdentity(item,subtitle,url){const w=el('div','cms-identity'),img=el('img'),t=el('div');img.src=A.source(item.image);img.alt='';img.loading='lazy';const title=url?link(item.name,url):el('strong','',item.name);t.append(title,el('small','',subtitle));w.append(img,t);return w;}
    function archiveProduct(p){(async()=>{if(!await confirmDialog(p.archived?'Възстановяване на продукт':'Архивиране на продукт',p.archived?'Продуктът отново ще се показва в каталога.':'Продуктът ще бъде скрит от административния каталог, търсенето и началната страница. Данните му се запазват.',p.archived?'Възстанови':'Архивирай',!p.archived))return;perform(()=>A.commit(s=>s.products[p.id]={...p,archived:!p.archived},(p.archived?'Възстановен продукт: ':'Архивиран продукт: ')+p.name),'Промяната е запазена.');})();}
+   if(active==='orders'){renderOrders(content,actions,error);return;}
    if(active==='products'){
      actions.append(btn('Нов продукт',()=>productEdit(null,'create'),{sym:'plus',kind:'primary'}));
      const search=input('','search',{placeholder:'Име или продуктов код…'}),filter=select([['active','Активни'],['archived','Архивирани'],['all','Всички']],'active'),tools=el('div','cms-filters'),count=el('span','admin-hint'),list=el('div','cms-list');
