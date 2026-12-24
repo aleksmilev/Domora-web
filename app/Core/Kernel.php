@@ -143,7 +143,7 @@ final class Kernel
         }
 
         $class = $this->middlewareClass($name);
-        return new $class();
+        return $this->container->make($class);
     }
 
     private function middlewareClass(string $name): string
@@ -151,6 +151,9 @@ final class Kernel
         $class = match ($name) {
             'sameOrigin' => 'SameOrigin',
             'noCache' => 'NoCache',
+            'session' => 'StartSession',
+            'csrf' => 'VerifyCsrf',
+            'auth' => 'RequireAdmin',
             default => str_replace(' ', '', ucwords(str_replace(['_', '-'], ' ', $name))),
         };
         return 'App\\Core\\Middleware\\' . $class;
@@ -243,6 +246,15 @@ final class Kernel
         $c->set('App\\Core\\Clock', static function (): object {
             $class = 'App\\Core\\Clock';
             return new $class();
+        });
+        $c->set(Session::class, static function (): Session {
+            return new Session();
+        });
+        $c->set(\App\Models\AuditLog::class, static function ($c): \App\Models\AuditLog {
+            return new \App\Models\AuditLog(
+                $c->get(Database::class),
+                $c->get(Clock::class),
+            );
         });
         $c->set('App\\Core\\View', static function (): object {
             $class = 'App\\Core\\View';

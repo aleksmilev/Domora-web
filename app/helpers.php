@@ -125,3 +125,15 @@ function phone_text(string $text): string
 {
     return str_replace('{{phone}}', t_raw('shared.phone'), $text);
 }
+
+function csrf_token(): string
+{
+    /** @var \App\Core\Session $session */
+    $session = \App\Core\Kernel::instance()->container()->get(\App\Core\Session::class);
+    return \App\Core\Csrf::token($session);
+}
+
+function csrf_field(): string
+{
+    return '<input type="hidden" name="_csrf" value="' . e(csrf_token()) . '">';
+}
