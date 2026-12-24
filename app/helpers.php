@@ -89,7 +89,39 @@ function plural_products(int $n): string
     return $n . ' продукта';
 }
 
+function content_service(): \App\Services\Content
+{
+    return \App\Core\Kernel::instance()->container()->get(\App\Services\Content::class);
+}
+
 function t(string $key): string
 {
-    return '';
+    return e(content_service()->get($key));
+}
+
+function t_raw(string $key): string
+{
+    return content_service()->get($key);
+}
+
+/**
+ * @return array{
+ *   path: string,
+ *   thumbPath: string,
+ *   width: int,
+ *   height: int,
+ *   thumbWidth: int,
+ *   thumbHeight: int,
+ *   isCutout: bool,
+ *   alt: string
+ * }|null
+ */
+function content_image(string $key): ?array
+{
+    return content_service()->image($key);
+}
+
+function phone_text(string $text): string
+{
+    return str_replace('{{phone}}', t_raw('shared.phone'), $text);
 }

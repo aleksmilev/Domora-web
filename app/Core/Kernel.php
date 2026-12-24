@@ -215,5 +215,17 @@ final class Kernel
             $class = 'App\\Core\\View';
             return new $class(APP_ROOT . '/app/Views');
         });
+
+        $c->set('App\\Models\\ContentRepository', static function ($c): object {
+            return new \App\Models\ContentRepository($c->get(Database::class));
+        });
+        $c->set('App\\Services\\Content', static function ($c): object {
+            /** @var array{keys: array<string, mixed>, images: array<string, mixed>, groups: array<string, mixed>} $registry */
+            $registry = require APP_ROOT . '/app/Content/registry.php';
+            return new \App\Services\Content(
+                $c->get(\App\Models\ContentRepository::class),
+                $registry
+            );
+        });
     }
 }
