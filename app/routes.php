@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use App\Controllers\Api\CartApi;
 use App\Controllers\Store\CatalogController;
 use App\Controllers\Store\HomeController;
 use App\Controllers\Store\LegacyRedirectController;
@@ -23,6 +24,8 @@ return static function (Router $r): void {
     foreach (['about', 'stores', 'delivery', 'payments', 'installments', 'returns', 'terms', 'privacy'] as $page) {
         $r->get('/' . $page, [PageController::class, 'show']);
     }
+
+    $r->post('/api/cart/quote', [CartApi::class, 'quote'], ['sameOrigin', 'json:16384']);
 
     // Legacy demo URLs (stage 04).
     $r->get('/index.html', [LegacyRedirectController::class, 'home']);
