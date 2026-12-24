@@ -150,19 +150,6 @@ final class CartQuoteTest extends HttpTestCase
         ]);
     }
 
-    private function appOrigin(): string
-    {
-        $parts = parse_url((string) config('app_url'));
-        if ($parts === false || !isset($parts['scheme'], $parts['host'])) {
-            $this->fail('app_url is not a valid URL');
-        }
-        $origin = strtolower($parts['scheme']) . '://' . strtolower($parts['host']);
-        if (isset($parts['port'])) {
-            $origin .= ':' . $parts['port'];
-        }
-        return $origin;
-    }
-
     private function seed(): void
     {
         $db = $this->db();

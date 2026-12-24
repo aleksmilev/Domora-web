@@ -27,6 +27,11 @@ function asset(string $path): string
     return '/assets/' . $path . ($v > 0 ? '?v=' . $v : '');
 }
 
+function upload_url(string $path): string
+{
+    return '/uploads/' . ltrim($path, '/');
+}
+
 /**
  * @param array<string, scalar|null> $query
  */

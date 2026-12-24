@@ -312,6 +312,27 @@ final class Kernel
             );
         });
 
+        $c->set(\App\Services\Images\ImageProcessor::class, static function (): \App\Services\Images\ImageProcessor {
+            $storage = rtrim((string) config('paths.storage'), '/');
+            $tmp = $storage . '/tmp';
+            if (!is_dir($tmp) && !mkdir($tmp, 0750, true) && !is_dir($tmp)) {
+                throw new \RuntimeException('Cannot create storage/tmp');
+            }
+            return new \App\Services\Images\ImageProcessor(
+                $tmp,
+                (int) config('uploads.max_bytes', 15728640),
+            );
+        });
+        $c->set(\App\Services\Images\ImageStore::class, static function (): \App\Services\Images\ImageStore {
+            return new \App\Services\Images\ImageStore((string) config('paths.uploads'));
+        });
+        $c->set(\App\Models\ImageRepository::class, static function ($c): \App\Models\ImageRepository {
+            return new \App\Models\ImageRepository(
+                $c->get(Database::class),
+                $c->get(Clock::class),
+            );
+        });
+
         $c->set(Mailer::class, static function ($c): Mailer {
             /** @var array<string, mixed> $mail */
             $mail = config('mail');

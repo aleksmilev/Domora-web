@@ -258,19 +258,6 @@ final class OrderPlacementTest extends HttpTestCase
         return sprintf('aaaaaaaa-bbbb-4ccc-8ddd-%012d', $n);
     }
 
-    private function appOrigin(): string
-    {
-        $parts = parse_url((string) config('app_url'));
-        if ($parts === false || !isset($parts['scheme'], $parts['host'])) {
-            $this->fail('app_url is not a valid URL');
-        }
-        $origin = strtolower($parts['scheme']) . '://' . strtolower($parts['host']);
-        if (isset($parts['port'])) {
-            $origin .= ':' . $parts['port'];
-        }
-        return $origin;
-    }
-
     private function seed(): void
     {
         $db = $this->db();

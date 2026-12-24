@@ -32,13 +32,20 @@ if (!is_dir($uploads) && !mkdir($uploads, 0755, true) && !is_dir($uploads)) {
 }
 chmod($uploads, 0755);
 
+$htaccessSrc = $root . '/config/uploads.htaccess';
 $htaccess = $uploads . '/.htaccess';
-if (!is_file($htaccess)) {
-    // Placeholder; stage 07 replaces with the full deny rules.
-    file_put_contents(
-        $htaccess,
-        "# Placeholder until stage 07\nRequire all denied\n"
-    );
+if (!is_file($htaccessSrc)) {
+    fwrite(STDERR, "Missing {$htaccessSrc}\n");
+    exit(1);
+}
+$contents = file_get_contents($htaccessSrc);
+if ($contents === false) {
+    fwrite(STDERR, "Cannot read {$htaccessSrc}\n");
+    exit(1);
+}
+if (file_put_contents($htaccess, $contents) === false) {
+    fwrite(STDERR, "Cannot write {$htaccess}\n");
+    exit(1);
 }
 
 echo "OK  install-dirs\n";

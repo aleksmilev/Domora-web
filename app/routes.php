@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use App\Controllers\Admin\AccountController;
 use App\Controllers\Admin\AuthController;
+use App\Controllers\AdminApi\ImageApi;
 use App\Controllers\Api\CartApi;
 use App\Controllers\Api\OrderApi;
 use App\Controllers\Store\CatalogController;
@@ -39,6 +40,10 @@ return static function (Router $r): void {
     $r->post('/admin/logout', [AuthController::class, 'logout'], ['session', 'sameOrigin', 'csrf']);
     $r->get('/admin/account', [AccountController::class, 'show'], ['session', 'auth']);
     $r->post('/admin/account/password', [AccountController::class, 'changePassword'], ['session', 'auth', 'sameOrigin', 'csrf']);
+
+    // Admin images (stage 07).
+    $r->post('/api/admin/images', [ImageApi::class, 'upload'], ['session', 'auth', 'sameOrigin', 'csrf']);
+    $r->post('/api/admin/images/{id:\d+}/cutout', [ImageApi::class, 'setCutout'], ['session', 'auth', 'sameOrigin', 'csrf']);
 
     // Legacy demo URLs (stage 04).
     $r->get('/index.html', [LegacyRedirectController::class, 'home']);

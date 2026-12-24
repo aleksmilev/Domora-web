@@ -1,0 +1,12 @@
+Options -Indexes -ExecCGI
+RemoveHandler .php .phtml .phar .pl .py .cgi .sh
+RemoveType .php .phtml .phar
+# Deny everything, then allow only image files (name must END in an image extension)
+Require all denied
+<FilesMatch "(?i)\.(webp|jpe?g|png|avif)$">
+  Require all granted
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Content-Security-Policy "default-src 'none'"
+</IfModule>
