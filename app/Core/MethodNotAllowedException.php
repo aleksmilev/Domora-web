@@ -3,14 +3,11 @@ declare(strict_types=1);
 
 namespace App\Core;
 
-/**
- * Path matched a route for another HTTP method. Task 6 folds this into HttpException.
- */
-class MethodNotAllowedException extends \RuntimeException
+class MethodNotAllowedException extends HttpException
 {
     /** @param list<string> $allowed */
     public function __construct(public readonly array $allowed)
     {
-        parent::__construct('Method not allowed.');
+        parent::__construct(405, 'method_not_allowed', 'Method not allowed.');
     }
 }

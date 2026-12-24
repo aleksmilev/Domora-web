@@ -3,15 +3,10 @@ declare(strict_types=1);
 
 namespace App\Core;
 
-/**
- * Domain validation error. Task 6 folds this into the HttpException hierarchy.
- */
-class ValidationException extends \RuntimeException
+class ValidationException extends HttpException
 {
-    public function __construct(
-        string $message,
-        public readonly ?string $field = null,
-    ) {
-        parent::__construct($message);
+    public function __construct(string $message, ?string $field = null)
+    {
+        parent::__construct(422, 'validation', $message, $field);
     }
 }

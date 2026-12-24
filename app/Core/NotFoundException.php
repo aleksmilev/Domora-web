@@ -3,13 +3,10 @@ declare(strict_types=1);
 
 namespace App\Core;
 
-/**
- * No matching route / missing resource. Task 6 folds this into HttpException.
- */
-class NotFoundException extends \RuntimeException
+class NotFoundException extends HttpException
 {
     public function __construct(string $message = 'Страницата не е намерена.')
     {
-        parent::__construct($message);
+        parent::__construct(404, 'not_found', $message);
     }
 }

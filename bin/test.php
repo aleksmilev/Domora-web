@@ -34,6 +34,10 @@ $skipIntegration = trim((string) config('db_test.name', '')) === '';
 $tests = [];
 
 foreach ($files as $path) {
+    // KernelTest (Task 6) is written before HttpTestCase (Task 9).
+    if (str_contains($path, '/Integration/') && !is_file($root . '/app/Testing/HttpTestCase.php')) {
+        continue;
+    }
     $before = get_declared_classes();
     require_once $path;
     $after = get_declared_classes();

@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use App\Controllers\Store\HealthController;
 use App\Core\Router;
 
 /**
@@ -9,5 +10,5 @@ use App\Core\Router;
  * @return callable(Router): void
  */
 return static function (Router $r): void {
-    // Routes are registered by later stages (and Task 6 health check).
+    $r->get('/_health', [HealthController::class, 'index']);
 };

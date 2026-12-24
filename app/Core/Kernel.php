@@ -1,0 +1,218 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Core;
+
+final class Kernel
+{
+    private static ?self $instance = null;
+
+    private Container $container;
+    private Router $router;
+
+    public function __construct(?Container $container = null)
+    {
+        $this->container = $container ?? new Container();
+        $this->registerServices();
+        $this->router = new Router();
+        $register = require APP_ROOT . '/app/routes.php';
+        if (is_callable($register)) {
+            $register($this->router);
+        }
+        self::$instance = $this;
+    }
+
+    public static function fromGlobals(): self
+    {
+        return self::$instance ?? new self();
+    }
+
+    public static function instance(): self
+    {
+        if (self::$instance === null) {
+            throw new \RuntimeException('Kernel has not been created.');
+        }
+        return self::$instance;
+    }
+
+    public static function hasInstance(): bool
+    {
+        return self::$instance !== null;
+    }
+
+    public function container(): Container
+    {
+        return $this->container;
+    }
+
+    public function router(): Router
+    {
+        return $this->router;
+    }
+
+    public function send(): void
+    {
+        $this->handle(Request::fromGlobals())->send();
+    }
+
+    public function handle(Request $request): Response
+    {
+        $requestId = bin2hex(random_bytes(4));
+        /** @var Logger $logger */
+        $logger = $this->container->get(Logger::class);
+        $logger->setRequestId($requestId);
+
+        try {
+            $response = $this->dispatchRequest($request);
+        } catch (HttpException $e) {
+            $response = $this->httpExceptionResponse($request, $e);
+        } catch (\Throwable $e) {
+            $logger->error($e->getMessage(), [
+                'class' => $e::class,
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            $response = $this->serverErrorResponse($request, $e);
+        }
+
+        return SecurityHeaders::apply($response, $request);
+    }
+
+    private function dispatchRequest(Request $request): Response
+    {
+        $path = $request->path();
+        if ($path !== '/' && str_ends_with($path, '/')) {
+            $target = rtrim($path, '/');
+            $query = $request->queryAll();
+            if ($query !== []) {
+                $target .= '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+            }
+            return Response::redirect($target, 301);
+        }
+
+        $match = $this->router->match($request);
+        foreach ($match['params'] as $key => $value) {
+            $request->attributes[$key] = $value;
+        }
+
+        $handler = $match['handler'];
+        $middleware = $match['middleware'];
+
+        $runner = function (Request $req) use ($handler): Response {
+            return $this->invoke($handler, $req);
+        };
+
+        foreach (array_reverse($middleware) as $name) {
+            $next = $runner;
+            $class = $this->middlewareClass($name);
+            $runner = static function (Request $req) use ($class, $next): Response {
+                /** @var object{handle(Request, callable): Response} $mw */
+                $mw = new $class();
+                return $mw->handle($req, $next);
+            };
+        }
+
+        return $runner($request);
+    }
+
+    /** @param callable|array{0: class-string, 1: string} $handler */
+    private function invoke(callable|array $handler, Request $request): Response
+    {
+        if (is_array($handler)) {
+            [$class, $method] = $handler;
+            $controller = $this->container->make($class);
+            $result = $controller->{$method}($request);
+        } else {
+            $ref = new \ReflectionFunction($handler(...));
+            $result = $ref->getNumberOfParameters() === 0 ? $handler() : $handler($request);
+        }
+
+        if (!$result instanceof Response) {
+            throw new \RuntimeException('Route handler must return ' . Response::class . '.');
+        }
+        return $result;
+    }
+
+    private function middlewareClass(string $name): string
+    {
+        $class = match ($name) {
+            'sameOrigin' => 'SameOrigin',
+            'noCache' => 'NoCache',
+            default => str_replace(' ', '', ucwords(str_replace(['_', '-'], ' ', $name))),
+        };
+        return 'App\\Core\\Middleware\\' . $class;
+    }
+
+    private function httpExceptionResponse(Request $request, HttpException $e): Response
+    {
+        if (str_starts_with($request->path(), '/api/')) {
+            return Response::error($e->getMessage(), $e->status, $e->errorCode, $e->field);
+        }
+        if ($e->status === 404) {
+            return Response::html($this->renderView('store/404', [
+                'message' => $e->getMessage(),
+            ]), 404);
+        }
+        return Response::html($this->renderView('errors/500', [
+            'message' => $e->getMessage(),
+            'debug' => false,
+        ]), $e->status);
+    }
+
+    private function serverErrorResponse(Request $request, \Throwable $e): Response
+    {
+        $publicMessage = 'Възникна грешка. Опитайте отново.';
+        if (str_starts_with($request->path(), '/api/')) {
+            return Response::error($publicMessage, 500, 'server');
+        }
+
+        $debug = config('debug') === true;
+        return Response::html($this->renderView('errors/500', [
+            'message' => $publicMessage,
+            'debug' => $debug,
+            'exceptionClass' => $debug ? $e::class : '',
+            'exceptionMessage' => $debug ? $e->getMessage() : '',
+            'exceptionLocation' => $debug ? ($e->getFile() . ':' . $e->getLine()) : '',
+        ]), 500);
+    }
+
+    /** @param array<string, mixed> $data */
+    private function renderView(string $template, array $data): string
+    {
+        $path = APP_ROOT . '/app/Views/' . $template . '.php';
+        if (!is_file($path)) {
+            throw new \RuntimeException('View not found: ' . $template);
+        }
+        ob_start();
+        (static function (string $__path, array $data): void {
+            require $__path;
+        })($path, $data);
+        return (string) ob_get_clean();
+    }
+
+    private function registerServices(): void
+    {
+        $c = $this->container;
+
+        $c->set(Config::class, static fn (): Config => Config::instance());
+        $c->set(Logger::class, static function (): Logger {
+            return new Logger((string) config('paths.storage') . '/logs');
+        });
+
+        // Factories for classes added in later tasks (resolved on first get()).
+        $c->set('App\\Core\\Database', static function (): object {
+            $class = 'App\\Core\\Database';
+            return new $class(config('db'));
+        });
+        $c->set('App\\Core\\Clock', static function (): object {
+            $class = 'App\\Core\\Clock';
+            return new $class();
+        });
+        $c->set('App\\Core\\View', static function (): object {
+            $class = 'App\\Core\\View';
+            return new $class(APP_ROOT . '/app/Views');
+        });
+    }
+}
