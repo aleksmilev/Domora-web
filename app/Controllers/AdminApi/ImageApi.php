@@ -10,6 +10,7 @@ use App\Core\Response;
 use App\Core\ValidationException;
 use App\Models\AuditLog;
 use App\Models\ImageRepository;
+use App\Services\CacheInvalidator;
 use App\Services\Images\ImageProcessor;
 use App\Services\Images\ImageStore;
 
@@ -25,6 +26,7 @@ final class ImageApi
         private ImageRepository $images,
         private AuditLog $audit,
         private Auth $auth,
+        private CacheInvalidator $cache,
     ) {
     }
 
@@ -90,6 +92,7 @@ final class ImageApi
         }
 
         $this->images->setCutout($id, $json['isCutout']);
+        $this->cache->purgeAll();
         $updated = $this->images->find($id);
         if ($updated === null) {
             throw new NotFoundException();
