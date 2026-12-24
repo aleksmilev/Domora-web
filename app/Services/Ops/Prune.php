@@ -147,7 +147,9 @@ final class Prune
                 $path = $cache . '/' . $item;
                 if (is_dir($path)) {
                     $this->deleteTree($path);
-                    $deleted++;
+                    if (!is_dir($path)) {
+                        $deleted++;
+                    }
                 } elseif (is_file($path) && @unlink($path)) {
                     $deleted++;
                 }
@@ -243,8 +245,10 @@ final class Prune
         if (!is_dir($dir)) {
             return;
         }
-        $items = scandir($dir);
+        // Leftover pages.old-* trees may contain dirs owned by another user (e.g. nobody).
+        $items = @scandir($dir);
         if ($items === false) {
+            $this->log->warning('prune: cannot read directory', ['path' => $dir]);
             return;
         }
         foreach ($items as $item) {
@@ -258,6 +262,8 @@ final class Prune
                 @unlink($path);
             }
         }
-        @rmdir($dir);
+        if (!@rmdir($dir) && is_dir($dir)) {
+            $this->log->warning('prune: cannot remove directory', ['path' => $dir]);
+        }
     }
 }
