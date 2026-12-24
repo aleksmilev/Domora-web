@@ -40,4 +40,31 @@ final class SettingsRepository
             ['k' => $key, 'v' => $json, 'at' => $now]
         );
     }
+
+    public function updatedAt(string $key): ?string
+    {
+        $raw = $this->db->scalar(
+            'SELECT updated_at FROM settings WHERE `key` = :k',
+            ['k' => $key]
+        );
+        return is_string($raw) && $raw !== '' ? $raw : null;
+    }
+
+    /**
+     * @param list<string> $keys
+     */
+    public function maxUpdatedAt(array $keys): ?string
+    {
+        $max = null;
+        foreach ($keys as $key) {
+            $at = $this->updatedAt($key);
+            if ($at === null) {
+                continue;
+            }
+            if ($max === null || $at > $max) {
+                $max = $at;
+            }
+        }
+        return $max;
+    }
 }

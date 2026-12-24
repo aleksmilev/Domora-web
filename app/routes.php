@@ -7,8 +7,10 @@ use App\Controllers\Admin\EditorController;
 use App\Controllers\Admin\ManageController;
 use App\Controllers\AdminApi\CategoryApi;
 use App\Controllers\AdminApi\ContentApi;
+use App\Controllers\AdminApi\HomeApi;
 use App\Controllers\AdminApi\ImageApi;
 use App\Controllers\AdminApi\ProductApi;
+use App\Controllers\AdminApi\PromotionApi;
 use App\Controllers\Api\CartApi;
 use App\Controllers\Api\OrderApi;
 use App\Controllers\Store\CatalogController;
@@ -73,6 +75,9 @@ return static function (Router $r): void {
     $r->post('/api/admin/categories/{id:\d+}/archive', [CategoryApi::class, 'archive'], ['session', 'auth', 'sameOrigin', 'csrf', 'json:4096']);
     $r->post('/api/admin/categories/{id:\d+}/restore', [CategoryApi::class, 'restore'], ['session', 'auth', 'sameOrigin', 'csrf', 'json:4096']);
     $r->post('/api/admin/categories/order', [CategoryApi::class, 'order'], ['session', 'auth', 'sameOrigin', 'csrf', 'json:8192']);
+    $r->get('/api/admin/home', [HomeApi::class, 'show'], ['session', 'auth']);
+    $r->post('/api/admin/home', [HomeApi::class, 'save'], ['session', 'auth', 'sameOrigin', 'csrf', 'json:65536']);
+    $r->get('/api/admin/promotions', [PromotionApi::class, 'index'], ['session', 'auth']);
 
     // Admin twins — catch-all after every other /admin route (stage 08).
     $r->get('/admin', [EditorController::class, 'show'], ['session', 'auth']);

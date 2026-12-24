@@ -367,8 +367,22 @@ final class Kernel
                 $c->get(Clock::class),
             );
         });
-        $c->set('App\\Models\\SettingsRepository', static function ($c): object {
+        $c->set(\App\Models\SettingsRepository::class, static function ($c): \App\Models\SettingsRepository {
             return new \App\Models\SettingsRepository(
+                $c->get(Database::class),
+                $c->get(Clock::class),
+            );
+        });
+        $c->set(\App\Services\HomeEditor::class, static function ($c): \App\Services\HomeEditor {
+            return new \App\Services\HomeEditor(
+                $c->get(Database::class),
+                $c->get(\App\Models\SettingsRepository::class),
+                $c->get(\App\Models\AuditLog::class),
+                $c->get(\App\Services\CacheInvalidator::class),
+            );
+        });
+        $c->set(\App\Services\PromotionLister::class, static function ($c): \App\Services\PromotionLister {
+            return new \App\Services\PromotionLister(
                 $c->get(Database::class),
                 $c->get(Clock::class),
             );
