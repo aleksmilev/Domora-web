@@ -1,1 +1,6 @@
 tmp/
+storage/
+public/uploads/
+config/config.local.php
+public/.app-path.php
+.DS_Store
