@@ -197,6 +197,29 @@ abstract class HttpTestCase extends DatabaseTestCase
                 )
             );
         }
+        if ($container->has(\App\Models\ProductRepository::class)) {
+            $container->set(
+                \App\Models\ProductRepository::class,
+                static fn ($c) => new \App\Models\ProductRepository(
+                    $c->get(\App\Core\Database::class),
+                    $c->get(Clock::class),
+                )
+            );
+        }
+        if ($container->has(\App\Services\ProductEditor::class)) {
+            $container->set(
+                \App\Services\ProductEditor::class,
+                static fn ($c) => new \App\Services\ProductEditor(
+                    $c->get(\App\Core\Database::class),
+                    $c->get(\App\Models\ProductRepository::class),
+                    $c->get(\App\Models\CatalogRepository::class),
+                    $c->get(\App\Models\ImageRepository::class),
+                    $c->get(\App\Models\AuditLog::class),
+                    $c->get(\App\Services\CacheInvalidator::class),
+                    $c->get(Clock::class),
+                )
+            );
+        }
     }
 
     /**

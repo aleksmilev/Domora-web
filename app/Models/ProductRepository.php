@@ -25,6 +25,36 @@ final class ProductRepository
         );
     }
 
+    public function categoryExists(int $id): bool
+    {
+        return $this->db->one(
+            'SELECT id FROM categories WHERE id = :id LIMIT 1',
+            ['id' => $id]
+        ) !== null;
+    }
+
+    /**
+     * @return list<array{id: int, name: string, archived: bool}>
+     */
+    public function categoryOptions(): array
+    {
+        $rows = $this->db->all(
+            'SELECT id, name, archived_at
+             FROM categories
+             ORDER BY CASE WHEN archived_at IS NULL THEN 0 ELSE 1 END ASC,
+                      sort_order ASC, id ASC'
+        );
+        $out = [];
+        foreach ($rows as $row) {
+            $out[] = [
+                'id' => (int) $row['id'],
+                'name' => (string) $row['name'],
+                'archived' => $row['archived_at'] !== null,
+            ];
+        }
+        return $out;
+    }
+
     public function codeExists(string $code, ?int $exceptId = null): bool
     {
         $sql = 'SELECT id FROM products WHERE LOWER(code) = LOWER(:code)';

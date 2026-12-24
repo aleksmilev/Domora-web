@@ -322,6 +322,23 @@ final class Kernel
                 $c->get(\App\Services\CacheInvalidator::class),
             );
         });
+        $c->set(\App\Models\ProductRepository::class, static function ($c): \App\Models\ProductRepository {
+            return new \App\Models\ProductRepository(
+                $c->get(Database::class),
+                $c->get(Clock::class),
+            );
+        });
+        $c->set(\App\Services\ProductEditor::class, static function ($c): \App\Services\ProductEditor {
+            return new \App\Services\ProductEditor(
+                $c->get(Database::class),
+                $c->get(\App\Models\ProductRepository::class),
+                $c->get(\App\Models\CatalogRepository::class),
+                $c->get(\App\Models\ImageRepository::class),
+                $c->get(\App\Models\AuditLog::class),
+                $c->get(\App\Services\CacheInvalidator::class),
+                $c->get(Clock::class),
+            );
+        });
         $c->set('App\\Models\\CatalogRepository', static function ($c): object {
             return new \App\Models\CatalogRepository($c->get(Database::class));
         });

@@ -6,6 +6,7 @@ use App\Controllers\Admin\AuthController;
 use App\Controllers\Admin\EditorController;
 use App\Controllers\AdminApi\ContentApi;
 use App\Controllers\AdminApi\ImageApi;
+use App\Controllers\AdminApi\ProductApi;
 use App\Controllers\Api\CartApi;
 use App\Controllers\Api\OrderApi;
 use App\Controllers\Store\CatalogController;
@@ -50,6 +51,17 @@ return static function (Router $r): void {
     // Admin content groups (stage 08).
     $r->get('/api/admin/content/groups/{id:[a-z0-9.]+}', [ContentApi::class, 'show'], ['session', 'auth']);
     $r->post('/api/admin/content/groups/{id:[a-z0-9.]+}', [ContentApi::class, 'save'], ['session', 'auth', 'sameOrigin', 'csrf']);
+
+    // Admin products (stage 09).
+    $r->get('/api/admin/products', [ProductApi::class, 'index'], ['session', 'auth']);
+    $r->get('/api/admin/products/new', [ProductApi::class, 'blank'], ['session', 'auth']);
+    $r->get('/api/admin/products/{id:\d+}', [ProductApi::class, 'show'], ['session', 'auth']);
+    $r->get('/api/admin/products/{id:\d+}/duplicate', [ProductApi::class, 'duplicate'], ['session', 'auth']);
+    $r->post('/api/admin/products', [ProductApi::class, 'create'], ['session', 'auth', 'sameOrigin', 'csrf', 'json:131072']);
+    $r->post('/api/admin/products/{id:\d+}', [ProductApi::class, 'update'], ['session', 'auth', 'sameOrigin', 'csrf', 'json:131072']);
+    $r->post('/api/admin/products/{id:\d+}/archive', [ProductApi::class, 'archive'], ['session', 'auth', 'sameOrigin', 'csrf', 'json:4096']);
+    $r->post('/api/admin/products/{id:\d+}/restore', [ProductApi::class, 'restore'], ['session', 'auth', 'sameOrigin', 'csrf', 'json:4096']);
+    $r->get('/api/admin/categories/options', [ProductApi::class, 'categoryOptions'], ['session', 'auth']);
 
     // Admin twins — catch-all after every other /admin route (stage 08).
     $r->get('/admin', [EditorController::class, 'show'], ['session', 'auth']);
