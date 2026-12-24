@@ -64,9 +64,23 @@ final class Kernel
         $logger->setRequestId($requestId);
 
         try {
-            $response = $this->dispatchRequest($request);
-        } catch (HttpException $e) {
-            $response = $this->httpExceptionResponse($request, $e);
+            /** @var PageCache $pageCache */
+            $pageCache = $this->container->get(PageCache::class);
+            $cached = $pageCache->get($request);
+            if ($cached !== null) {
+                $response = $cached;
+            } else {
+                try {
+                    $response = $this->dispatchRequest($request);
+                } catch (HttpException $e) {
+                    $response = $this->httpExceptionResponse($request, $e);
+                }
+                $routeIsCacheable = $this->routeHasCacheFlag($request);
+                $pageCache->put($request, $response, $routeIsCacheable);
+                if ($routeIsCacheable && $pageCache->key($request) !== null) {
+                    $response = $pageCache->decorateFresh($response);
+                }
+            }
         } catch (\Throwable $e) {
             $logger->error($e->getMessage(), [
                 'class' => $e::class,
@@ -95,7 +109,10 @@ final class Kernel
         }
 
         $handler = $match['handler'];
-        $middleware = $match['middleware'];
+        $middleware = array_values(array_filter(
+            $match['middleware'],
+            static fn (string $name): bool => $name !== 'cache'
+        ));
 
         $runner = function (Request $req) use ($handler): Response {
             return $this->invoke($handler, $req);
@@ -111,6 +128,16 @@ final class Kernel
         }
 
         return $runner($request);
+    }
+
+    private function routeHasCacheFlag(Request $request): bool
+    {
+        try {
+            $match = $this->router->match($request);
+            return in_array('cache', $match['middleware'], true);
+        } catch (HttpException) {
+            return false;
+        }
     }
 
     private function dispatchRequest(Request $request): Response
@@ -309,8 +336,17 @@ final class Kernel
                 $registry
             );
         });
-        $c->set(\App\Services\CacheInvalidator::class, static function (): \App\Services\CacheInvalidator {
-            return new \App\Services\NullCacheInvalidator();
+        $c->set(PageCache::class, static function ($c): PageCache {
+            $storage = rtrim((string) config('paths.storage'), '/');
+            return new PageCache(
+                $storage . '/cache/pages',
+                $c->get(Clock::class),
+                (int) config('cache.max_files', 2000),
+                (bool) config('cache.enabled', true),
+            );
+        });
+        $c->set(\App\Services\CacheInvalidator::class, static function ($c): \App\Services\CacheInvalidator {
+            return new \App\Services\FilePageCacheInvalidator($c->get(PageCache::class));
         });
         $c->set(\App\Services\ContentEditor::class, static function ($c): \App\Services\ContentEditor {
             return new \App\Services\ContentEditor(

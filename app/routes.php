@@ -28,15 +28,15 @@ use App\Core\Router;
  * @return callable(Router): void
  */
 return static function (Router $r): void {
-    $r->get('/', [HomeController::class, 'index']);
-    $r->get('/categories', [CatalogController::class, 'categories']);
-    $r->get('/category/{slug}', [CatalogController::class, 'category']);
-    $r->get('/promotions', [CatalogController::class, 'promotions']);
-    $r->get('/search', [CatalogController::class, 'search']);
-    $r->get('/product/{slug}', [ProductController::class, 'show']);
-    $r->get('/order', [OrderController::class, 'show']);
+    $r->get('/', [HomeController::class, 'index'], ['cache']);
+    $r->get('/categories', [CatalogController::class, 'categories'], ['cache']);
+    $r->get('/category/{slug}', [CatalogController::class, 'category'], ['cache']);
+    $r->get('/promotions', [CatalogController::class, 'promotions'], ['cache']);
+    $r->get('/search', [CatalogController::class, 'search'], ['cache']);
+    $r->get('/product/{slug}', [ProductController::class, 'show'], ['cache']);
+    $r->get('/order', [OrderController::class, 'show'], ['cache']);
     foreach (['about', 'stores', 'delivery', 'payments', 'installments', 'returns', 'terms', 'privacy'] as $page) {
-        $r->get('/' . $page, [PageController::class, 'show']);
+        $r->get('/' . $page, [PageController::class, 'show'], ['cache']);
     }
 
     $r->post('/api/cart/quote', [CartApi::class, 'quote'], ['sameOrigin', 'json:16384']);

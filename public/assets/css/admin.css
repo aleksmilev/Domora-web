@@ -409,6 +409,8 @@
 .order-detail-table td:last-child,.order-detail-table td:nth-last-child(2){white-space:nowrap}
 .order-admin-total{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0 0;color:#1d3557;font-weight:600}
 .order-admin-total strong{font-size:1.17rem}
+.order-admin-history{margin:0;padding-left:1.1rem;color:#425870;font-size:.88rem;line-height:1.55}
+.order-admin-history li{margin:0 0 .35rem}
 .admin-field input:disabled,.admin-field textarea:disabled{background:#f1f3f6;color:#516276;border-color:#dce1e8;opacity:1;cursor:not-allowed}
 @media(max-width:600px){.order-filters .admin-field{width:100%}.cms-orders-pagination{justify-content:space-between}}
 .admin-dialog .admin-field input:disabled,.admin-dialog .admin-field textarea:disabled{background:#f1f3f6!important;color:#516276!important;border-color:#dce1e8!important}
