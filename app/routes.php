@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use App\Controllers\Api\CartApi;
+use App\Controllers\Api\OrderApi;
 use App\Controllers\Store\CatalogController;
 use App\Controllers\Store\HomeController;
 use App\Controllers\Store\LegacyRedirectController;
@@ -26,6 +27,7 @@ return static function (Router $r): void {
     }
 
     $r->post('/api/cart/quote', [CartApi::class, 'quote'], ['sameOrigin', 'json:16384']);
+    $r->post('/api/orders', [OrderApi::class, 'create'], ['sameOrigin', 'json:32768']);
 
     // Legacy demo URLs (stage 04).
     $r->get('/index.html', [LegacyRedirectController::class, 'home']);

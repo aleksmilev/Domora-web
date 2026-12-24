@@ -51,6 +51,26 @@ final class Response
         return self::json($payload, $status);
     }
 
+    /** @param array<string, mixed> $data */
+    public static function errorWithData(
+        string $message,
+        int $status,
+        string $code,
+        array $data,
+        ?string $field = null,
+    ): self {
+        $payload = [
+            'ok' => false,
+            'error' => $message,
+            'code' => $code,
+            'data' => $data,
+        ];
+        if ($field !== null) {
+            $payload['field'] = $field;
+        }
+        return self::json($payload, $status);
+    }
+
     public static function redirect(string $url, int $status = 302): self
     {
         return new self('', $status, [

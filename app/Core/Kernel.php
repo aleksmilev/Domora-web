@@ -159,6 +159,15 @@ final class Kernel
     private function httpExceptionResponse(Request $request, HttpException $e): Response
     {
         if (str_starts_with($request->path(), '/api/')) {
+            if ($e->data !== []) {
+                return Response::errorWithData(
+                    $e->getMessage(),
+                    $e->status,
+                    $e->errorCode,
+                    $e->data,
+                    $e->field
+                );
+            }
             return Response::error($e->getMessage(), $e->status, $e->errorCode, $e->field);
         }
         if ($e->status === 404) {
