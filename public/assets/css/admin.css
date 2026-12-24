@@ -6,6 +6,7 @@
 .admin-brand {display:flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap}
 .admin-mode {font-size:.75rem;color:#c5d4e5;border-left:1px solid #536781;padding-left:14px}
 .admin-toolbar-actions {margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.admin-toolbar-actions form{display:inline}
 .admin-toolbar a,.admin-toolbar button {font:inherit;color:white;text-decoration:none;background:transparent;border:0;display:inline-flex;align-items:center;gap:6px;padding:8px;min-height:38px;cursor:pointer}
 .admin-toolbar a:hover,.admin-toolbar button:hover {background:#2b4668}
 .admin-icon {width:17px;height:17px;flex:0 0 17px;display:inline-block;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}

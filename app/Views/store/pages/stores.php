@@ -29,7 +29,7 @@ $data = [
 ];
 require APP_ROOT . '/app/Views/partials/breadcrumbs.php';
 ?>
-<div class="layout-102"><h1 class="heading-103"><?= t($titleKey) ?></h1></div>
+<div class="layout-102"<?= edit_attr('page.stores') ?>><h1 class="heading-103"><?= t($titleKey) ?></h1></div>
 <div class="store-detail">
 <div class="store-photo photo-slot">
 <?php

@@ -142,3 +142,44 @@ function csrf_field(): string
 {
     return '<input type="hidden" name="_csrf" value="' . e(csrf_token()) . '">';
 }
+
+function is_edit_mode(): bool
+{
+    $request = \App\Core\Request::current();
+    return $request !== null && ($request->attributes['editMode'] ?? false) === true;
+}
+
+/**
+ * Edit-mode host attributes for the visual editor (empty string on the public site).
+ */
+function edit_attr(string $groupId): string
+{
+    if (!is_edit_mode()) {
+        return '';
+    }
+
+    $title = $groupId;
+    try {
+        $group = content_service()->group($groupId);
+        $title = (string) ($group['title'] ?? $groupId);
+        if (str_contains($title, '{first}')) {
+            $firstKey = null;
+            foreach ($group['fields'] ?? [] as $field) {
+                if (is_string($field)) {
+                    $firstKey = $field;
+                    break;
+                }
+                if (is_array($field) && isset($field['key']) && is_string($field['key'])) {
+                    $firstKey = $field['key'];
+                    break;
+                }
+            }
+            $first = $firstKey !== null ? content_service()->get($firstKey) : '';
+            $title = str_replace('{first}', $first, $title);
+        }
+    } catch (\LogicException) {
+        // Unknown group: still mark the host so the overlay can surface an error.
+    }
+
+    return ' data-edit-group="' . e($groupId) . '" data-edit-title="' . e($title) . '"';
+}

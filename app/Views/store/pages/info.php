@@ -46,7 +46,7 @@ $data = [
 ];
 require APP_ROOT . '/app/Views/partials/breadcrumbs.php';
 ?>
-<div class="layout-102"><h1 class="heading-103"><?= t($titleKey) ?></h1></div>
+<div class="layout-102"<?= $current !== '' ? edit_attr('page.' . $current) : '' ?>><h1 class="heading-103"><?= t($titleKey) ?></h1></div>
 <div class="info-layout">
 <article class="info-copy">
 <?php if (!empty($page['lead'])): ?>

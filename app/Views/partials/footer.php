@@ -8,7 +8,7 @@ $companyName = trim((string) $companyName);
 ?>
 <footer class="footer-085" id="contacts">
 <div class="layout-086">
-<div class="layout-087">
+<div class="layout-087"<?= edit_attr('shared.footer') ?>>
 <h2 class="text-088">Контакти</h2>
 <span><?= t('shared.company') ?></span>
 <span><?= t('shared.address') ?></span>

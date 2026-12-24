@@ -10,7 +10,8 @@ use App\Services\ListingResult;
 $result = $data['result'];
 /** @var ListingQuery $query */
 $query = $data['query'];
-$formAction = (string) ($data['formAction'] ?? '/categories');
+$formAction = (string) ($data['formAction'] ?? url('/categories'));
+$categoryId = $data['categoryId'] ?? null;
 $filterToggle = $result->filterCount > 0
     ? 'Филтри (' . $result->filterCount . ')'
     : 'Филтри';
@@ -33,7 +34,7 @@ if ($query->mode === 'search') {
     ];
 }
 ?>
-<main class="main-099" id="main-content" tabindex="-1">
+<main class="main-099" id="main-content" tabindex="-1"<?= is_edit_mode() && is_int($categoryId) ? ' data-category-id="' . e((string) $categoryId) . '"' : '' ?>>
 <?php
 $data['crumbs'] = $crumbs;
 require APP_ROOT . '/app/Views/partials/breadcrumbs.php';

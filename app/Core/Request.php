@@ -129,6 +129,28 @@ final class Request
         return $this->path;
     }
 
+    /** Clone with a different path (keeps query, body, headers, cookies, attributes). */
+    public function withPath(string $path): self
+    {
+        $clone = new self(
+            method: $this->method,
+            path: $path,
+            query: $this->query,
+            body: $this->body,
+            files: $this->files,
+            headers: $this->headers,
+            cookies: $this->cookies,
+            server: $this->server,
+            rawBody: $this->rawBodyResolved ? $this->lazyRawBody : null,
+        );
+        $clone->attributes = $this->attributes;
+        if (!$this->rawBodyResolved) {
+            $clone->rawBodyResolved = false;
+            $clone->lazyRawBody = null;
+        }
+        return $clone;
+    }
+
     public function query(string $k, mixed $d = null): mixed
     {
         return $this->query[$k] ?? $d;

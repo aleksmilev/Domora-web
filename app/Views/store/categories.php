@@ -15,7 +15,7 @@ $data = [
 ];
 require APP_ROOT . '/app/Views/partials/breadcrumbs.php';
 ?>
-<div class="layout-102"><h1 class="heading-103"><?= t('categories.heading') ?></h1></div>
+<div class="layout-102"<?= edit_attr('categories.heading') ?>><h1 class="heading-103"><?= t('categories.heading') ?></h1></div>
 <div class="category-directory" id="category-directory">
 <?php foreach ($cards as $card): ?>
 <?php

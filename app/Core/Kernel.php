@@ -81,17 +81,13 @@ final class Kernel
         return SecurityHeaders::apply($response, $request);
     }
 
-    private function dispatchRequest(Request $request): Response
+    /**
+     * Dispatch a request to the matched handler (and its middleware) without
+     * trailing-slash redirects or page cache. Used by admin twins (stage 08).
+     */
+    public function dispatchInternal(Request $request): Response
     {
-        $path = $request->path();
-        if ($path !== '/' && str_ends_with($path, '/')) {
-            $target = rtrim($path, '/');
-            $query = $request->queryAll();
-            if ($query !== []) {
-                $target .= '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
-            }
-            return Response::redirect($target, 301);
-        }
+        Request::setCurrent($request);
 
         $match = $this->router->match($request);
         foreach ($match['params'] as $key => $value) {
@@ -115,6 +111,21 @@ final class Kernel
         }
 
         return $runner($request);
+    }
+
+    private function dispatchRequest(Request $request): Response
+    {
+        $path = $request->path();
+        if ($path !== '/' && str_ends_with($path, '/')) {
+            $target = rtrim($path, '/');
+            $query = $request->queryAll();
+            if ($query !== []) {
+                $target .= '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+            }
+            return Response::redirect($target, 301);
+        }
+
+        return $this->dispatchInternal($request);
     }
 
     /** @param callable|array{0: class-string, 1: string} $handler */
@@ -184,6 +195,7 @@ final class Kernel
                     'navActive' => null,
                     'navCurrent' => true,
                     'status' => 404,
+                    'adminTemplate' => '404',
                 ]);
             } catch (\Throwable) {
                 return Response::html($this->renderView('errors/500', [

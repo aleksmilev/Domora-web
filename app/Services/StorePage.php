@@ -28,7 +28,8 @@ final class StorePage
      *   navCurrent?: bool,
      *   canonical?: ?string,
      *   robots?: ?string,
-     *   status?: int
+     *   status?: int,
+     *   adminTemplate?: string
      * } $meta
      */
     public function render(string $template, array $data = [], array $meta = []): Response
@@ -56,6 +57,12 @@ final class StorePage
             $documentTitle = $title !== '' ? ($title . ' – ' . $brand) : $brand;
         }
 
+        $editMode = is_edit_mode();
+        $adminTemplate = $this->resolveAdminTemplate($template, $data, $meta);
+        if ($editMode) {
+            $documentTitle = 'Админ · ' . $documentTitle;
+        }
+
         $data['snapshot'] = $snapshot;
         $data['navCategories'] = $navCategories;
         $data['navActive'] = $navActive;
@@ -66,10 +73,35 @@ final class StorePage
         $data['canonical'] = $meta['canonical'] ?? null;
         $data['robots'] = $meta['robots'] ?? null;
         $data['sofiaYear'] = (int) $this->clock->now()->setTimezone(new \DateTimeZone('Europe/Sofia'))->format('Y');
+        $data['editMode'] = $editMode;
+        $data['adminTemplate'] = $adminTemplate;
 
         $html = $this->view->render($template, $data, 'layouts/store');
         $status = (int) ($meta['status'] ?? 200);
         return Response::html($html, $status);
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     * @param array<string, mixed> $meta
+     */
+    private function resolveAdminTemplate(string $template, array $data, array $meta): string
+    {
+        if (isset($meta['adminTemplate']) && is_string($meta['adminTemplate']) && $meta['adminTemplate'] !== '') {
+            return $meta['adminTemplate'];
+        }
+
+        return match ($template) {
+            'store/home' => 'index',
+            'store/categories' => 'categories',
+            'store/listing' => 'category',
+            'store/product', 'store/product-missing' => 'product',
+            'store/404' => '404',
+            'store/pages/stores' => 'stores',
+            'store/pages/info' => (string) ($data['current'] ?? 'about'),
+            'store/order' => 'index',
+            default => 'index',
+        };
     }
 
     private function brandDisplayName(): string

@@ -17,7 +17,7 @@ $bannerTargets = $data['bannerTargets'] ?? [0 => url('/categories'), 1 => url('/
 <?php foreach ($sections as $section): ?>
 <?php if ($section === 'hero'): ?>
 <section class="section-028">
-<div class="layout-029">
+<div class="layout-029"<?= edit_attr('home.hero') ?>>
 <div class="layout-030 photo-slot banner-slot hero-photo">
 <?php
 $data = [
@@ -39,7 +39,7 @@ require APP_ROOT . '/app/Views/partials/picture.php';
 </div>
 </div>
 <div class="layout-036">
-<a class="link-037" href="<?= e($bannerTargets[0] ?? url('/categories')) ?>">
+<a class="link-037" href="<?= e($bannerTargets[0] ?? url('/categories')) ?>"<?= edit_attr('home.banner.0') ?>>
 <div class="layout-038 photo-slot banner-slot">
 <?php
 $img0 = content_image('home.banner.0');
@@ -55,7 +55,7 @@ require APP_ROOT . '/app/Views/partials/picture.php';
 </div>
 <span class="text-039"><?= t('home.banner.0.title') ?><br><span class="text-040"><?= t('home.banner.0.subtitle') ?></span></span>
 </a>
-<a class="link-041" href="<?= e($bannerTargets[1] ?? url('/categories')) ?>">
+<a class="link-041" href="<?= e($bannerTargets[1] ?? url('/categories')) ?>"<?= edit_attr('home.banner.1') ?>>
 <div class="layout-042 photo-slot banner-slot sofa-photo">
 <?php
 $img1 = content_image('home.banner.1');
@@ -75,14 +75,14 @@ require APP_ROOT . '/app/Views/partials/picture.php';
 </section>
 <?php elseif ($section === 'services'): ?>
 <section class="section-043">
-<a class="layout-044 service-link" href="<?= e(url('/delivery')) ?>"><svg class="i icon-045" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7zM7.5 19a1.5 1.5 0 1 0 0-3a1.5 1.5 0 0 0 0 3zM17.5 19a1.5 1.5 0 1 0 0-3a1.5 1.5 0 0 0 0 3z"></path></svg><span><b class="b-046"><?= t('home.service.0.title') ?></b><span class="text-017"><?= t('home.service.0.description') ?></span></span></a>
-<a class="layout-044 service-link" href="<?= e(url('/delivery')) ?>#assembly"><svg class="i icon-045" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6a4 4 0 0 0-5 5l-5 5v3h3l5-5a4 4 0 0 0 5-5l-2.5 2.5L12 9z"></path></svg><span><b class="b-046"><?= t('home.service.1.title') ?></b><span class="text-017"><?= t('home.service.1.description') ?></span></span></a>
-<a class="layout-044 service-link" href="<?= e(url('/installments')) ?>"><svg class="i icon-045" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4"></path></svg><span><b class="b-046"><?= t('home.service.2.title') ?></b><span class="text-017"><?= t('home.service.2.description') ?></span></span></a>
-<a class="layout-044 service-link" href="<?= e(url('/returns')) ?>"><svg class="i icon-045" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6zM9 12l2 2 4-4"></path></svg><span><b class="b-046"><?= t('home.service.3.title') ?></b><span class="text-017"><?= t('home.service.3.description') ?></span></span></a>
+<a class="layout-044 service-link" href="<?= e(url('/delivery')) ?>"<?= edit_attr('home.service.0') ?>><svg class="i icon-045" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7zM7.5 19a1.5 1.5 0 1 0 0-3a1.5 1.5 0 0 0 0 3zM17.5 19a1.5 1.5 0 1 0 0-3a1.5 1.5 0 0 0 0 3z"></path></svg><span><b class="b-046"><?= t('home.service.0.title') ?></b><span class="text-017"><?= t('home.service.0.description') ?></span></span></a>
+<a class="layout-044 service-link" href="<?= e(url('/delivery')) ?>#assembly"<?= edit_attr('home.service.1') ?>><svg class="i icon-045" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6a4 4 0 0 0-5 5l-5 5v3h3l5-5a4 4 0 0 0 5-5l-2.5 2.5L12 9z"></path></svg><span><b class="b-046"><?= t('home.service.1.title') ?></b><span class="text-017"><?= t('home.service.1.description') ?></span></span></a>
+<a class="layout-044 service-link" href="<?= e(url('/installments')) ?>"<?= edit_attr('home.service.2') ?>><svg class="i icon-045" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4"></path></svg><span><b class="b-046"><?= t('home.service.2.title') ?></b><span class="text-017"><?= t('home.service.2.description') ?></span></span></a>
+<a class="layout-044 service-link" href="<?= e(url('/returns')) ?>"<?= edit_attr('home.service.3') ?>><svg class="i icon-045" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6zM9 12l2 2 4-4"></path></svg><span><b class="b-046"><?= t('home.service.3.title') ?></b><span class="text-017"><?= t('home.service.3.description') ?></span></span></a>
 </section>
 <?php elseif ($section === 'categories'): ?>
 <section class="section-047" id="categories">
-<div class="layout-073"><h2 class="heading-074"><?= t('home.section.0') ?></h2><a class="link-055" href="<?= e(url('/categories')) ?>"><?= t('home.section.0.cta') ?></a></div>
+<div class="layout-073"<?= edit_attr('home.section.0') ?>><h2 class="heading-074"><?= t('home.section.0') ?></h2><a class="link-055" href="<?= e(url('/categories')) ?>"><?= t('home.section.0.cta') ?></a></div>
 <div class="layout-049">
 <?php foreach ($navCategoryTiles as $category): ?>
 <?php
@@ -113,7 +113,7 @@ require APP_ROOT . '/app/Views/partials/picture.php';
 </section>
 <?php elseif ($section === 'offers'): ?>
 <section class="section-047" id="offers">
-<div class="layout-053">
+<div class="layout-053"<?= edit_attr('home.section.1') ?>>
 <h2 class="heading-054"><?= t('home.section.1') ?></h2>
 <a class="link-055" href="<?= e(url('/promotions')) ?>"><?= t('home.section.1.cta') ?></a>
 </div>
@@ -133,12 +133,12 @@ require APP_ROOT . '/app/Views/partials/product-card.php';
 </section>
 <?php elseif ($section === 'guides'): ?>
 <section class="section-068">
-<div class="layout-069">
+<div class="layout-069"<?= edit_attr('home.feature.0') ?>>
 <span class="text-070"><?= t('home.feature.0.0') ?></span>
 <span class="text-071"><?= e(phone_text(t_raw('home.feature.0.1'))) ?></span>
 <a class="link-072" href="<?= e(url('/category/mattresses')) ?>"><?= t('home.feature.0.cta') ?></a>
 </div>
-<div class="layout-069">
+<div class="layout-069"<?= edit_attr('home.feature.1') ?>>
 <span class="text-070"><?= t('home.feature.1.0') ?></span>
 <span class="text-071"><?= t('home.feature.1.1') ?></span>
 <a class="link-072" href="<?= e(url('/stores')) ?>#contacts-detail"><?= t('home.feature.1.cta') ?></a>
@@ -146,7 +146,7 @@ require APP_ROOT . '/app/Views/partials/product-card.php';
 </section>
 <?php elseif ($section === 'popular'): ?>
 <section class="section-047">
-<div class="layout-073">
+<div class="layout-073"<?= edit_attr('home.section.2') ?>>
 <h2 class="heading-074"><?= t('home.section.2') ?></h2>
 <a class="link-055" href="<?= e(url('/category/mattresses')) ?>"><?= t('home.section.2.cta') ?></a>
 </div>
@@ -165,7 +165,7 @@ require APP_ROOT . '/app/Views/partials/product-card.php';
 </div>
 </section>
 <?php elseif ($section === 'stores'): ?>
-<section class="section-047" id="stores">
+<section class="section-047" id="stores"<?= edit_attr('home.store') ?>>
 <h2 class="heading-048"><?= t('home.section.3') ?></h2>
 <div class="layout-079">
 <div class="layout-080 photo-slot">

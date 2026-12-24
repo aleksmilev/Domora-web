@@ -7,6 +7,9 @@ $metaDescription = (string) ($data['metaDescription'] ?? '');
 $canonical = $data['canonical'] ?? null;
 $robots = $data['robots'] ?? null;
 $content = (string) ($data['content'] ?? '');
+$editMode = ($data['editMode'] ?? false) === true || is_edit_mode();
+$adminTemplate = (string) ($data['adminTemplate'] ?? 'index');
+$bodyAttrs = $editMode ? ' class="admin-view" data-template="' . e($adminTemplate) . '"' : '';
 ?>
 <!DOCTYPE html>
 <html lang="bg" class="no-js">
@@ -17,7 +20,10 @@ $content = (string) ($data['content'] ?? '');
 <meta name="description" content="<?= e($metaDescription) ?>">
 <?php endif; ?>
 <meta name="theme-color" content="#1d3557">
-<?php if (is_string($robots) && $robots !== ''): ?>
+<?php if ($editMode): ?>
+<meta name="robots" content="noindex,nofollow">
+<meta name="csrf-token" content="<?= e(csrf_token()) ?>">
+<?php elseif (is_string($robots) && $robots !== ''): ?>
 <meta name="robots" content="<?= e($robots) ?>">
 <?php endif; ?>
 <?php if (is_string($canonical) && $canonical !== ''): ?>
@@ -28,11 +34,23 @@ $content = (string) ($data['content'] ?? '');
 <link rel="stylesheet" href="<?= e(asset('fonts/fonts.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/styles.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/orders.css')) ?>">
+<?php if ($editMode): ?>
+<link rel="stylesheet" href="<?= e(asset('css/admin.css')) ?>">
+<script defer src="<?= e(asset('js/admin/api.js')) ?>"></script>
+<script defer src="<?= e(asset('js/admin/ui.js')) ?>"></script>
+<script defer src="<?= e(asset('js/admin/images.js')) ?>"></script>
+<script defer src="<?= e(asset('js/admin/editor.js')) ?>"></script>
+<script defer src="<?= e(asset('js/store.js')) ?>"></script>
+<?php else: ?>
 <script defer src="<?= e(asset('js/cart.js')) ?>"></script>
 <script defer src="<?= e(asset('js/checkout.js')) ?>"></script>
 <script defer src="<?= e(asset('js/store.js')) ?>"></script>
+<?php endif; ?>
 </head>
-<body>
+<body<?= $bodyAttrs ?>>
+<?php if ($editMode): ?>
+<?php require APP_ROOT . '/app/Views/partials/admin-bar.php'; ?>
+<?php endif; ?>
 <a class="skip-link" href="#main-content">Към основното съдържание</a>
 <div class="pg on" id="<?= e($pageId) ?>">
 <div class="layout-001">

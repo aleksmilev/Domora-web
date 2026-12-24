@@ -56,7 +56,7 @@ $stockText = $offer->madeToOrder ? 'По поръчка' : 'В наличнос�
 $action = $hasSizes ? 'Виж размерите' : 'Виж продукта';
 $slotClass = 'layout-051 photo-slot' . ($isCutout ? ' isolated-photo' : '');
 ?>
-<article class="card-057 catalogue-card">
+<article class="card-057 catalogue-card"<?= is_edit_mode() ? ' data-product-id="' . e((string) ($product['id'] ?? '')) . '"' : '' ?>>
 <a class="product-card-link" href="<?= e($href) ?>">
 <div class="layout-058">
 <div class="<?= e($slotClass) ?>">

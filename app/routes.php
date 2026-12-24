@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use App\Controllers\Admin\AccountController;
 use App\Controllers\Admin\AuthController;
+use App\Controllers\Admin\EditorController;
 use App\Controllers\AdminApi\ImageApi;
 use App\Controllers\Api\CartApi;
 use App\Controllers\Api\OrderApi;
@@ -44,6 +45,10 @@ return static function (Router $r): void {
     // Admin images (stage 07).
     $r->post('/api/admin/images', [ImageApi::class, 'upload'], ['session', 'auth', 'sameOrigin', 'csrf']);
     $r->post('/api/admin/images/{id:\d+}/cutout', [ImageApi::class, 'setCutout'], ['session', 'auth', 'sameOrigin', 'csrf']);
+
+    // Admin twins — catch-all after every other /admin route (stage 08).
+    $r->get('/admin', [EditorController::class, 'show'], ['session', 'auth']);
+    $r->get('/admin/{path:.+}', [EditorController::class, 'show'], ['session', 'auth']);
 
     // Legacy demo URLs (stage 04).
     $r->get('/index.html', [LegacyRedirectController::class, 'home']);

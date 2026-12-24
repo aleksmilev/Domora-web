@@ -82,7 +82,7 @@ final class Router
         [$regex, $paramNames] = self::compile($pattern);
         /** @var list<string> $middlewareList */
         $middlewareList = array_values(array_map('strval', $middleware));
-        $this->routes[] = [
+        $route = [
             'method' => $method,
             'pattern' => $pattern,
             'regex' => $regex,
@@ -90,6 +90,27 @@ final class Router
             'handler' => $handler,
             'middleware' => $middlewareList,
         ];
+
+        // Keep `{name:.+}` catch-alls last so later-registered specific routes
+        // (e.g. test helpers under /admin/_me) still match.
+        if (self::isCatchAll($pattern)) {
+            $this->routes[] = $route;
+            return;
+        }
+
+        $insertAt = count($this->routes);
+        foreach ($this->routes as $i => $existing) {
+            if (self::isCatchAll($existing['pattern'])) {
+                $insertAt = $i;
+                break;
+            }
+        }
+        array_splice($this->routes, $insertAt, 0, [$route]);
+    }
+
+    private static function isCatchAll(string $pattern): bool
+    {
+        return preg_match('/\{[a-zA-Z_][a-zA-Z0-9_]*:\.\+\}/', $pattern) === 1;
     }
 
     /**

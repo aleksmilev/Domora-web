@@ -65,7 +65,7 @@ if ($productJson === false) {
     $productJson = '{}';
 }
 ?>
-<main class="main-099" id="main-content" tabindex="-1">
+<main class="main-099" id="main-content" tabindex="-1"<?= is_edit_mode() ? ' data-product-id="' . e((string) ($product['id'] ?? '')) . '"' : '' ?>>
 <?php
 $data['crumbs'] = $crumbs;
 require APP_ROOT . '/app/Views/partials/breadcrumbs.php';
@@ -141,7 +141,7 @@ require APP_ROOT . '/app/Views/partials/picture.php';
 </div>
 </div>
 
-<section class="section-157">
+<section class="section-157"<?= edit_attr('product.sections') ?>>
 <div>
 <div class="layout-073"><h2 class="heading-074"><?= t('product.section.0') ?></h2></div>
 <p class="paragraph-158" id="product-desc"><?= e((string) ($product['description'] ?? '')) ?></p>

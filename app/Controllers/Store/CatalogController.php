@@ -68,7 +68,7 @@ final class CatalogController
         $rawQ = $request->query('q');
         $q = is_string($rawQ) ? trim($rawQ) : '';
         if ($q === '') {
-            return Response::redirect('/categories', 302);
+            return Response::redirect(url('/categories'), 302);
         }
         $query = ListingQuery::fromQuery($request->queryAll(), 'search', null);
         return $this->renderListing($request, $query, null);
@@ -80,16 +80,25 @@ final class CatalogController
         $listing = new Listing($snapshot, $this->clock->todaySofia());
         $result = $listing->build($query);
 
-        $formAction = match ($query->mode) {
+        $formPath = match ($query->mode) {
             'search' => '/search',
             'offers' => '/promotions',
             default => $query->categorySlug !== null
                 ? '/category/' . $query->categorySlug
                 : '/categories',
         };
+        $formAction = url($formPath);
+
+        $categoryId = null;
+        if ($query->mode === 'category' && $query->categorySlug !== null) {
+            $cat = $snapshot->categoryBySlug($query->categorySlug);
+            if ($cat !== null) {
+                $categoryId = (int) $cat['id'];
+            }
+        }
 
         $filtered = $this->hasFilterOrSortParams($request);
-        $canonical = url($formAction, match ($query->mode) {
+        $canonical = url($formPath, match ($query->mode) {
             'search' => $query->q !== '' ? ['q' => $query->q] : [],
             'offers' => $query->group !== null ? ['group' => $query->group] : [],
             default => [],
@@ -99,6 +108,7 @@ final class CatalogController
             'result' => $result,
             'query' => $query,
             'formAction' => $formAction,
+            'categoryId' => $categoryId,
             'allSizes' => $snapshot->allSizes(),
         ], [
             'title' => $result->title,
