@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use App\Controllers\Admin\AccountController;
 use App\Controllers\Admin\AuthController;
 use App\Controllers\Api\CartApi;
 use App\Controllers\Api\OrderApi;
@@ -40,6 +41,9 @@ return static function (Router $r): void {
     $r->get('/admin/2fa/setup', [AuthController::class, 'setupForm'], ['session']);
     $r->post('/admin/2fa/setup', [AuthController::class, 'setupSubmit'], ['session', 'sameOrigin', 'csrf']);
     $r->post('/admin/logout', [AuthController::class, 'logout'], ['session', 'sameOrigin', 'csrf']);
+    $r->get('/admin/account', [AccountController::class, 'show'], ['session', 'auth']);
+    $r->post('/admin/account/password', [AccountController::class, 'changePassword'], ['session', 'auth', 'sameOrigin', 'csrf']);
+    $r->post('/admin/account/recovery-codes', [AccountController::class, 'regenerateRecoveryCodes'], ['session', 'auth', 'sameOrigin', 'csrf']);
 
     // Legacy demo URLs (stage 04).
     $r->get('/index.html', [LegacyRedirectController::class, 'home']);

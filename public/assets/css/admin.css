@@ -132,6 +132,9 @@
   display:block;width:100%;margin-top:6px;padding:10px 12px;border:1px solid #c5d0dc;border-radius:6px;font:inherit
 }
 .admin-linkish {border:0;background:transparent;color:#1d3557;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+.admin-inline-form {display:inline}
+.admin-portal-card h2 {margin:0 0 8px;font:700 1.1rem "Roboto Condensed",sans-serif;color:#1d3557}
+.admin-portal-card section {display:flex;flex-direction:column;gap:12px;margin-top:8px;padding-top:16px;border-top:1px solid #d8e0e9}
 .admin-recovery-codes {list-style:none;margin:0;padding:0;display:grid;gap:8px;font-family:ui-monospace,monospace}
 .admin-recovery-codes li {padding:8px 10px;background:#f5f8fb;border:1px solid #d8e0e9;border-radius:6px;text-align:center}
 .admin-password {position:relative;display:flex;align-items:center}
