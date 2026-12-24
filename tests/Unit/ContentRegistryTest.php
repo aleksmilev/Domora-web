@@ -166,7 +166,7 @@ final class ContentRegistryTest extends TestCase
                 if (!is_array($part) || !isset($part[0], $part[1])) {
                     continue;
                 }
-                if ($part[0] === 't' || $part[0] === 'a') {
+                if ($part[0] === 't' || $part[0] === 'a' || $part[0] === 's') {
                     $keys[] = (string) $part[1];
                 }
             }

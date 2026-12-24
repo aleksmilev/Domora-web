@@ -24,7 +24,8 @@ $renderInline = static function (mixed $node) use (&$renderInline): string {
             if (!is_array($part) || !isset($part[0], $part[1])) {
                 continue;
             }
-            if ($part[0] === 't') {
+            // 't' = editable text key; 's' = a shared value (phone, address…) printed as is.
+            if ($part[0] === 't' || $part[0] === 's') {
                 $html .= t((string) $part[1]);
             } elseif ($part[0] === 'a') {
                 $href = (string) ($part[2] ?? '/');

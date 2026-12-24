@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 return [
     'title' => 'payments.title',
-    'metaDescription' => 'Информация за начините на плащане.',
+    'metaDescription' => 'Начини на плащане и как работи поръчката през сайта.',
     'lead' => 'payments.lead',
     'sections' => [
         [
