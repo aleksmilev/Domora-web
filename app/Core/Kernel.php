@@ -107,10 +107,9 @@ final class Kernel
 
         foreach (array_reverse($middleware) as $name) {
             $next = $runner;
-            $class = $this->middlewareClass($name);
-            $runner = static function (Request $req) use ($class, $next): Response {
+            $runner = function (Request $req) use ($name, $next): Response {
                 /** @var object{handle(Request, callable): Response} $mw */
-                $mw = new $class();
+                $mw = $this->makeMiddleware($name);
                 return $mw->handle($req, $next);
             };
         }
@@ -134,6 +133,17 @@ final class Kernel
             throw new \RuntimeException('Route handler must return ' . Response::class . '.');
         }
         return $result;
+    }
+
+    /** @return object{handle(Request, callable): Response} */
+    private function makeMiddleware(string $name): object
+    {
+        if (preg_match('/^json:(\d+)$/', $name, $m) === 1) {
+            return new Middleware\JsonBody((int) $m[1]);
+        }
+
+        $class = $this->middlewareClass($name);
+        return new $class();
     }
 
     private function middlewareClass(string $name): string

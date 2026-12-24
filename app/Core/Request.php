@@ -200,6 +200,12 @@ final class Request
         return str_contains(strtolower($type), 'application/json');
     }
 
+    /** Raw request body (empty string when none). Used by size-limiting middleware. */
+    public function rawBody(): string
+    {
+        return $this->readRawBody() ?? '';
+    }
+
     private function readRawBody(): ?string
     {
         if (!$this->rawBodyResolved) {
