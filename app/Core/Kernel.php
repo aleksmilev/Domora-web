@@ -152,9 +152,23 @@ final class Kernel
             return Response::error($e->getMessage(), $e->status, $e->errorCode, $e->field);
         }
         if ($e->status === 404) {
-            return Response::html($this->renderView('store/404', [
-                'message' => $e->getMessage(),
-            ]), 404);
+            try {
+                /** @var \App\Services\StorePage $storePage */
+                $storePage = $this->container->get(\App\Services\StorePage::class);
+                return $storePage->render('store/404', [], [
+                    'title' => 'Страницата не е намерена',
+                    'description' => 'Търсената страница не е намерена.',
+                    'pageId' => 'pg-info',
+                    'navActive' => null,
+                    'navCurrent' => true,
+                    'status' => 404,
+                ]);
+            } catch (\Throwable) {
+                return Response::html($this->renderView('errors/500', [
+                    'message' => 'Възникна грешка. Опитайте отново.',
+                    'debug' => false,
+                ]), 500);
+            }
         }
         return Response::html($this->renderView('errors/500', [
             'message' => $e->getMessage(),

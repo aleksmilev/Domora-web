@@ -17,5 +17,7 @@ return static function (Router $r): void {
     $r->get('/categories', [CatalogController::class, 'categories']);
     $r->get('/category/{slug}', [CatalogController::class, 'category']);
     $r->get('/product/{slug}', [ProductController::class, 'show']);
-    $r->get('/about', [PageController::class, 'about']);
+    foreach (['about', 'stores', 'delivery', 'payments', 'installments', 'returns', 'terms', 'privacy'] as $page) {
+        $r->get('/' . $page, [PageController::class, 'show']);
+    }
 };
