@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use App\Controllers\Store\CatalogController;
 use App\Controllers\Store\HomeController;
+use App\Controllers\Store\LegacyRedirectController;
 use App\Controllers\Store\PageController;
 use App\Controllers\Store\ProductController;
 use App\Core\Router;
@@ -21,5 +22,17 @@ return static function (Router $r): void {
     $r->get('/product/{slug}', [ProductController::class, 'show']);
     foreach (['about', 'stores', 'delivery', 'payments', 'installments', 'returns', 'terms', 'privacy'] as $page) {
         $r->get('/' . $page, [PageController::class, 'show']);
+    }
+
+    // Legacy demo URLs (stage 04).
+    $r->get('/index.html', [LegacyRedirectController::class, 'home']);
+    $r->get('/mobile.html', [LegacyRedirectController::class, 'home']);
+    $r->get('/categories.html', [LegacyRedirectController::class, 'categories']);
+    $r->get('/category.html', [LegacyRedirectController::class, 'category']);
+    $r->get('/product.html', [LegacyRedirectController::class, 'product']);
+    $r->get('/404.html', [LegacyRedirectController::class, 'notFound']);
+    $r->get('/order.html', [LegacyRedirectController::class, 'order']);
+    foreach (['about', 'stores', 'delivery', 'payments', 'installments', 'returns', 'terms', 'privacy'] as $page) {
+        $r->get('/' . $page . '.html', [LegacyRedirectController::class, 'info']);
     }
 };

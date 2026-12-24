@@ -25,6 +25,7 @@ function smoke_request(string $url): array
         'http' => [
             'method' => 'GET',
             'ignore_errors' => true,
+            'follow_location' => 0,
             'timeout' => 5,
             'header' => "Accept: */*\r\n",
         ],
@@ -62,9 +63,28 @@ function smoke_check(string $name, bool $ok, string $detail = ''): void
     }
 }
 
-// / → 200
+// Storefront pages → 200
 $home = smoke_request($base . '/');
 smoke_check('home_200', $home['status'] === 200, 'status=' . $home['status']);
+
+foreach ([
+    'categories_200' => '/categories',
+    'mattresses_200' => '/category/mattresses',
+    'product_200' => '/product/pocket',
+    'about_200' => '/about',
+] as $name => $path) {
+    $res = smoke_request($base . $path);
+    smoke_check($name, $res['status'] === 200, 'status=' . $res['status']);
+}
+
+// Legacy demo URL → 301
+$legacy = smoke_request($base . '/product.html?product=pocket');
+$legacyLocation = $legacy['headers']['location'] ?? '';
+smoke_check(
+    'legacy_product_301',
+    $legacy['status'] === 301 && $legacyLocation === '/product/pocket',
+    'status=' . $legacy['status'] . ' location=' . $legacyLocation
+);
 
 // /nope → 404
 $nope = smoke_request($base . '/nope');
