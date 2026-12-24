@@ -4,3 +4,4 @@ public/uploads/
 config/config.local.php
 public/.app-path.php
 .DS_Store
+database/prod_seed/

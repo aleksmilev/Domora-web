@@ -5,6 +5,7 @@ namespace App\Testing;
 
 use App\Core\Auth;
 use App\Core\Clock;
+use App\Core\Config;
 use App\Core\Csrf;
 use App\Core\Kernel;
 use App\Core\Passwords;
@@ -27,6 +28,8 @@ abstract class HttpTestCase extends DatabaseTestCase
 
     public function setUp(): void
     {
+        // Page cache is process-global on disk; keep it off unless a test binds its own dir.
+        Config::instance()->set('cache.enabled', false);
         // Fresh kernel each HTTP test so routes like /_boom do not leak.
         new Kernel();
         parent::setUp();
