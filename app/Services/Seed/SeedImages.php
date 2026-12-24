@@ -5,11 +5,21 @@ namespace App\Services\Seed;
 
 use App\Core\Clock;
 use App\Core\Database;
+use App\Models\ImageRepository;
+use App\Services\Images\ImageProcessor;
+use App\Services\Images\ImageStore;
 use RuntimeException;
 
 final class SeedImages
 {
+    /** Kept for DemoSeeder compatibility; hashed storage no longer uses a staging folder. */
     private string $stagingSubdir = 'seed.tmp';
+
+    private ImageProcessor $processor;
+
+    private ImageStore $store;
+
+    private ImageRepository $images;
 
     public function __construct(
         private Database $db,
@@ -17,6 +27,13 @@ final class SeedImages
         private string $uploadsDir,
         private string $demoImagesDir,
     ) {
+        $tmpDir = rtrim((string) config('paths.storage'), '/') . '/tmp';
+        if (!is_dir($tmpDir) && !mkdir($tmpDir, 0750, true) && !is_dir($tmpDir)) {
+            throw new RuntimeException('Cannot create storage/tmp for seed images');
+        }
+        $this->processor = new ImageProcessor($tmpDir);
+        $this->store = new ImageStore($this->uploadsDir);
+        $this->images = new ImageRepository($this->db, $this->clock);
     }
 
     public function setStagingSubdir(string $subdir): void
@@ -31,46 +48,9 @@ final class SeedImages
             throw new RuntimeException('Demo image not found: ' . $src);
         }
 
-        $stagingDir = $this->uploadsDir . '/' . $this->stagingSubdir;
-        if (!is_dir($stagingDir) && !mkdir($stagingDir, 0755, true) && !is_dir($stagingDir)) {
-            throw new RuntimeException('Cannot create staging dir: ' . $stagingDir);
-        }
+        $processed = $this->processor->process($src);
+        $paths = $this->store->store($processed);
 
-        $destName = $demoFile . '.jpg';
-        $stagingPath = $stagingDir . '/' . $destName;
-        if (!copy($src, $stagingPath)) {
-            throw new RuntimeException('Cannot copy image to ' . $stagingPath);
-        }
-
-        $info = @getimagesize($stagingPath);
-        if ($info === false) {
-            throw new RuntimeException('Cannot read image dimensions: ' . $stagingPath);
-        }
-        $width = (int) $info[0];
-        $height = (int) $info[1];
-        $bytes = (int) filesize($stagingPath);
-        $mime = $info['mime'] ?? 'image/jpeg';
-
-        $relative = 'seed/' . $destName;
-        return $this->db->insert(
-            'INSERT INTO images (
-                path, thumb_path, width, height, thumb_width, thumb_height,
-                bytes, mime, is_cutout, created_at
-             ) VALUES (
-                :path, :thumb, :w, :h, :tw, :th, :bytes, :mime, :cutout, :at
-             )',
-            [
-                'path' => $relative,
-                'thumb' => $relative,
-                'w' => $width,
-                'h' => $height,
-                'tw' => $width,
-                'th' => $height,
-                'bytes' => $bytes,
-                'mime' => $mime,
-                'cutout' => $isCutout ? 1 : 0,
-                'at' => $this->clock->nowDb(),
-            ]
-        );
+        return $this->images->create($paths, $processed, $isCutout);
     }
 }

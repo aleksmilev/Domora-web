@@ -14,6 +14,11 @@ final class ImageStore
         $this->uploadsDir = rtrim($uploadsDir, '/');
     }
 
+    public function uploadsDir(): string
+    {
+        return $this->uploadsDir;
+    }
+
     /**
      * @return array{path: string, thumbPath: string}
      */

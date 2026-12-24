@@ -92,8 +92,36 @@ final class SeedTest extends DatabaseTestCase
         $second = $seeder->run(true);
         $this->assertSame($first, $second);
 
-        $files = glob($this->uploadsDir . '/seed/*') ?: [];
-        $this->assertCount(21, $files);
+        $files = $this->listImageFiles($this->uploadsDir);
+        $this->assertCount(42, $files); // 21 images × large + card
+        foreach ($files as $file) {
+            $this->assertMatches('#/[0-9a-f]{2}/[0-9a-f]{32}(-480)?\.(webp|jpg)$#', $file);
+        }
+
+        $mime = (string) $this->db()->scalar('SELECT mime FROM images LIMIT 1');
+        if (function_exists('imagewebp') && !empty(gd_info()['WebP Support'])) {
+            $this->assertSame('image/webp', $mime);
+        }
+    }
+
+    /** @return list<string> */
+    private function listImageFiles(string $dir): array
+    {
+        $out = [];
+        if (!is_dir($dir)) {
+            return $out;
+        }
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS)
+        );
+        /** @var \SplFileInfo $file */
+        foreach ($iterator as $file) {
+            if (!$file->isFile() || $file->getFilename() === '.htaccess') {
+                continue;
+            }
+            $out[] = $file->getPathname();
+        }
+        return $out;
     }
 
     private function seeder(): DemoSeeder

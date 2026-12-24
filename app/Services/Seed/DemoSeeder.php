@@ -50,28 +50,16 @@ final class DemoSeeder
 
         if ($fresh) {
             $this->wipeData();
-            $this->removeDir($this->uploadsDir . '/seed');
-            $this->removeDir($this->uploadsDir . '/seed.tmp');
+            $this->clearUploadFiles();
         }
 
+        // Kept for API compatibility with older SeedImages callers.
         $this->images->setStagingSubdir('seed.tmp');
-        $this->removeDir($this->uploadsDir . '/seed.tmp');
 
-        try {
-            /** @var array{categories: int, products: int, variants: int, images: int} $counts */
-            $counts = $this->db->transaction(function (): array {
-                return $this->seedAll();
-            });
-        } catch (\Throwable $e) {
-            $this->removeDir($this->uploadsDir . '/seed.tmp');
-            throw $e;
-        }
-
-        $finalSeed = $this->uploadsDir . '/seed';
-        $this->removeDir($finalSeed);
-        if (!rename($this->uploadsDir . '/seed.tmp', $finalSeed)) {
-            throw new RuntimeException('Cannot promote seed.tmp to seed/');
-        }
+        /** @var array{categories: int, products: int, variants: int, images: int} $counts */
+        $counts = $this->db->transaction(function (): array {
+            return $this->seedAll();
+        });
 
         return $counts;
     }
@@ -353,6 +341,27 @@ final class DemoSeeder
         $list = array_keys($names);
         sort($list);
         return $list;
+    }
+
+    /**
+     * Removes hashed upload trees and legacy seed folders; keeps `.htaccess`.
+     */
+    private function clearUploadFiles(): void
+    {
+        if (!is_dir($this->uploadsDir)) {
+            return;
+        }
+        foreach (scandir($this->uploadsDir) ?: [] as $item) {
+            if ($item === '.' || $item === '..' || $item === '.htaccess') {
+                continue;
+            }
+            $path = $this->uploadsDir . '/' . $item;
+            if (is_dir($path)) {
+                $this->removeDir($path);
+            } else {
+                @unlink($path);
+            }
+        }
     }
 
     private function removeDir(string $dir): void
