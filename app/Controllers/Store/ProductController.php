@@ -65,6 +65,7 @@ final class ProductController
             'view' => $view,
             'primarySlug' => $primarySlug,
             'primaryName' => $primaryName,
+            'editProductId' => (int) $product['id'],
         ], [
             'title' => (string) $product['name'],
             'description' => $description,

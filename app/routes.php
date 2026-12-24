@@ -4,6 +4,7 @@ declare(strict_types=1);
 use App\Controllers\Admin\AccountController;
 use App\Controllers\Admin\AuthController;
 use App\Controllers\Admin\EditorController;
+use App\Controllers\Admin\ManageController;
 use App\Controllers\AdminApi\ContentApi;
 use App\Controllers\AdminApi\ImageApi;
 use App\Controllers\AdminApi\ProductApi;
@@ -43,6 +44,7 @@ return static function (Router $r): void {
     $r->post('/admin/logout', [AuthController::class, 'logout'], ['session', 'sameOrigin', 'csrf']);
     $r->get('/admin/account', [AccountController::class, 'show'], ['session', 'auth']);
     $r->post('/admin/account/password', [AccountController::class, 'changePassword'], ['session', 'auth', 'sameOrigin', 'csrf']);
+    $r->get('/admin/manage', [ManageController::class, 'show'], ['session', 'auth']);
 
     // Admin images (stage 07).
     $r->post('/api/admin/images', [ImageApi::class, 'upload'], ['session', 'auth', 'sameOrigin', 'csrf']);
