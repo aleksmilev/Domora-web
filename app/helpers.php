@@ -2,10 +2,94 @@
 declare(strict_types=1);
 
 /**
- * Global helpers. More functions are added in later tasks.
+ * Global helpers.
  */
 
 function config(string $key, mixed $default = null): mixed
 {
     return \App\Core\Config::instance()->get($key, $default);
+}
+
+function e(string|int|float|null $v): string
+{
+    return htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
+}
+
+function asset(string $path): string
+{
+    static $mtimes = [];
+    $path = ltrim($path, '/');
+    $file = APP_ROOT . '/public/assets/' . $path;
+    if (!array_key_exists($file, $mtimes)) {
+        $mtimes[$file] = is_file($file) ? (int) filemtime($file) : 0;
+    }
+    $v = $mtimes[$file];
+    return '/assets/' . $path . ($v > 0 ? '?v=' . $v : '');
+}
+
+/**
+ * @param array<string, scalar|null> $query
+ */
+function url(string $path, array $query = []): string
+{
+    if ($path === '' || $path[0] !== '/') {
+        $path = '/' . $path;
+    }
+
+    $request = \App\Core\Request::current();
+    $editMode = $request !== null && ($request->attributes['editMode'] ?? false) === true;
+    if ($editMode) {
+        $skip = str_starts_with($path, '/admin')
+            || str_starts_with($path, '/api')
+            || str_starts_with($path, '/assets')
+            || str_starts_with($path, '/uploads');
+        if (!$skip) {
+            $path = '/admin' . ($path === '/' ? '/' : $path);
+        }
+    }
+
+    if ($query === []) {
+        return $path;
+    }
+
+    $qs = http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+    // Keep / and , unescaped in values (sizes like 160/200, lists like ty0,ty1).
+    $qs = str_replace(['%2F', '%2C'], ['/', ','], $qs);
+    return $path . '?' . $qs;
+}
+
+function money(int $cents): string
+{
+    $nbsp = "\u{00A0}";
+    $negative = $cents < 0;
+    $cents = abs($cents);
+    $euros = intdiv($cents, 100);
+    $frac = $cents % 100;
+    $intStr = (string) $euros;
+
+    // Match Intl bg-BG: group only when the integer part has more than 4 digits.
+    if (strlen($intStr) > 4) {
+        $intStr = preg_replace('/\B(?=(\d{3})+(?!\d))/', $nbsp, $intStr) ?? $intStr;
+    }
+
+    $out = $intStr . ',' . sprintf('%02d', $frac) . $nbsp . '€';
+    return $negative ? '-' . $out : $out;
+}
+
+function size_label(string $size): string
+{
+    return str_replace('/', ' × ', $size);
+}
+
+function plural_products(int $n): string
+{
+    if ($n === 1) {
+        return '1 продукт';
+    }
+    return $n . ' продукта';
+}
+
+function t(string $key): string
+{
+    return '';
 }

@@ -57,6 +57,7 @@ final class Kernel
 
     public function handle(Request $request): Response
     {
+        Request::setCurrent($request);
         $requestId = bin2hex(random_bytes(4));
         /** @var Logger $logger */
         $logger = $this->container->get(Logger::class);

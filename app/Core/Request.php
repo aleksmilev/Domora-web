@@ -5,11 +5,23 @@ namespace App\Core;
 
 final class Request
 {
+    private static ?self $current = null;
+
     /** @var array<string, mixed> */
     public array $attributes = [];
 
     private ?string $lazyRawBody = null;
     private bool $rawBodyResolved = false;
+
+    public static function setCurrent(?self $request): void
+    {
+        self::$current = $request;
+    }
+
+    public static function current(): ?self
+    {
+        return self::$current;
+    }
 
     /**
      * @param array<string, mixed> $query
