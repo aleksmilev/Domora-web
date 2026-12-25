@@ -26,10 +26,17 @@ final class ProductApi
             $status = 'active';
         }
         $q = (string) $request->query('q', '');
-        $items = $this->products->list($status, $q);
+        $all = $this->products->list($status, $q);
+        $total = count($all);
+        $pageSize = max(1, (int) config('admin.products_page_size', 20));
+        $pageCount = max(1, (int) ceil($total / $pageSize));
+        $pageRaw = $request->query('page', '1');
+        $page = is_numeric($pageRaw) ? max(1, min($pageCount, (int) $pageRaw)) : 1;
         return Response::ok([
-            'items' => $items,
-            'count' => count($items),
+            'items' => array_slice($all, ($page - 1) * $pageSize, $pageSize),
+            'count' => $total,
+            'page' => $page,
+            'pageSize' => $pageSize,
         ])->withHeader('Cache-Control', 'no-store');
     }
 

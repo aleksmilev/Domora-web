@@ -3,8 +3,12 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Core\Auth;
 use App\Core\Clock;
+use App\Core\Kernel;
+use App\Core\Request;
 use App\Core\Response;
+use App\Core\Session;
 use App\Core\View;
 use App\Models\CatalogRepository;
 
@@ -109,9 +113,69 @@ final class StorePage
         $data['editMode'] = $editMode;
         $data['adminTemplate'] = $adminTemplate;
 
+        // A signed-in admin browsing the public site gets a slim bar (never cached, never for guests).
+        $adminViewer = false;
+        if (!$editMode) {
+            try {
+                $adminViewer = $this->isAdminViewer();
+            } catch (\Throwable) {
+                // A cosmetic bar must never take a public page down.
+                $adminViewer = false;
+            }
+        }
+        $data['adminViewer'] = $adminViewer;
+        $data['adminPanelUrl'] = $adminViewer ? $this->adminPanelUrl() : '/admin/';
+
         $html = $this->view->render($template, $data, 'layouts/store');
         $status = (int) ($meta['status'] ?? 200);
-        return Response::html($html, $status);
+        $response = Response::html($html, $status);
+        if ($adminViewer) {
+            $response = $response->withHeader('Cache-Control', 'private, no-store');
+        }
+        return $response;
+    }
+
+    /**
+     * True when the visitor holds a live admin session. The session is only touched when the
+     * session cookie is present (or under test, where sessions live in memory), so anonymous
+     * traffic stays session-free and cacheable.
+     */
+    private function isAdminViewer(): bool
+    {
+        $request = Request::current();
+        if ($request === null || !Kernel::hasInstance()) {
+            return false;
+        }
+        $hasCookie = $request->cookie((string) config('session.name', 'domora_admin')) !== null;
+        if (!$hasCookie && (string) config('env') !== 'test') {
+            return false;
+        }
+        $container = Kernel::instance()->container();
+        if (!$container->has(Auth::class) || !$container->has(Session::class)) {
+            return false;
+        }
+        /** @var Session $session */
+        $session = $container->get(Session::class);
+        $session->start();
+        /** @var Auth $auth */
+        $auth = $container->get(Auth::class);
+        return $auth->user() !== null;
+    }
+
+    /** The same page inside the admin editor, or the admin home where no twin exists. */
+    private function adminPanelUrl(): string
+    {
+        $request = Request::current();
+        if ($request === null) {
+            return '/admin/';
+        }
+        $path = $request->path();
+        if ($path === '/order' || str_starts_with($path, '/order/')) {
+            return '/admin/';
+        }
+        /** @var array<string, mixed> $query */
+        $query = $request->queryAll();
+        return url('/admin' . ($path === '/' ? '/' : $path), $query);
     }
 
     /**

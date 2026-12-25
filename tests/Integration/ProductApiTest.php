@@ -228,6 +228,26 @@ final class ProductApiTest extends HttpTestCase
         $this->get('/product/pocket')->assertStatus(200);
     }
 
+    public function testListIsPaginated(): void
+    {
+        $this->actingAsAdmin();
+        \App\Core\Config::instance()->set('admin.products_page_size', 5);
+
+        $first = $this->get('/api/admin/products?status=all')->assertStatus(200)->json()['data'];
+        $this->assertSame(1, $first['page']);
+        $this->assertSame(5, $first['pageSize']);
+        $this->assertSame(5, count($first['items']));
+        $this->assertTrue($first['count'] > 5);
+
+        $second = $this->get('/api/admin/products?status=all&page=2')->assertStatus(200)->json()['data'];
+        $this->assertSame(2, $second['page']);
+        $this->assertSame($first['count'], $second['count']);
+        $this->assertTrue($first['items'][0]['id'] !== $second['items'][0]['id']);
+
+        $beyond = $this->get('/api/admin/products?status=all&page=999')->assertStatus(200)->json()['data'];
+        $this->assertSame((int) ceil($first['count'] / 5), $beyond['page']);
+    }
+
     public function testGuest401(): void
     {
         $response = $this->get('/api/admin/products');

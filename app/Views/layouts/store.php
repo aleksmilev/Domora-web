@@ -61,6 +61,8 @@ $bodyAttrs = $editMode ? ' class="admin-view" data-template="' . e($adminTemplat
 <body<?= $bodyAttrs ?>>
 <?php if ($editMode): ?>
 <?php require APP_ROOT . '/app/Views/partials/admin-bar.php'; ?>
+<?php elseif (($data['adminViewer'] ?? false) === true): ?>
+<?php require APP_ROOT . '/app/Views/partials/admin-viewer-bar.php'; ?>
 <?php endif; ?>
 <a class="skip-link" href="#main-content">Към основното съдържание</a>
 <div class="pg on" id="<?= e($pageId) ?>">

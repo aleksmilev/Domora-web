@@ -66,6 +66,28 @@
   }
 
   /**
+   * Prev/next pager for lists the browser slices itself.
+   * @param {HTMLElement} container
+   * @param {number} page current page (1-based)
+   * @param {number} total number of items
+   * @param {number} pageSize
+   * @param {(page: number) => void} go
+   */
+  function drawPager(container, page, total, pageSize, go) {
+    const { el, btn } = UI();
+    container.replaceChildren();
+    const pages = Math.max(1, Math.ceil(total / pageSize));
+    if (pages < 2) {
+      return;
+    }
+    const prev = btn('Предишна', () => go(page - 1));
+    const next = btn('Следваща', () => go(page + 1));
+    prev.disabled = page <= 1;
+    next.disabled = page >= pages;
+    container.append(prev, el('span', '', page + ' / ' + pages), next);
+  }
+
+  /**
    * @param {HTMLElement} content
    * @param {HTMLElement} actions
    * @param {HTMLElement} error
@@ -101,10 +123,12 @@
       field('Състояние', filter),
       count
     );
-    content.append(tools, list);
+    const pagination = el('div', 'cms-orders-pagination');
+    content.append(tools, list, pagination);
 
     let debounceTimer = 0;
     let requestSeq = 0;
+    let page = 1;
 
     async function draw() {
       const seq = ++requestSeq;
@@ -113,13 +137,19 @@
         const data = await Api().get('/api/admin/products', {
           status: filter.value,
           q: search.value.trim(),
+          page,
         });
         if (seq !== requestSeq) {
           return;
         }
         const items = Array.isArray(data.items) ? data.items : [];
-        count.textContent = items.length + ' продукта';
+        const total = Number(data.count) || items.length;
+        const pageSize = Number(data.pageSize) || items.length || 1;
+        page = Number(data.page) || 1;
+        const pages = Math.max(1, Math.ceil(total / pageSize));
+        count.textContent = total + ' продукта';
         list.replaceChildren();
+        pagination.replaceChildren();
         if (!items.length) {
           list.append(empty('Няма продукти, отговарящи на филтрите.'));
           return;
@@ -164,6 +194,19 @@
           );
           list.append(row);
         }
+        if (total > pageSize) {
+          const prev = btn('Предишна', () => {
+            page -= 1;
+            draw();
+          });
+          const next = btn('Следваща', () => {
+            page += 1;
+            draw();
+          });
+          prev.disabled = page <= 1;
+          next.disabled = page >= pages;
+          pagination.append(prev, el('span', '', page + ' / ' + pages), next);
+        }
       } catch (err) {
         if (seq !== requestSeq) {
           return;
@@ -206,10 +249,14 @@
     }
 
     search.addEventListener('input', () => {
+      page = 1;
       window.clearTimeout(debounceTimer);
       debounceTimer = window.setTimeout(draw, 250);
     });
-    filter.addEventListener('change', draw);
+    filter.addEventListener('change', () => {
+      page = 1;
+      draw();
+    });
     draw();
   }
 
@@ -237,7 +284,10 @@
       )
     );
     const list = el('div', 'cms-list');
-    content.append(list);
+    const pagination = el('div', 'cms-orders-pagination');
+    content.append(list, pagination);
+    const pageSize = 10;
+    let page = 1;
 
     async function draw() {
       errorText(error, '');
@@ -271,10 +321,13 @@
           }
         }
 
-        for (const c of [
-          ...activeCats,
-          ...all.filter((cat) => cat.archived),
-        ]) {
+        const ordered = [...activeCats, ...all.filter((cat) => cat.archived)];
+        page = Math.min(page, Math.max(1, Math.ceil(ordered.length / pageSize)));
+        drawPager(pagination, page, ordered.length, pageSize, (n) => {
+          page = n;
+          draw();
+        });
+        for (const c of ordered.slice((page - 1) * pageSize, page * pageSize)) {
           const row = el('div', 'cms-row category-row');
           const i = activeCats.indexOf(c);
           const moves = el('div', 'cms-actions');
@@ -635,6 +688,7 @@
     const search = input('', 'search', { placeholder: 'Име или код…' });
     const filters = el('div', 'cms-filters');
     const list = el('div', 'cms-list');
+    const pagination = el('div', 'cms-orders-pagination');
     filters.append(field('Търсене', search), field('Състояние на промоцията', filter));
     content.append(
       el(
@@ -643,9 +697,12 @@
         'Промоциите се изчисляват по календарната дата в София. Началната и крайната дата са включени; при варианти всеки размер има отделна промоция.'
       ),
       filters,
-      list
+      list,
+      pagination
     );
 
+    const pageSize = 10;
+    let page = 1;
     let debounceTimer = 0;
     let requestSeq = 0;
 
@@ -677,8 +734,14 @@
         if (seq !== requestSeq) {
           return;
         }
-        const items = Array.isArray(data) ? data : [];
+        const all = Array.isArray(data) ? data : [];
+        page = Math.min(page, Math.max(1, Math.ceil(all.length / pageSize)));
+        const items = all.slice((page - 1) * pageSize, page * pageSize);
         list.replaceChildren();
+        drawPager(pagination, page, all.length, pageSize, (n) => {
+          page = n;
+          draw();
+        });
         for (const row of items) {
           const p = row.product || {};
           const rules = Array.isArray(row.rules) ? row.rules : [];
@@ -732,10 +795,14 @@
     }
 
     search.addEventListener('input', () => {
+      page = 1;
       window.clearTimeout(debounceTimer);
       debounceTimer = window.setTimeout(draw, 250);
     });
-    filter.addEventListener('change', draw);
+    filter.addEventListener('change', () => {
+      page = 1;
+      draw();
+    });
     draw();
   }
 

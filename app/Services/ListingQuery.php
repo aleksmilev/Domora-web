@@ -29,6 +29,7 @@ final readonly class ListingQuery
         public ?int $maxCents,
         public int $sort,
         public bool $priceError,
+        public int $page = 1,
     ) {
     }
 
@@ -82,6 +83,11 @@ final readonly class ListingQuery
             $sort = 0;
         }
 
+        $pageRaw = $query['page'] ?? 1;
+        $page = (is_int($pageRaw) || (is_string($pageRaw) && preg_match('/^\d{1,6}$/', $pageRaw) === 1))
+            ? max(1, (int) $pageRaw)
+            : 1;
+
         $q = isset($query['q']) ? trim((string) $query['q']) : '';
         $group = isset($query['group']) ? trim((string) $query['group']) : null;
         if ($group === '') {
@@ -102,6 +108,7 @@ final readonly class ListingQuery
             $maxCents,
             $sort,
             $priceError,
+            $page,
         );
     }
 

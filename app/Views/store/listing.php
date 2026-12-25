@@ -104,6 +104,7 @@ require APP_ROOT . '/app/Views/partials/product-card.php';
 </div>
 <?php endif; ?>
 </div>
+<?php require APP_ROOT . '/app/Views/partials/pagination.php'; ?>
 </section>
 </form>
 </main>

@@ -104,6 +104,9 @@ final class CatalogController
         $canonicalQuery = $query->mode === 'offers' && $query->group !== null
             ? ['group' => $query->group]
             : [];
+        if ($result->page > 1) {
+            $canonicalQuery['page'] = (string) $result->page;
+        }
         $ogImage = null;
         if ($query->mode === 'category' && $query->categorySlug !== null) {
             $image = $snapshot->categoryBySlug($query->categorySlug)['image'] ?? null;

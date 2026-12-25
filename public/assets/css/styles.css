@@ -619,3 +619,23 @@ input[aria-invalid=true] { border:2px solid #981328!important; }
 /* === Server additions === */
 .no-js .mobile-filter-toggle{display:none}
 .no-js #catalog-filters{display:block}
+
+/* Admin bar on the public site (visible only to a signed-in admin) */
+.viewer-bar{background:#1f5f4a;color:#fff;font-size:.875rem;position:sticky;top:0;z-index:90}
+.viewer-bar-inner{width:min(1272px,calc(100% - 32px));margin:auto;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.viewer-bar form{display:inline;margin:0}
+.viewer-bar a,.viewer-bar button{font:inherit;color:#fff;text-decoration:none;background:transparent;border:0;display:inline-flex;align-items:center;padding:8px 10px;min-height:38px;cursor:pointer}
+.viewer-bar a{font-weight:700}
+.viewer-bar a:hover,.viewer-bar button:hover{background:#2b7a60}
+.viewer-bar a:focus-visible,.viewer-bar button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+
+/* Listing pagination */
+.pagination{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;margin:32px 0 8px}
+.pagination ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.pagination li a,.pagination-current,.pagination-step{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;padding:0 12px;border:1px solid #d4dce6;border-radius:6px;color:#1d3557;text-decoration:none;font-weight:600;background:#fff}
+.pagination li a:hover,.pagination a.pagination-step:hover{background:#eef2f7}
+.pagination-current{background:#1d3557;border-color:#1d3557;color:#fff}
+.pagination-step.is-disabled{opacity:.45}
+.pagination-gap{display:inline-flex;align-items:center;min-height:40px;padding:0 2px;color:#576579}
+.pagination a:focus-visible{outline:2px solid #1d3557;outline-offset:2px}
+.info-sidebar a.info-sidebar-group-start{border-top:3px solid #d9dee5}

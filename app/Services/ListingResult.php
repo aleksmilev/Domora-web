@@ -11,6 +11,7 @@ final readonly class ListingResult
      * @param list<array{product: array<string, mixed>, offer: Offer}> $items
      * @param array<string, list<array{id: string, value: string, label: string, count: int, checked: bool, disabled: bool}>> $facets
      * @param list<array{label: string, removeUrl: string}> $chips
+     * @param list<string> $pageLinks URL per page, index 0 = page 1 (empty when everything fits on one page)
      * @param array{heading: string, text: string, showClear: bool, suggestions: list<string>, hint: ?string}|null $emptyState
      */
     public function __construct(
@@ -31,6 +32,9 @@ final readonly class ListingResult
         public ?array $emptyState,
         public bool $priceError,
         public bool $notFound,
+        public int $page = 1,
+        public int $pageCount = 1,
+        public array $pageLinks = [],
     ) {
     }
 }

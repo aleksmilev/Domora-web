@@ -203,6 +203,12 @@ final class Listing
             });
         }
 
+        $total = count($items);
+        $pageSize = max(1, (int) config('catalog.page_size', 24));
+        $pageCount = max(1, (int) ceil($total / $pageSize));
+        $page = min($q->page, $pageCount);
+        $items = array_slice($items, ($page - 1) * $pageSize, $pageSize);
+
         $facets = $this->buildFacets(
             $base,
             $q,
@@ -231,6 +237,13 @@ final class Listing
             + count($q->heights) + count($q->stock);
         if ($q->minCents !== null || $q->maxCents !== null) {
             $filterCount++;
+        }
+
+        $pageLinks = [];
+        if ($pageCount > 1) {
+            for ($n = 1; $n <= $pageCount; $n++) {
+                $pageLinks[] = $this->buildListingUrl($q, $path, ['page' => $n]);
+            }
         }
 
         $emptyState = null;
@@ -266,7 +279,7 @@ final class Listing
             $documentTitle,
             $contextText,
             $items,
-            count($items),
+            $total,
             $showFilters,
             $showMattressFilters,
             $hideSizeFacet,
@@ -278,6 +291,9 @@ final class Listing
             $emptyState,
             $q->priceError,
             $notFound,
+            $page,
+            $pageCount,
+            $pageLinks,
         );
     }
 
@@ -592,6 +608,7 @@ final class Listing
         $min = array_key_exists('minCents', $overrides) ? $overrides['minCents'] : $q->minCents;
         $max = array_key_exists('maxCents', $overrides) ? $overrides['maxCents'] : $q->maxCents;
         $sort = $overrides['sort'] ?? $q->sort;
+        $page = (int) ($overrides['page'] ?? 1);
 
         $params = [];
         if ($q->q !== '') {
@@ -623,6 +640,9 @@ final class Listing
         }
         if ($sort !== 0) {
             $params['sort'] = $sort;
+        }
+        if ($page > 1) {
+            $params['page'] = $page;
         }
         return url($path, $params);
     }
