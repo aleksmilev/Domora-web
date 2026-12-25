@@ -112,9 +112,13 @@ require APP_ROOT . '/app/Views/partials/picture.php';
 <h1 class="heading-136" id="product-title"><?= e((string) $product['name']) ?></h1>
 <div class="layout-137"><span id="product-code">Код: <?= e((string) $product['code']) ?></span><span class="text-138<?= $stockOrder ? ' stock-order' : '' ?>" id="product-stock"><?= e($view['stockText']) ?></span><span id="product-firmness" hidden></span></div>
 <div class="layout-139" aria-live="polite" aria-atomic="true">
+<?php if ($view['variantsJson'] === []): ?>
+<div class="layout-140"><span class="text-141">Цена при запитване</span></div>
+<?php else: ?>
 <div class="layout-140"><span class="text-141"><span id="p-price"><?= e(money($price->priceCents)) ?></span></span><s class="s-142"<?= $hasOld ? '' : ' hidden' ?>><span id="p-old"><?= $hasOld ? e(money((int) $price->oldCents)) : '' ?></span></s></div>
 <span class="text-143"><span id="p-save"><?= e($view['saveText']) ?></span></span>
 <span class="text-143"><a class="inline-link" href="<?= e(url('/installments')) ?>">Ориентировъчно на изплащане</a>: 12 × <span id="p-installment"><?= e(money($view['installmentCents'])) ?></span></span>
+<?php endif; ?>
 </div>
 <div class="layout-144" id="product-sizes"<?= $sizeOptions === [] ? ' hidden' : '' ?>>
 <span class="text-112" id="size-label">Размер (см)</span>

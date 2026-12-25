@@ -32,7 +32,7 @@ final class CacheMidnightPurge
         $this->cache->purgeAll();
 
         $dir = dirname($this->markerPath);
-        if (!is_dir($dir) && !mkdir($dir, 0750, true) && !is_dir($dir)) {
+        if (!is_dir($dir) && !@mkdir($dir, 0750, true) && !is_dir($dir)) {
             throw new \RuntimeException('Cannot create cache marker directory.');
         }
         if (@file_put_contents($this->markerPath, $today . "\n") === false) {

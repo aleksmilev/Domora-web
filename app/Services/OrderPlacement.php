@@ -33,11 +33,6 @@ final class OrderPlacement
     public function place(array $json, string $ip): array
     {
         $ipKey = RateLimiter::ipKey($ip);
-        $okWindow = $this->limiter->hit('order:ip:' . $ipKey . ':10m', max(1, (int) config('orders.rate_per_10min', 5)), 600);
-        $okDay = $this->limiter->hit('order:ip:' . $ipKey . ':1d', max(1, (int) config('orders.rate_per_day', 20)), 86400);
-        if (!$okWindow || !$okDay) {
-            throw new TooManyRequestsException();
-        }
 
         $input = OrderInput::fromJson($json);
 
@@ -83,6 +78,14 @@ final class OrderPlacement
                 'price_changed',
                 ['quote' => $quoted]
             );
+        }
+
+        // Counted only for orders about to be created: a retry of an order that
+        // already went through, or a rejected/changed cart, must not use it up.
+        $okWindow = $this->limiter->hit('order:ip:' . $ipKey . ':10m', max(1, (int) config('orders.rate_per_10min', 5)), 600);
+        $okDay = $this->limiter->hit('order:ip:' . $ipKey . ':1d', max(1, (int) config('orders.rate_per_day', 20)), 86400);
+        if (!$okWindow || !$okDay) {
+            throw new TooManyRequestsException();
         }
 
         $packedIp = @inet_pton($ip);

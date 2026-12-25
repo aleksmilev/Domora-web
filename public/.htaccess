@@ -2,7 +2,12 @@ Options -Indexes
 DirectoryIndex index.php
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  # HTTPS and canonical host (enabled in stage 13 once SSL works)
+  # Canonical host: www.<domain> -> <domain>. Order and admin requests are
+  # checked against app_url's origin, so they fail on any other host.
+  # (If app_url itself uses www, reverse this rule.)
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ %{REQUEST_SCHEME}://%1%{REQUEST_URI} [R=301,L]
+  # HTTPS (uncomment once SSL works, see docs/deploy.md step 9)
   # RewriteCond %{HTTPS} !=on
   # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
   # Block dotfiles

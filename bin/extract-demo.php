@@ -2,6 +2,10 @@
 <?php
 declare(strict_types=1);
 
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+
 $root = dirname(__DIR__);
 $src = $root . '/demo/assets/catalog.js';
 $destDir = $root . '/database/seed';

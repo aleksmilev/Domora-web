@@ -2,6 +2,10 @@
 <?php
 declare(strict_types=1);
 
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+
 /**
  * Hosting capability check. Does not require app bootstrap.
  * Prints one line per check: OK|WARN|FAIL  <name>  <value>

@@ -84,6 +84,22 @@ final class ProductPageTest extends HttpTestCase
             ->assertSee('Продуктът не е намерен');
     }
 
+    public function testUnpricedProductHasNoPriceOrOffer(): void
+    {
+        $this->db()->run(
+            'UPDATE product_variants v JOIN products p ON p.id = v.product_id
+             SET v.regular_price_cents = 0 WHERE p.slug = :slug',
+            ['slug' => 'latex']
+        );
+        $body = $this->get($this->productPath('latex'))->assertStatus(200)->body();
+        $this->assertStringContains('Цена при запитване', $body);
+        $this->assertStringNotContains('id="p-price"', $body);
+        $this->assertStringNotContains('"offers":', $body);
+
+        $listing = $this->get('/search?q=latex')->assertStatus(200)->body();
+        $this->assertStringNotContains($this->productPath('latex'), $listing);
+    }
+
     public function testProductDataJson(): void
     {
         $body = $this->get($this->productPath('pocket'))->assertStatus(200)->body();

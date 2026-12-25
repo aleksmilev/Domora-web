@@ -452,11 +452,16 @@
     }
 
     let selected = null;
+    let priced = false;
     try {
       const data = JSON.parse(dataNode.textContent || '{}');
       selected = data.selected != null ? data.selected : null;
+      priced = Array.isArray(data.variants) && data.variants.length > 0;
     } catch {
       selected = null;
+    }
+    if (!priced) {
+      return;
     }
 
     wrap.hidden = false;

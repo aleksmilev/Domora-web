@@ -21,7 +21,7 @@ final class CronRunner
 
     public function run(string $name, callable $job): int
     {
-        if (!is_dir($this->lockDir) && !mkdir($this->lockDir, 0750, true) && !is_dir($this->lockDir)) {
+        if (!is_dir($this->lockDir) && !@mkdir($this->lockDir, 0750, true) && !is_dir($this->lockDir)) {
             $this->fail($name, new \RuntimeException('Cannot create cron lock directory.'));
             return 1;
         }

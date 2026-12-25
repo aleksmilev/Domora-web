@@ -72,6 +72,18 @@ final class PageCacheTest extends HttpTestCase
         $this->assertSame(0, $this->countCacheFiles(), 'admin cookie must not write cache files');
     }
 
+    public function testArrayFilterParamsDoNotPoisonCleanUrl(): void
+    {
+        $filtered = $this->get('/promotions?stock[]=st1')->assertStatus(200);
+        $clean = $this->get('/promotions')->assertStatus(200);
+        $this->assertNull(
+            $this->headerValue($clean->response()->headers(), 'X-Cache'),
+            'a filtered page must not be served for the clean URL'
+        );
+        $this->assertFalse($filtered->body() === $clean->body());
+        $this->get('/promotions?stock[]=st1')->assertHeader('X-Cache', 'HIT');
+    }
+
     public function testNot200NotCached(): void
     {
         $this->get($this->categoryPath('nope'))->assertStatus(404);

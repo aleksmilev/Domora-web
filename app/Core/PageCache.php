@@ -167,7 +167,7 @@ final class PageCache
         ];
 
         $shard = $this->dir . '/' . substr($k, 0, 2);
-        if (!is_dir($shard) && !mkdir($shard, 0750, true) && !is_dir($shard)) {
+        if (!is_dir($shard) && !@mkdir($shard, 0750, true) && !is_dir($shard)) {
             return;
         }
 
@@ -221,7 +221,7 @@ final class PageCache
             $this->deleteTree($this->dir);
         }
 
-        if (!mkdir($this->dir, 0750, true) && !is_dir($this->dir)) {
+        if (!@mkdir($this->dir, 0750, true) && !is_dir($this->dir)) {
             throw new \RuntimeException('Cannot recreate page cache directory.');
         }
 
@@ -241,10 +241,9 @@ final class PageCache
             if ($value === null || $value === '') {
                 continue;
             }
-            if (is_array($value)) {
-                continue;
-            }
-            $flat[$name] = (string) $value;
+            // Listing filters read array params (size[]=…), so they must be part
+            // of the key or a filtered page would be stored under the clean URL.
+            $flat[$name] = is_array($value) ? $value : (string) $value;
         }
         ksort($flat, SORT_STRING);
         if ($flat === []) {
@@ -281,7 +280,7 @@ final class PageCache
 
     private function ensureDir(): void
     {
-        if (!is_dir($this->dir) && !mkdir($this->dir, 0750, true) && !is_dir($this->dir)) {
+        if (!is_dir($this->dir) && !@mkdir($this->dir, 0750, true) && !is_dir($this->dir)) {
             throw new \RuntimeException('Cannot create page cache directory: ' . $this->dir);
         }
     }

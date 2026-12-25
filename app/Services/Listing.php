@@ -398,8 +398,28 @@ final class Listing
         ];
 
         if ($showMattressFilters && !$hideSizeFacet) {
-            // Storefront size facets follow standard sizes (demo non-admin filterSizes).
-            foreach (Attributes::STANDARD_SIZES as $i => $size) {
+            // Standard sizes always, then every other size the listed products
+            // actually have (catalog order), plus any size already selected.
+            $present = [];
+            foreach ($base as $product) {
+                foreach ($this->snapshot->displayVariants($product) as $variant) {
+                    if (is_string($variant['size'] ?? null)) {
+                        $present[$variant['size']] = true;
+                    }
+                }
+            }
+            $facetSizes = Attributes::STANDARD_SIZES;
+            foreach ($allSizes as $size) {
+                if (isset($present[$size]) && !in_array($size, $facetSizes, true)) {
+                    $facetSizes[] = $size;
+                }
+            }
+            foreach ($q->sizes as $size) {
+                if (!in_array($size, $facetSizes, true)) {
+                    $facetSizes[] = $size;
+                }
+            }
+            foreach ($facetSizes as $i => $size) {
                 $checked = in_array($size, $q->sizes, true);
                 $count = count($this->filteredOffers(
                     $base,
@@ -418,7 +438,6 @@ final class Listing
                 ];
             }
         }
-        unset($allSizes);
 
         if ($showMattressFilters) {
             foreach (Attributes::TYPES as $code => $label) {

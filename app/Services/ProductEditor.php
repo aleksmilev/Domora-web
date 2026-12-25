@@ -478,15 +478,16 @@ final class ProductEditor
                 );
             }
             $value = $rawValue;
-            if ($kind === 'percent' && $value > 10000) {
+            // A discount may not bring the price to 0: free items cannot be ordered.
+            if ($kind === 'percent' && $value >= 10000) {
                 throw new ValidationException(
-                    'Намалението не може да надвишава редовната цена (100%).',
+                    'Намалението трябва да е по-малко от 100%.',
                     $prefix . '.value'
                 );
             }
-            if ($kind === 'amount' && $value > $regularCents) {
+            if ($kind === 'amount' && $regularCents > 0 && $value >= $regularCents) {
                 throw new ValidationException(
-                    'Намалението не може да надвишава редовната цена (100%).',
+                    'Намалението трябва да е по-малко от редовната цена.',
                     $prefix . '.value'
                 );
             }

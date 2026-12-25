@@ -2,6 +2,10 @@
 <?php
 declare(strict_types=1);
 
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+
 /**
  * Dev-only: extract info-page content from demo/*.html into
  * app/Content/pages/*.php and the generated block of app/Content/registry.php.

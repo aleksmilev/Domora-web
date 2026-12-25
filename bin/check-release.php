@@ -2,6 +2,10 @@
 <?php
 declare(strict_types=1);
 
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+
 /**
  * Pre-launch check: fails while placeholder data is still live.
  * Usage: php bin/check-release.php

@@ -120,18 +120,32 @@ final class CatalogSnapshot
         /** @var list<array<string, mixed>> $variants */
         $variants = $product['variants'] ?? [];
         $sized = [];
+        $hasSized = false;
         $base = null;
         foreach ($variants as $variant) {
+            // A variant without a regular price is not priced yet: it is never
+            // shown, listed, put in structured data or quoted.
+            $priced = self::isPriced($variant);
             if ($variant['size'] === null) {
-                $base = $variant;
+                $base = $priced ? $variant : null;
             } else {
-                $sized[] = $variant;
+                $hasSized = true;
+                if ($priced) {
+                    $sized[] = $variant;
+                }
             }
         }
-        if ($sized !== []) {
+        if ($hasSized) {
             return $sized;
         }
         return $base !== null ? [$base] : [];
+    }
+
+    /** @param array<string, mixed> $variant */
+    private static function isPriced(array $variant): bool
+    {
+        $rule = $variant['rule'] ?? null;
+        return $rule instanceof PriceRule && $rule->regularCents > 0;
     }
 
     /**

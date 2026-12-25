@@ -381,6 +381,10 @@ final class ProductRepository
      */
     public function replaceCategories(int $productId, array $categoryIds): void
     {
+        $before = array_map('intval', array_column($this->db->all(
+            'SELECT category_id FROM product_categories WHERE product_id = :id',
+            ['id' => $productId]
+        ), 'category_id'));
         $this->db->run(
             'DELETE FROM product_categories WHERE product_id = :id',
             ['id' => $productId]
@@ -389,6 +393,18 @@ final class ProductRepository
             $this->db->run(
                 'INSERT INTO product_categories (product_id, category_id) VALUES (:p, :c)',
                 ['p' => $productId, 'c' => $categoryId]
+            );
+        }
+        // Membership is also edited in the category editor: move the version of
+        // every category gained or lost so a stale category editor cannot undo it.
+        $changed = array_values(array_unique(array_merge(
+            array_diff($before, $categoryIds),
+            array_diff($categoryIds, $before)
+        )));
+        foreach ($changed as $categoryId) {
+            $this->db->run(
+                'UPDATE categories SET updated_at = :at WHERE id = :id',
+                ['at' => $this->clock->nowDb(), 'id' => $categoryId]
             );
         }
     }

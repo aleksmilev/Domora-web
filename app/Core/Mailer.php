@@ -82,7 +82,7 @@ final class Mailer
     private function writeFile(string $to, string $encodedSubject, string $headers, string $body): bool
     {
         $dir = rtrim($this->storageDir, '/') . '/mail';
-        if (!is_dir($dir) && !mkdir($dir, 0750, true) && !is_dir($dir)) {
+        if (!is_dir($dir) && !@mkdir($dir, 0750, true) && !is_dir($dir)) {
             throw new \RuntimeException('Cannot create mail storage directory.');
         }
 

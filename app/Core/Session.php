@@ -34,7 +34,7 @@ final class Session
         $storage = rtrim((string) config('paths.storage'), '/');
         $savePath = $storage . '/sessions';
         if (!is_dir($savePath)) {
-            mkdir($savePath, 0700, true);
+            @mkdir($savePath, 0700, true);
         }
 
         $secure = true;

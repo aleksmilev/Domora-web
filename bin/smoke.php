@@ -2,6 +2,10 @@
 <?php
 declare(strict_types=1);
 
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+
 /**
  * Real HTTP smoke checks against a running server.
  * Usage: php bin/smoke.php http://127.0.0.1:8000

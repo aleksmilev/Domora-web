@@ -171,6 +171,23 @@ final class OrderPlacementTest extends HttpTestCase
         $this->place($payload)->assertStatus(429);
     }
 
+    public function testRetryOfPlacedOrderIsNotRateLimited(): void
+    {
+        $first = null;
+        for ($i = 0; $i < 5; $i++) {
+            $payload = $this->validPayload();
+            $payload['requestId'] = $this->uuid($i + 1);
+            $response = $this->place($payload);
+            $response->assertStatus(200);
+            $first ??= ['payload' => $payload, 'ref' => $response->json()['data']['reference'] ?? ''];
+        }
+        // The limit is used up, but resending an order that already went through
+        // still returns its reference.
+        $retry = $this->place($first['payload']);
+        $retry->assertStatus(200);
+        $this->assertSame($first['ref'], $retry->json()['data']['reference'] ?? null);
+    }
+
     public function testReferenceCollisionRetries(): void
     {
         $now = (new Clock())->nowDb();

@@ -93,12 +93,12 @@ final class ProductApiTest extends HttpTestCase
         $json = $this->loadPocket();
         $json['base']['discount'] = true;
         $json['base']['kind'] = 'percent';
-        $json['base']['value'] = 10001;
+        $json['base']['value'] = 10000; // exactly 100% would make the item free
 
         $response = $this->postJson('/api/admin/products/' . $json['id'], $json);
         $response->assertStatus(422);
         $this->assertSame(
-            'Намалението не може да надвишава редовната цена (100%).',
+            'Намалението трябва да е по-малко от 100%.',
             $response->json()['error'] ?? null
         );
     }
@@ -110,12 +110,12 @@ final class ProductApiTest extends HttpTestCase
         $json['base']['discount'] = true;
         $json['base']['kind'] = 'amount';
         $json['base']['regularCents'] = 10000;
-        $json['base']['value'] = 10001;
+        $json['base']['value'] = 10000; // equal to the price would make the item free
 
         $response = $this->postJson('/api/admin/products/' . $json['id'], $json);
         $response->assertStatus(422);
         $this->assertSame(
-            'Намалението не може да надвишава редовната цена (100%).',
+            'Намалението трябва да е по-малко от редовната цена.',
             $response->json()['error'] ?? null
         );
     }

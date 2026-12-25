@@ -12,7 +12,7 @@ APP=/home/<user>/domora
 ## 0. Decisions before you start
 
 - **Layout.** Code lives outside the web root at `$APP`; the contents of `public/` go to `public_html`. `public/index.php` finds the app through `public/.app-path.php`, which returns the app path (the file is gitignored, so create it on the server).
-- **Uploads path.** `app/bootstrap.php` fixes uploads at `APP_ROOT/public/uploads`. With the split layout that is `$APP/public/uploads`, not `public_html/uploads`, so it would not be web-accessible. Either symlink `public_html/uploads` to `$APP/public/uploads`, or put the whole project inside `public_html`. Test an image upload before launch.
+- **Uploads path.** `app/bootstrap.php` fixes uploads at `APP_ROOT/public/uploads`. With the split layout that is `$APP/public/uploads`, not `public_html/uploads`, so it would not be web-accessible. Symlink `public_html/uploads` to `$APP/public/uploads` and test an image upload before launch. Do not put the whole project inside `public_html`: `storage/` (logs, sessions), `database/` and `bin/` would then be reachable from the web.
 - **Backups.** The app has no backup feature. Set up cPanel backups (or a backup job) before launch and keep a copy off the server.
 - **Keep the old site running** until the new one is verified. Switch DNS last.
 
@@ -123,7 +123,7 @@ It prompts for a password (at least 12 characters). Do not pass it on the comman
 ## 9. HTTPS
 
 1. cPanel » SSL/TLS Status: run AutoSSL for the domain.
-2. In `public_html/.htaccess`, uncomment the three HTTPS redirect lines.
+2. In `public_html/.htaccess`, uncomment the two lines under `# HTTPS`. The `www.` → bare-domain redirect above them is already active; if `app_url` uses `www.`, reverse it (orders and admin login are refused on any host other than `app_url`'s).
 3. Set `'hsts' => true` in `config.local.php`.
 
 Admin login does not work without HTTPS, because the session cookie is `Secure` in production.

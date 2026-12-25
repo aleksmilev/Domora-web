@@ -202,7 +202,10 @@ final class Seo
         if ($categoryName !== null && $categoryName !== '') {
             $ld['category'] = $categoryName;
         }
-        $ld['offers'] = $offers;
+        // No priced variant yet: no offer, so search engines are not told it costs 0.
+        if ($variants !== []) {
+            $ld['offers'] = $offers;
+        }
         return $ld;
     }
 

@@ -194,12 +194,13 @@
       }
       if (
         active.x.checked &&
-        ((kind.value === 'percent' && n > 100) ||
-          (kind.value === 'amount' && n > r))
+        kind.value === 'percent' &&
+        n >= 100
       ) {
-        throw new Error(
-          'Намалението не може да надвишава редовната цена (100%).'
-        );
+        throw new Error('Намалението трябва да е по-малко от 100%.');
+      }
+      if (active.x.checked && kind.value === 'amount' && r > 0 && n >= r) {
+        throw new Error('Намалението трябва да е по-малко от редовната цена.');
       }
       if (
         active.x.checked &&

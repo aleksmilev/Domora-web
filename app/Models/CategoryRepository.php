@@ -231,6 +231,7 @@ final class CategoryRepository
             'INSERT IGNORE INTO product_categories (product_id, category_id) VALUES (:p, :c)',
             ['p' => $productId, 'c' => $categoryId]
         );
+        $this->touchProduct($productId);
     }
 
     public function removeMembership(int $productId, int $categoryId): void
@@ -238,6 +239,20 @@ final class CategoryRepository
         $this->db->run(
             'DELETE FROM product_categories WHERE product_id = :p AND category_id = :c',
             ['p' => $productId, 'c' => $categoryId]
+        );
+        $this->touchProduct($productId);
+    }
+
+    /**
+     * Membership is part of the product editor's data, so changing it here
+     * must move the product's version, or a stale product editor would
+     * silently undo it on its next save.
+     */
+    private function touchProduct(int $productId): void
+    {
+        $this->db->run(
+            'UPDATE products SET updated_at = :at WHERE id = :id',
+            ['at' => $this->clock->nowDb(), 'id' => $productId]
         );
     }
 

@@ -12,7 +12,7 @@ final class Logger
     public function __construct(private string $dir)
     {
         if (!is_dir($this->dir)) {
-            mkdir($this->dir, 0750, true);
+            @mkdir($this->dir, 0750, true);
         }
     }
 

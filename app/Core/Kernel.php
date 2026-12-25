@@ -76,9 +76,18 @@ final class Kernel
                     $response = $this->httpExceptionResponse($request, $e);
                 }
                 $routeIsCacheable = $this->routeHasCacheFlag($request);
-                $pageCache->put($request, $response, $routeIsCacheable);
-                if ($routeIsCacheable && $pageCache->key($request) !== null) {
-                    $response = $pageCache->decorateFresh($response);
+                try {
+                    $pageCache->put($request, $response, $routeIsCacheable);
+                    if ($routeIsCacheable && $pageCache->key($request) !== null) {
+                        $response = $pageCache->decorateFresh($response);
+                    }
+                } catch (\Throwable $e) {
+                    // A cache write failure (disk quota, mkdir race) must not
+                    // replace a page that was rendered fine with a 500.
+                    $logger->warning('page cache write failed', [
+                        'class' => $e::class,
+                        'message' => $e->getMessage(),
+                    ]);
                 }
             }
         } catch (\Throwable $e) {
@@ -437,7 +446,7 @@ final class Kernel
         $c->set(\App\Services\Images\ImageProcessor::class, static function (): \App\Services\Images\ImageProcessor {
             $storage = rtrim((string) config('paths.storage'), '/');
             $tmp = $storage . '/tmp';
-            if (!is_dir($tmp) && !mkdir($tmp, 0750, true) && !is_dir($tmp)) {
+            if (!is_dir($tmp) && !@mkdir($tmp, 0750, true) && !is_dir($tmp)) {
                 throw new \RuntimeException('Cannot create storage/tmp');
             }
             return new \App\Services\Images\ImageProcessor(
