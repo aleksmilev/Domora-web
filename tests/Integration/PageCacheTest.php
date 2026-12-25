@@ -53,11 +53,12 @@ final class PageCacheTest extends HttpTestCase
 
     public function testSecondRequestIsHit(): void
     {
-        $first = $this->get('/product/pocket')->assertStatus(200);
+        $first = $this->get($this->productPath('pocket'))->assertStatus(200);
         $body = $first->body();
 
+        $path = $this->productPath('pocket');
         $this->db()->resetQueryCount();
-        $second = $this->get('/product/pocket')->assertStatus(200);
+        $second = $this->get($path)->assertStatus(200);
         $second->assertHeader('X-Cache', 'HIT');
         $this->assertSame($body, $second->body());
         $this->assertSame(0, $this->db()->queryCount(), 'cache hit must not touch the database');
@@ -66,14 +67,14 @@ final class PageCacheTest extends HttpTestCase
     public function testAdminCookieBypasses(): void
     {
         $this->withCookie('domora_admin', 'x');
-        $res = $this->get('/product/pocket')->assertStatus(200);
+        $res = $this->get($this->productPath('pocket'))->assertStatus(200);
         $this->assertNull($this->headerValue($res->response()->headers(), 'X-Cache'));
         $this->assertSame(0, $this->countCacheFiles(), 'admin cookie must not write cache files');
     }
 
     public function testNot200NotCached(): void
     {
-        $this->get('/category/nope')->assertStatus(404);
+        $this->get($this->categoryPath('nope'))->assertStatus(404);
         $this->assertSame(0, $this->countCacheFiles());
     }
 
@@ -82,14 +83,14 @@ final class PageCacheTest extends HttpTestCase
         $this->clock('2026-12-24T21:59:00Z');
         $this->bindPageCache(2000);
 
-        $this->get('/product/pocket')->assertStatus(200);
+        $this->get($this->productPath('pocket'))->assertStatus(200);
         $this->assertTrue($this->countCacheFiles() >= 1);
 
         $this->clock('2026-12-24T22:00:01Z');
         $this->bindPageCache(2000);
 
         $this->db()->resetQueryCount();
-        $res = $this->get('/product/pocket')->assertStatus(200);
+        $res = $this->get($this->productPath('pocket'))->assertStatus(200);
         $this->assertNull($this->headerValue($res->response()->headers(), 'X-Cache'));
         $this->assertTrue($this->db()->queryCount() > 0, 'expired entry must miss and hit the database');
     }
@@ -109,26 +110,26 @@ final class PageCacheTest extends HttpTestCase
 
     public function testEtag304(): void
     {
-        $first = $this->get('/product/pocket')->assertStatus(200);
+        $first = $this->get($this->productPath('pocket'))->assertStatus(200);
         $etag = $this->headerValue($first->response()->headers(), 'ETag');
         $this->assertTrue($etag !== null && $etag !== '', 'fresh cacheable response must send ETag');
 
-        $second = $this->get('/product/pocket', ['If-None-Match' => $etag])->assertStatus(304);
+        $second = $this->get($this->productPath('pocket'), ['If-None-Match' => $etag])->assertStatus(304);
         $second->assertHeader('X-Cache', 'HIT');
         $this->assertSame('', $second->body());
     }
 
     public function testPurgeAll(): void
     {
-        $this->get('/product/pocket')->assertStatus(200);
-        $this->get('/product/pocket')->assertHeader('X-Cache', 'HIT');
+        $this->get($this->productPath('pocket'))->assertStatus(200);
+        $this->get($this->productPath('pocket'))->assertHeader('X-Cache', 'HIT');
 
         /** @var PageCache $cache */
         $cache = Kernel::instance()->container()->get(PageCache::class);
         $cache->purgeAll();
 
         $this->db()->resetQueryCount();
-        $res = $this->get('/product/pocket')->assertStatus(200);
+        $res = $this->get($this->productPath('pocket'))->assertStatus(200);
         $this->assertNull($this->headerValue($res->response()->headers(), 'X-Cache'));
         $this->assertTrue($this->db()->queryCount() > 0);
     }

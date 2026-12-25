@@ -39,20 +39,20 @@ final class AdminTwinTest extends HttpTestCase
 
     public function testGuestGetsPortal(): void
     {
-        $this->get('/admin/product/pocket')
-            ->assertRedirect('/admin/portal?next=%2Fadmin%2Fproduct%2Fpocket');
+        $this->get('/admin' . $this->productPath('pocket'))
+            ->assertRedirect('/admin/portal?next=' . rawurlencode('/admin' . $this->productPath('pocket')));
     }
 
     public function testTwinRendersWithToolbar(): void
     {
         $this->actingAsAdmin();
-        $response = $this->get('/admin/product/pocket');
+        $response = $this->get('/admin' . $this->productPath('pocket'));
         $response->assertStatus(200);
         $body = $response->body();
         $this->assertStringContains('admin-toolbar', $body);
         $this->assertStringContains('>Парола</a>', $body);
         $this->assertStringNotContains('>Профил</a>', $body);
-        $this->assertStringContains('<a href="/product/pocket">Потребителски изглед</a>', $body);
+        $this->assertStringContains('<a href="' . $this->productPath('pocket') . '">Потребителски изглед</a>', $body);
         $this->assertStringContains('data-template="product"', $body);
         $this->assertStringContains('name="csrf-token"', $body);
         $this->assertStringContains('Админ · ', $body);
@@ -63,7 +63,7 @@ final class AdminTwinTest extends HttpTestCase
     {
         $this->actingAsAdmin();
         $body = $this->get('/admin')->body();
-        $this->assertStringContains('href="/admin/category/mattresses"', $body);
+        $this->assertStringContains('href="' . '/admin' . $this->categoryPath('mattresses') . '"', $body);
         $this->assertStringContains('href="/admin/categories"', $body);
         $this->assertStringContains('href="/admin/promotions"', $body);
     }

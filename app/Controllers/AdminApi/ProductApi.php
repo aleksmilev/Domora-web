@@ -72,8 +72,9 @@ final class ProductApi
         return Response::ok([
             'id' => $result['id'],
             'slug' => $result['slug'],
+            'publicId' => $result['publicId'],
             'updatedAt' => $result['updatedAt'],
-            'url' => '/product/' . $result['slug'],
+            'url' => '/product/' . $result['publicId'],
         ])->withHeader('Cache-Control', 'no-store');
     }
 
@@ -85,8 +86,9 @@ final class ProductApi
         return Response::ok([
             'id' => $result['id'],
             'slug' => $result['slug'],
+            'publicId' => $result['publicId'],
             'updatedAt' => $result['updatedAt'],
-            'url' => '/product/' . $result['slug'],
+            'url' => '/product/' . $result['publicId'],
         ])->withHeader('Cache-Control', 'no-store');
     }
 

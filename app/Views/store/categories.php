@@ -32,7 +32,7 @@ require APP_ROOT . '/app/Views/partials/breadcrumbs.php';
     $isCutout = is_array($image) && (($image['isCutout'] ?? false) === true);
     $slotClass = 'layout-051 photo-slot' . ($isCutout ? ' isolated-photo' : '');
 ?>
-<a class="link-050 directory-card" href="<?= e(url('/category/' . $slug)) ?>"><div class="<?= e($slotClass) ?>">
+<a class="link-050 directory-card" href="<?= e(url(category_path($category))) ?>"><div class="<?= e($slotClass) ?>">
 <?php
 $data = [
     'image' => is_array($image) ? $image : null,

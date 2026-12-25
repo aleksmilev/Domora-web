@@ -33,6 +33,26 @@ function upload_url(string $path): string
 }
 
 /**
+ * Public path of a product: /product/<9-digit public id>.
+ *
+ * @param array<string, mixed> $product
+ */
+function product_path(array $product): string
+{
+    return '/product/' . (int) ($product['publicId'] ?? 0);
+}
+
+/**
+ * Public path of a category: /category/<9-digit public id>.
+ *
+ * @param array<string, mixed> $category
+ */
+function category_path(array $category): string
+{
+    return '/category/' . (int) ($category['publicId'] ?? 0);
+}
+
+/**
  * @param array<string, scalar|null> $query
  */
 function url(string $path, array $query = []): string

@@ -4,11 +4,16 @@ declare(strict_types=1);
 namespace App\Controllers\Store;
 
 use App\Core\NotFoundException;
+use App\Models\CatalogRepository;
 use App\Core\Request;
 use App\Core\Response;
 
 final class LegacyRedirectController
 {
+    public function __construct(private CatalogRepository $catalog)
+    {
+    }
+
     public function home(Request $request): Response
     {
         return Response::redirect('/', 301);
@@ -32,7 +37,7 @@ final class LegacyRedirectController
         $category = $request->query('category');
         $category = is_string($category) ? trim($category) : '';
         if ($category === '') {
-            return Response::redirect('/category/mattresses', 301);
+            $category = 'mattresses';
         }
 
         if ($category === 'offers') {
@@ -40,8 +45,10 @@ final class LegacyRedirectController
             return Response::redirect(url('/promotions', $query), 301);
         }
 
+        $found = $this->catalog->activeSnapshot()->categoryBySlug($category);
+        $path = $found !== null ? category_path($found) : '/category/' . $category;
         return Response::redirect(
-            url('/category/' . $category, $this->forwardQuery($request, ['category'])),
+            url($path, $this->forwardQuery($request, ['category'])),
             301
         );
     }
@@ -60,7 +67,9 @@ final class LegacyRedirectController
             $query['size'] = $size;
         }
 
-        return Response::redirect(url('/product/' . $slug, $query), 301);
+        $found = $this->catalog->activeSnapshot()->productBySlug($slug);
+        $path = $found !== null ? product_path($found) : '/product/' . $slug;
+        return Response::redirect(url($path, $query), 301);
     }
 
     public function info(Request $request): Response

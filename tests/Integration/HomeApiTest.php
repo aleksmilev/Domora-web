@@ -73,11 +73,11 @@ final class HomeApiTest extends HttpTestCase
         $this->assertFalse(str_contains($home, 'class="section-068"'), 'guides section should be hidden');
 
         $this->assertStringContains('Латексов матрак', $home);
-        $this->assertStringContains('/product/latex', $home);
+        $this->assertStringContains($this->productPath('latex'), $home);
         // Default featured pocket should no longer be the showcase lead when featured=[latex].
         if (preg_match('/id="home-offers"(.*?)<\/div>\s*<\/section>/s', $home, $offers)) {
-            $this->assertStringContains('/product/latex', $offers[1]);
-            $this->assertFalse(str_contains($offers[1], '/product/pocket'));
+            $this->assertStringContains($this->productPath('latex'), $offers[1]);
+            $this->assertFalse(str_contains($offers[1], $this->productPath('pocket')));
         } else {
             $this->fail('home-offers missing');
         }

@@ -69,13 +69,26 @@ smoke_check('home_200', $home['status'] === 200, 'status=' . $home['status']);
 
 foreach ([
     'categories_200' => '/categories',
-    'mattresses_200' => '/category/mattresses',
-    'product_200' => '/product/pocket',
     'about_200' => '/about',
     'order_200' => '/order',
 ] as $name => $path) {
     $res = smoke_request($base . $path);
     smoke_check($name, $res['status'] === 200, 'status=' . $res['status']);
+}
+
+// Old slug URLs 301 to the public-id URL, which then renders.
+foreach ([
+    'mattresses' => '/category/mattresses',
+    'product' => '/product/pocket',
+] as $name => $path) {
+    $old = smoke_request($base . $path);
+    $loc = (string) ($old['headers']['location'] ?? '');
+    $isId = preg_match('~^/(category|product)/\d{9}$~', $loc) === 1;
+    smoke_check($name . '_slug_301', $old['status'] === 301 && $isId, 'status=' . $old['status'] . ' location=' . $loc);
+    if ($isId) {
+        $new = smoke_request($base . $loc);
+        smoke_check($name . '_200', $new['status'] === 200, 'status=' . $new['status']);
+    }
 }
 
 // Public cart quote without Origin must be rejected
@@ -109,7 +122,7 @@ $legacy = smoke_request($base . '/product.html?product=pocket');
 $legacyLocation = $legacy['headers']['location'] ?? '';
 smoke_check(
     'legacy_product_301',
-    $legacy['status'] === 301 && $legacyLocation === '/product/pocket',
+    $legacy['status'] === 301 && preg_match('~^/product/\\d{9}$~', $legacyLocation) === 1,
     'status=' . $legacy['status'] . ' location=' . $legacyLocation
 );
 

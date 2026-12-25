@@ -53,7 +53,28 @@ final class CatalogController
 
     public function category(Request $request): Response
     {
-        $slug = (string) ($request->attributes['slug'] ?? '');
+        $key = (string) ($request->attributes['slug'] ?? '');
+        $snapshot = $this->catalog->activeSnapshot();
+        if (preg_match('/^\d{9}$/', $key) === 1) {
+            $category = $snapshot->categoryByPublicId((int) $key);
+            // Unknown id: keep a slug that cannot exist so the listing renders its 404.
+            $slug = $category !== null ? (string) $category['slug'] : '-' . $key;
+        } else {
+            $legacy = $snapshot->categoryBySlug($key);
+            if ($legacy !== null) {
+                $query = [];
+                foreach ($request->queryAll() as $k => $v) {
+                    if (is_array($v)) {
+                        $v = implode(',', array_filter($v, 'is_string'));
+                    }
+                    if (is_string($k) && is_string($v) && $v !== '') {
+                        $query[$k] = $v;
+                    }
+                }
+                return Response::redirect(url(category_path($legacy), $query), 301);
+            }
+            $slug = $key;
+        }
         $query = ListingQuery::fromQuery($request->queryAll(), 'category', $slug);
         return $this->renderListing($request, $query, $slug);
     }
@@ -85,7 +106,8 @@ final class CatalogController
             'search' => '/search',
             'offers' => '/promotions',
             default => $query->categorySlug !== null
-                ? '/category/' . $query->categorySlug
+                && ($pathCat = $snapshot->categoryBySlug($query->categorySlug)) !== null
+                ? category_path($pathCat)
                 : '/categories',
         };
         $formAction = url($formPath);

@@ -142,7 +142,7 @@ final class Seo
     public function product(array $productView, ?string $categoryName = null): array
     {
         $product = $productView['product'];
-        $url = $this->absolute('/product/' . (string) $product['slug']);
+        $url = $this->absolute(product_path($product));
 
         $images = [];
         foreach ($productView['gallery'] as $image) {

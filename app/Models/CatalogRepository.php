@@ -17,7 +17,7 @@ final class CatalogRepository
     public function activeSnapshot(): CatalogSnapshot
     {
         $categoryRows = $this->db->all(
-            'SELECT c.id, c.slug, c.name, c.description, c.image_alt, c.sort_order,
+            'SELECT c.id, c.public_id, c.slug, c.name, c.description, c.image_alt, c.sort_order,
                     i.path AS image_path, i.thumb_path, i.width, i.height,
                     i.thumb_width, i.thumb_height, i.is_cutout
              FROM categories c
@@ -32,7 +32,7 @@ final class CatalogRepository
         }
 
         $productRows = $this->db->all(
-            'SELECT p.id, p.slug, p.code, p.name, p.info, p.description,
+            'SELECT p.id, p.public_id, p.slug, p.code, p.name, p.info, p.description,
                     p.primary_category_id, p.type_code, p.firmness_code, p.height_code,
                     p.made_to_order, p.delivery_text, p.default_size, p.sort_order, p.search_text,
                     p.updated_at,
@@ -96,6 +96,7 @@ final class CatalogRepository
             $id = (int) $row['id'];
             $products[] = [
                 'id' => $id,
+                'publicId' => (int) $row['public_id'],
                 'slug' => (string) $row['slug'],
                 'code' => (string) $row['code'],
                 'name' => (string) $row['name'],
@@ -254,6 +255,7 @@ final class CatalogRepository
     {
         return [
             'id' => (int) $row['id'],
+            'publicId' => (int) $row['public_id'],
             'slug' => (string) $row['slug'],
             'name' => (string) $row['name'],
             'description' => (string) $row['description'],

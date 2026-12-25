@@ -32,7 +32,7 @@ foreach ($variants as $variant) {
     }
 }
 
-$href = url('/product/' . $slug, $offer->size !== null ? ['size' => $offer->size] : []);
+$href = url(product_path($product), $offer->size !== null ? ['size' => $offer->size] : []);
 $meta = $info;
 if ($hasSizes) {
     $meta = $offer->from

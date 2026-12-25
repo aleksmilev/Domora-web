@@ -74,12 +74,15 @@ final class HomeController
                 false
             ),
             'promoDateLabel' => $this->promoDateLabel(),
+            'mattressesPath' => ($mattresses = $snapshot->categoryBySlug('mattresses')) !== null
+                ? category_path($mattresses)
+                : '/categories',
             'bannerTargets' => [
-                0 => $snapshot->categoryBySlug('bedrooms') !== null
-                    ? url('/category/bedrooms')
+                0 => ($bedrooms = $snapshot->categoryBySlug('bedrooms')) !== null
+                    ? url(category_path($bedrooms))
                     : url('/categories'),
-                1 => $snapshot->categoryBySlug('sofas') !== null
-                    ? url('/category/sofas')
+                1 => ($sofas = $snapshot->categoryBySlug('sofas')) !== null
+                    ? url(category_path($sofas))
                     : url('/categories'),
             ],
         ], [

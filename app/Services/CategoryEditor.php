@@ -260,7 +260,8 @@ final class CategoryEditor
         return [
             'id' => $categoryId,
             'slug' => $slug,
-            'url' => '/category/' . $slug,
+            'publicId' => $this->categories->publicIdOf($categoryId),
+            'url' => '/category/' . $this->categories->publicIdOf($categoryId),
         ];
     }
 
@@ -351,6 +352,7 @@ final class CategoryEditor
 
         return [
             'id' => (int) $row['id'],
+            'publicId' => (int) $row['public_id'],
             'slug' => (string) $row['slug'],
             'name' => (string) $row['name'],
             'description' => (string) $row['description'],

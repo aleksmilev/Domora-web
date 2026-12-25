@@ -82,20 +82,20 @@ final class CacheInvalidationTest extends HttpTestCase
         $json['name'] = 'Покет пружинен (кеш)';
         $this->postJson('/api/admin/products/' . $json['id'], $json)->assertStatus(200);
 
-        $body = $this->assertCacheMiss('/product/pocket');
+        $body = $this->assertCacheMiss($this->productPath('pocket'));
         $this->assertStringContains('Покет пружинен (кеш)', $body);
     }
 
     public function testProductArchivePurges(): void
     {
         $this->warmPublicPages();
-        $this->get('/product/pocket')->assertHeader('X-Cache', 'HIT');
+        $this->get($this->productPath('pocket'))->assertHeader('X-Cache', 'HIT');
 
         $this->actingAsAdmin();
         $id = (int) $this->db()->scalar('SELECT id FROM products WHERE slug = :s', ['s' => 'pocket']);
         $this->postJson('/api/admin/products/' . $id . '/archive', [])->assertStatus(200);
 
-        $res = $this->get('/product/pocket');
+        $res = $this->get($this->productPath('pocket'));
         $res->assertStatus(404);
         $this->assertNull($this->headerValue($res->response()->headers(), 'X-Cache'));
     }
@@ -117,7 +117,7 @@ final class CacheInvalidationTest extends HttpTestCase
             'updatedAt' => $cat['updatedAt'],
         ])->assertStatus(200);
 
-        $listing = $this->assertCacheMiss('/category/mattresses');
+        $listing = $this->assertCacheMiss($this->categoryPath('mattresses'));
         $this->assertStringContains('Матраци кеш', $listing);
     }
 
@@ -181,7 +181,7 @@ final class CacheInvalidationTest extends HttpTestCase
     public function testImageCutoutPurges(): void
     {
         $this->warmPublicPages();
-        $before = $this->get('/product/pocket')->assertHeader('X-Cache', 'HIT')->body();
+        $before = $this->get($this->productPath('pocket'))->assertHeader('X-Cache', 'HIT')->body();
         $hadCutout = str_contains($before, 'isolated-photo');
 
         $imageId = (int) $this->db()->scalar(
@@ -199,14 +199,14 @@ final class CacheInvalidationTest extends HttpTestCase
             'isCutout' => !$hadCutout,
         ])->assertStatus(200);
 
-        $after = $this->assertCacheMiss('/product/pocket');
+        $after = $this->assertCacheMiss($this->productPath('pocket'));
         $this->assertSame(!$hadCutout, str_contains($after, 'isolated-photo'));
     }
 
     public function testOrderUpdateDoesNotPurge(): void
     {
         $this->warmPublicPages();
-        $warmed = $this->get('/product/pocket')->assertHeader('X-Cache', 'HIT')->body();
+        $warmed = $this->get($this->productPath('pocket'))->assertHeader('X-Cache', 'HIT')->body();
 
         $ref = $this->placeOrder();
         $id = (int) $this->db()->scalar('SELECT id FROM orders WHERE reference = :r', ['r' => $ref]);
@@ -219,7 +219,7 @@ final class CacheInvalidationTest extends HttpTestCase
             'updatedAt' => $detail['updatedAt'],
         ])->assertStatus(200);
 
-        $still = $this->get('/product/pocket')->assertStatus(200);
+        $still = $this->get($this->productPath('pocket'))->assertStatus(200);
         $still->assertHeader('X-Cache', 'HIT');
         $this->assertSame($warmed, $still->body());
     }
@@ -227,12 +227,12 @@ final class CacheInvalidationTest extends HttpTestCase
     private function warmPublicPages(): void
     {
         $this->get('/')->assertStatus(200);
-        $this->get('/product/pocket')->assertStatus(200);
-        $this->get('/category/mattresses')->assertStatus(200);
+        $this->get($this->productPath('pocket'))->assertStatus(200);
+        $this->get($this->categoryPath('mattresses'))->assertStatus(200);
 
         $this->get('/')->assertHeader('X-Cache', 'HIT');
-        $this->get('/product/pocket')->assertHeader('X-Cache', 'HIT');
-        $this->get('/category/mattresses')->assertHeader('X-Cache', 'HIT');
+        $this->get($this->productPath('pocket'))->assertHeader('X-Cache', 'HIT');
+        $this->get($this->categoryPath('mattresses'))->assertHeader('X-Cache', 'HIT');
     }
 
     private function assertCacheMiss(string $path): string

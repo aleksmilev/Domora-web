@@ -29,11 +29,11 @@ final class SitemapController
             ['path' => '/promotions', 'lastmod' => null],
         ];
         foreach ($snapshot->categories() as $category) {
-            $entries[] = ['path' => '/category/' . $category['slug'], 'lastmod' => null];
+            $entries[] = ['path' => category_path($category), 'lastmod' => null];
         }
         foreach ($snapshot->products() as $product) {
             $entries[] = [
-                'path' => '/product/' . $product['slug'],
+                'path' => product_path($product),
                 'lastmod' => substr((string) ($product['updatedAt'] ?? ''), 0, 10) ?: null,
             ];
         }

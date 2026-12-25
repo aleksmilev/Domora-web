@@ -99,9 +99,12 @@ final class PromotionApiTest extends HttpTestCase
         $out = [];
         foreach ($rows as $row) {
             $url = (string) ($row['product']['url'] ?? '');
-            if (preg_match('~/product/([^/?]+)~', $url, $m)) {
-                $out[] = rawurldecode($m[1]);
-                continue;
+            if (preg_match('~/product/(\d{9})~', $url, $m)) {
+                $slug = $this->db()->scalar('SELECT slug FROM products WHERE public_id = :p', ['p' => (int) $m[1]]);
+                if (is_string($slug)) {
+                    $out[] = $slug;
+                    continue;
+                }
             }
             $id = (int) ($row['product']['id'] ?? 0);
             if ($id > 0) {

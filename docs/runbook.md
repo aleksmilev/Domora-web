@@ -38,3 +38,18 @@ Locks live under `$APP/storage/cron-<name>.lock`. A second overlapping run exits
    Admin edits clear the file cache; the next guest request should miss and show the new content.
 3. **CPU budget** — Host limit is 3,700 CPU-minutes/month. For the first month, check cPanel » **CPU and Concurrent Connection Usage** weekly. A warning appears around 70% of the monthly allowance.
 4. **If usage is high** — Inspect the access log for bot traffic on `/search?q=…` (query URLs are capped in the page cache but still cost PHP on a miss). Consider `Disallow: /search` in `robots.txt` (stage 12).
+
+## Public-id product and category URLs
+
+Product and category pages live at `/product/<9 digits>` and `/category/<9 digits>`
+(`public_id` column, random, never derived from the database id). Old slug URLs
+(`/product/pocket`, `/category/mattresses`) and the legacy `*.html` URLs answer with a
+301 to the new address, so the `slug` columns must be kept.
+
+Deploying the change:
+
+1. `php bin/migrate.php` — migration `006_public_ids.sql` adds `public_id` and gives every
+   existing row a random value.
+2. Purge the page cache (`bin/cron/cache-midnight.php` or empty `storage/cache`), since
+   cached pages are keyed by path.
+3. Resubmit `/sitemap.xml` in Search Console.

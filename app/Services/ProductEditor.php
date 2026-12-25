@@ -73,7 +73,7 @@ final class ProductEditor
 
     /**
      * @param array<string, mixed> $json
-     * @return array{id: int, slug: string, updatedAt: string}
+     * @return array{id: int, publicId: int, slug: string, updatedAt: string}
      */
     public function save(?int $id, array $json, int $adminId): array
     {
@@ -182,6 +182,7 @@ final class ProductEditor
 
         return [
             'id' => $productId,
+            'publicId' => (int) $row['public_id'],
             'slug' => (string) $row['slug'],
             'updatedAt' => (string) $row['updated_at'],
         ];

@@ -96,7 +96,7 @@ require APP_ROOT . '/app/Views/partials/picture.php';
     $isCutout = is_array($image) && (($image['isCutout'] ?? false) === true);
     $slotClass = 'layout-051 photo-slot' . ($isCutout ? ' isolated-photo' : '') . ($slug === 'sofas' ? ' sofa-photo' : '');
 ?>
-<a class="link-050" href="<?= e(url('/category/' . $slug)) ?>"><div class="<?= e($slotClass) ?>">
+<a class="link-050" href="<?= e(url(category_path($category))) ?>"><div class="<?= e($slotClass) ?>">
 <?php
 $data = [
     'image' => is_array($image) ? $image : null,
@@ -136,7 +136,7 @@ require APP_ROOT . '/app/Views/partials/product-card.php';
 <div class="layout-069"<?= edit_attr('home.feature.0') ?>>
 <span class="text-070"><?= t('home.feature.0.0') ?></span>
 <span class="text-071"><?= e(phone_text(t_raw('home.feature.0.1'))) ?></span>
-<a class="link-072" href="<?= e(url('/category/mattresses')) ?>"><?= t('home.feature.0.cta') ?></a>
+<a class="link-072" href="<?= e(url($mattressesPath ?? '/categories')) ?>"><?= t('home.feature.0.cta') ?></a>
 </div>
 <div class="layout-069"<?= edit_attr('home.feature.1') ?>>
 <span class="text-070"><?= t('home.feature.1.0') ?></span>
@@ -148,7 +148,7 @@ require APP_ROOT . '/app/Views/partials/product-card.php';
 <section class="section-047">
 <div class="layout-073"<?= edit_attr('home.section.2') ?>>
 <h2 class="heading-074"><?= t('home.section.2') ?></h2>
-<a class="link-055" href="<?= e(url('/category/mattresses')) ?>"><?= t('home.section.2.cta') ?></a>
+<a class="link-055" href="<?= e(url($mattressesPath ?? '/categories')) ?>"><?= t('home.section.2.cta') ?></a>
 </div>
 <div class="layout-056" id="home-mattresses">
 <?php foreach ($popularCards as $i => $item): ?>

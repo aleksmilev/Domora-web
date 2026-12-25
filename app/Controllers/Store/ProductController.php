@@ -21,11 +21,35 @@ final class ProductController
     ) {
     }
 
+    /** @return array<string, string> */
+    private function sizeQuery(Request $request): array
+    {
+        $out = [];
+        foreach ($request->queryAll() as $k => $v) {
+            if (is_string($k) && is_string($v) && $v !== '') {
+                $out[$k] = $v;
+            }
+        }
+        return $out;
+    }
+
     public function show(Request $request): Response
     {
-        $slug = (string) ($request->attributes['slug'] ?? '');
+        $key = (string) ($request->attributes['slug'] ?? '');
         $snapshot = $this->catalog->activeSnapshot();
-        $product = $snapshot->productBySlug($slug);
+        if (preg_match('/^\d{9}$/', $key) === 1) {
+            $product = $snapshot->productByPublicId((int) $key);
+        } else {
+            // Legacy slug URL: permanent redirect to the public-id URL.
+            $legacy = $snapshot->productBySlug($key);
+            if ($legacy !== null) {
+                return Response::redirect(
+                    url(product_path($legacy), $this->sizeQuery($request)),
+                    301
+                );
+            }
+            $product = null;
+        }
         if ($product === null) {
             return $this->storePage->render('store/product-missing', [], [
                 'title' => 'Продуктът не е намерен',
@@ -48,12 +72,14 @@ final class ProductController
         );
 
         $primarySlug = null;
+        $primaryPath = null;
         $primaryName = null;
         $primaryId = $product['primaryCategoryId'] ?? null;
         if (is_int($primaryId)) {
             $categories = $snapshot->categories();
             if (isset($categories[$primaryId])) {
                 $primarySlug = (string) $categories[$primaryId]['slug'];
+                $primaryPath = category_path($categories[$primaryId]);
                 $primaryName = (string) $categories[$primaryId]['name'];
             }
         }
@@ -66,6 +92,7 @@ final class ProductController
         return $this->storePage->render('store/product', [
             'view' => $view,
             'primarySlug' => $primarySlug,
+            'primaryPath' => $primaryPath,
             'primaryName' => $primaryName,
             'editProductId' => (int) $product['id'],
         ], [
@@ -74,7 +101,7 @@ final class ProductController
             'pageId' => 'pg-product',
             'navActive' => $primarySlug,
             'navCurrent' => false,
-            'canonicalPath' => '/product/' . (string) $product['slug'],
+            'canonicalPath' => product_path($product),
             'ogType' => 'product',
             'ogImage' => $view['gallery'][0] ?? ($product['image'] ?? null),
             'jsonLd' => [$this->seo->product($view, $primaryName)],

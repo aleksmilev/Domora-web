@@ -45,31 +45,31 @@ final class PaginationAndAdminBarTest extends HttpTestCase
     {
         Config::instance()->set('catalog.page_size', 4);
 
-        $first = $this->get('/category/mattresses')->assertStatus(200)->body();
+        $first = $this->get($this->categoryPath('mattresses'))->assertStatus(200)->body();
         $this->assertSame(4, $this->cards($first));
         $this->assertStringContains('9 продукта', $first);
         $this->assertStringContains('class="pagination"', $first);
         $this->assertStringContains('rel="next"', $first);
-        $this->assertStringContains('/category/mattresses?page=3', $first);
+        $this->assertStringContains($this->categoryPath('mattresses') . '?page=3', $first);
 
-        $last = $this->get('/category/mattresses?page=3')->assertStatus(200)->body();
+        $last = $this->get($this->categoryPath('mattresses') . '?page=3')->assertStatus(200)->body();
         $this->assertSame(1, $this->cards($last));
         $this->assertStringContains('rel="prev"', $last);
         $this->assertStringNotContains('rel="next"', $last);
 
         // Out-of-range and junk pages fall back to valid ones.
-        $this->assertSame(1, $this->cards($this->get('/category/mattresses?page=99')->body()));
-        $this->assertSame(4, $this->cards($this->get('/category/mattresses?page=abc')->body()));
+        $this->assertSame(1, $this->cards($this->get($this->categoryPath('mattresses') . '?page=99')->body()));
+        $this->assertSame(4, $this->cards($this->get($this->categoryPath('mattresses') . '?page=abc')->body()));
     }
 
     public function testPagerKeepsSortAndSinglePageHasNoPager(): void
     {
         Config::instance()->set('catalog.page_size', 4);
-        $body = $this->get('/category/mattresses?sort=1')->assertStatus(200)->body();
-        $this->assertStringContains('/category/mattresses?sort=1&amp;page=2', $body);
+        $body = $this->get($this->categoryPath('mattresses') . '?sort=1')->assertStatus(200)->body();
+        $this->assertStringContains($this->categoryPath('mattresses') . '?sort=1&amp;page=2', $body);
 
         Config::instance()->set('catalog.page_size', 50);
-        $this->assertStringNotContains('class="pagination"', $this->get('/category/mattresses')->body());
+        $this->assertStringNotContains('class="pagination"', $this->get($this->categoryPath('mattresses'))->body());
     }
 
     public function testGuestSeesNoAdminBar(): void
@@ -80,7 +80,7 @@ final class PaginationAndAdminBarTest extends HttpTestCase
     public function testAdminSeesBarOnPublicPages(): void
     {
         $this->actingAsAdmin();
-        foreach (['/', '/categories', '/category/mattresses', '/delivery'] as $path) {
+        foreach (['/', '/categories', $this->categoryPath('mattresses'), '/delivery'] as $path) {
             $body = $this->get($path)->assertStatus(200)->body();
             $this->assertStringContains('class="viewer-bar"', $body);
             $this->assertStringContains('Админ панел – потребителски изглед', $body);
@@ -88,8 +88,8 @@ final class PaginationAndAdminBarTest extends HttpTestCase
             $this->assertStringNotContains('admin-toolbar', $body);
         }
         $this->assertStringContains(
-            'href="/admin/category/mattresses"',
-            $this->get('/category/mattresses')->body()
+            'href="' . '/admin' . $this->categoryPath('mattresses') . '"',
+            $this->get($this->categoryPath('mattresses'))->body()
         );
     }
 

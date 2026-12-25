@@ -49,8 +49,8 @@ final class Slugger
     public static function unique(string $base, callable $exists, int $max = 80): string
     {
         $base = self::slugify($base, $max);
-        if ($base === '') {
-            $base = 'item';
+        if ($base === '' || preg_match('/^\d{9}$/', $base) === 1) {
+            $base = 'item' . ($base === '' ? '' : '-' . $base);
         }
         if (!$exists($base)) {
             return $base;

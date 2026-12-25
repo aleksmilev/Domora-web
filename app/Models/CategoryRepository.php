@@ -23,6 +23,12 @@ final class CategoryRepository
         );
     }
 
+    public function publicIdOf(int $id): int
+    {
+        $row = $this->db->one('SELECT public_id FROM categories WHERE id = :id', ['id' => $id]);
+        return $row === null ? 0 : (int) $row['public_id'];
+    }
+
     public function slugExists(string $slug, ?int $exceptId = null): bool
     {
         $sql = 'SELECT id FROM categories WHERE slug = :slug';
@@ -142,12 +148,29 @@ final class CategoryRepository
      */
     public function insert(array $fields): int
     {
+        for ($attempt = 0;; $attempt++) {
+            $fields['public_id'] = random_int(100000000, 999999999);
+            try {
+                return $this->insertRow($fields);
+            } catch (\PDOException $e) {
+                if ($attempt >= 4 || !str_contains($e->getMessage(), 'uq_categories_public_id')) {
+                    throw $e;
+                }
+            }
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $fields
+     */
+    private function insertRow(array $fields): int
+    {
         return $this->db->insert(
             'INSERT INTO categories (
-                slug, name, description, image_id, image_alt, sort_order,
+                public_id, slug, name, description, image_id, image_alt, sort_order,
                 archived_at, created_at, updated_at
              ) VALUES (
-                :slug, :name, :description, :image_id, :image_alt, :sort_order,
+                :public_id, :slug, :name, :description, :image_id, :image_alt, :sort_order,
                 NULL, :created_at, :updated_at
              )',
             $fields

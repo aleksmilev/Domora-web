@@ -159,7 +159,7 @@ final class CartQuote
                 'imageUrl' => $imageUrl,
                 'imageWidth' => $imageWidth,
                 'imageHeight' => $imageHeight,
-                'url' => url('/product/' . $slug, $query),
+                'url' => url(product_path($product), $query),
                 'unitCents' => $unitCents,
                 'regularCents' => $rule->regularCents,
                 'lineCents' => $lineCents,

@@ -38,6 +38,20 @@ abstract class HttpTestCase extends DatabaseTestCase
         $this->omitCsrfOnce = false;
     }
 
+    /** Public-id path of the product with this slug (archived ones included). */
+    protected function productPath(string $slug): string
+    {
+        $row = $this->db()->one('SELECT public_id FROM products WHERE slug = :s', ['s' => $slug]);
+        return '/product/' . ($row === null ? '000000000' : (string) $row['public_id']);
+    }
+
+    /** Public-id path of the category with this slug. */
+    protected function categoryPath(string $slug): string
+    {
+        $row = $this->db()->one('SELECT public_id FROM categories WHERE slug = :s', ['s' => $slug]);
+        return '/category/' . ($row === null ? '000000000' : (string) $row['public_id']);
+    }
+
     /** @param array<string, string> $headers */
     protected function get(string $uri, array $headers = []): TestResponse
     {

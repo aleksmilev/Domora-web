@@ -59,7 +59,7 @@ final class SitemapTest extends HttpTestCase
         foreach (['about', 'stores', 'delivery', 'payments', 'installments', 'returns', 'terms', 'privacy'] as $page) {
             $this->assertContains(self::BASE . '/' . $page, $urls);
         }
-        $this->assertContains(self::BASE . '/category/kids', $urls);
+        $this->assertContains(self::BASE . $this->categoryPath('kids'), $urls);
         $this->assertCount(20, $this->filter($urls, '/product/'));
         $this->assertCount(9, $this->filter($urls, '/category/'));
 
@@ -67,8 +67,8 @@ final class SitemapTest extends HttpTestCase
         $this->db()->run("UPDATE categories SET archived_at = '2026-12-01 00:00:00' WHERE slug = 'kids'");
         $urls = $this->locs($this->get('/sitemap.xml')->body());
         $this->assertCount(19, $this->filter($urls, '/product/'));
-        $this->assertTrue(!in_array(self::BASE . '/product/latex', $urls, true));
-        $this->assertTrue(!in_array(self::BASE . '/category/kids', $urls, true));
+        $this->assertTrue(!in_array(self::BASE . $this->productPath('latex'), $urls, true));
+        $this->assertTrue(!in_array(self::BASE . $this->categoryPath('kids'), $urls, true));
         $this->assertCount(8, $this->filter($urls, '/category/'));
     }
 
@@ -77,7 +77,7 @@ final class SitemapTest extends HttpTestCase
         $this->db()->run("UPDATE products SET updated_at = '2026-11-05 09:00:00' WHERE slug = 'pocket'");
         $found = null;
         foreach ($this->entries($this->get('/sitemap.xml')->body()) as $entry) {
-            if ($entry['loc'] === self::BASE . '/product/pocket') {
+            if ($entry['loc'] === self::BASE . $this->productPath('pocket')) {
                 $found = $entry['lastmod'];
             }
         }

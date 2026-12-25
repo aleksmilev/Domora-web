@@ -130,7 +130,7 @@ final class ProductEditorTest extends HttpTestCase
         $reloaded = $editor->load($pocketId);
         $this->assertSame('Покет матрак тест име', $reloaded['name']);
 
-        $listing = $this->get('/category/mattresses')->assertStatus(200)->body();
+        $listing = $this->get($this->categoryPath('mattresses'))->assertStatus(200)->body();
         $this->assertStringContains('Покет матрак тест име', $listing);
 
         $searchText = (string) $this->db()->scalar(

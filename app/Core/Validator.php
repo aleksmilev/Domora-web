@@ -162,6 +162,10 @@ final class Validator
                 'slug'
             );
         }
+        if (preg_match('/^\d{9}$/', $slug) === 1) {
+            // Nine digits would be read as a public id in /product/ and /category/ URLs.
+            throw new ValidationException('URL адресът не може да е точно 9 цифри.', 'slug');
+        }
         return $slug;
     }
 }

@@ -67,6 +67,12 @@ final class ProductRepository
         return $this->db->one($sql, $params) !== null;
     }
 
+    public function publicIdOf(int $id): int
+    {
+        $row = $this->db->one('SELECT public_id FROM products WHERE id = :id', ['id' => $id]);
+        return $row === null ? 0 : (int) $row['public_id'];
+    }
+
     public function slugExists(string $slug, ?int $exceptId = null): bool
     {
         $sql = 'SELECT id FROM products WHERE slug = :slug';
@@ -181,7 +187,7 @@ final class ProductRepository
      */
     public function list(string $status, string $q): array
     {
-        $sql = 'SELECT p.id, p.slug, p.name, p.code, p.archived_at, p.sort_order,
+        $sql = 'SELECT p.id, p.public_id, p.slug, p.name, p.code, p.archived_at, p.sort_order,
                        i.path, i.thumb_path, i.width, i.height, i.thumb_width, i.thumb_height,
                        i.is_cutout, i.id AS image_row_id
                 FROM products p
@@ -293,6 +299,7 @@ final class ProductRepository
 
             $out[] = [
                 'id' => $id,
+                'publicId' => (int) $row['public_id'],
                 'slug' => (string) $row['slug'],
                 'name' => (string) $row['name'],
                 'code' => (string) $row['code'],
@@ -312,13 +319,30 @@ final class ProductRepository
      */
     public function insert(array $fields): int
     {
+        for ($attempt = 0;; $attempt++) {
+            $fields['public_id'] = random_int(100000000, 999999999);
+            try {
+                return $this->insertRow($fields);
+            } catch (\PDOException $e) {
+                if ($attempt >= 4 || !str_contains($e->getMessage(), 'uq_products_public_id')) {
+                    throw $e;
+                }
+            }
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $fields
+     */
+    private function insertRow(array $fields): int
+    {
         return $this->db->insert(
             'INSERT INTO products (
-                slug, code, name, info, description, primary_category_id,
+                public_id, slug, code, name, info, description, primary_category_id,
                 type_code, firmness_code, height_code, made_to_order, delivery_text,
                 default_size, sort_order, search_text, archived_at, created_at, updated_at
              ) VALUES (
-                :slug, :code, :name, :info, :description, :primary_category_id,
+                :public_id, :slug, :code, :name, :info, :description, :primary_category_id,
                 :type_code, :firmness_code, :height_code, :made_to_order, :delivery_text,
                 :default_size, :sort_order, :search_text, NULL, :created_at, :updated_at
              )',

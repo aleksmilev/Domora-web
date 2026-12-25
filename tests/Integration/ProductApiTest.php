@@ -70,7 +70,7 @@ final class ProductApiTest extends HttpTestCase
         $this->assertTrue(isset($data['id'], $data['slug'], $data['updatedAt'], $data['url']));
         $this->assertSame('testov-produkt', $data['slug'] ?? null);
 
-        $listing = $this->get('/category/mattresses')->assertStatus(200)->body();
+        $listing = $this->get($this->categoryPath('mattresses'))->assertStatus(200)->body();
         $this->assertStringContains('Тестов продукт', $listing);
     }
 
@@ -200,7 +200,7 @@ final class ProductApiTest extends HttpTestCase
         }
         $formatted = $this->formatCentsBg($baseCents);
 
-        $product = $this->get('/product/pocket')->assertStatus(200)->body();
+        $product = $this->get($this->productPath('pocket'))->assertStatus(200)->body();
         $this->assertStringContains($formatted, $product);
 
         $quote = $this->postJson('/api/cart/quote', [
@@ -218,14 +218,14 @@ final class ProductApiTest extends HttpTestCase
         $id = $this->pocketId();
 
         $this->postJson('/api/admin/products/' . $id . '/archive', [])->assertStatus(200);
-        $this->get('/product/pocket')->assertStatus(404);
+        $this->get($this->productPath('pocket'))->assertStatus(404);
 
         $list = $this->get('/api/admin/products?status=archived')->assertStatus(200)->json()['data'];
         $ids = array_map(static fn (array $row): int => (int) $row['id'], $list['items'] ?? []);
         $this->assertTrue(in_array($id, $ids, true));
 
         $this->postJson('/api/admin/products/' . $id . '/restore', [])->assertStatus(200);
-        $this->get('/product/pocket')->assertStatus(200);
+        $this->get($this->productPath('pocket'))->assertStatus(200);
     }
 
     public function testListIsPaginated(): void

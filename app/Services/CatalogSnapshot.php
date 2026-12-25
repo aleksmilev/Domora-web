@@ -20,6 +20,12 @@ final class CatalogSnapshot
     /** @var array<string, int> */
     private array $productSlugIndex = [];
 
+    /** @var array<int, int> */
+    private array $categoryPublicIndex = [];
+
+    /** @var array<int, int> */
+    private array $productPublicIndex = [];
+
     /**
      * @param list<array<string, mixed>> $categories display order
      * @param list<array<string, mixed>> $products recommended order
@@ -30,12 +36,18 @@ final class CatalogSnapshot
             $id = (int) $category['id'];
             $this->categoriesById[$id] = $category;
             $this->categorySlugIndex[(string) $category['slug']] = $id;
+            if (isset($category['publicId'])) {
+                $this->categoryPublicIndex[(int) $category['publicId']] = $id;
+            }
         }
         foreach ($products as $product) {
             $id = (int) $product['id'];
             $this->productsById[$id] = $product;
             $this->productOrder[] = $id;
             $this->productSlugIndex[(string) $product['slug']] = $id;
+            if (isset($product['publicId'])) {
+                $this->productPublicIndex[(int) $product['publicId']] = $id;
+            }
         }
     }
 
@@ -50,6 +62,20 @@ final class CatalogSnapshot
     {
         $id = $this->categorySlugIndex[$slug] ?? null;
         return $id === null ? null : $this->categoriesById[$id];
+    }
+
+    /** @return array<string, mixed>|null */
+    public function categoryByPublicId(int $publicId): ?array
+    {
+        $id = $this->categoryPublicIndex[$publicId] ?? null;
+        return $id === null ? null : $this->categoriesById[$id];
+    }
+
+    /** @return array<string, mixed>|null */
+    public function productByPublicId(int $publicId): ?array
+    {
+        $id = $this->productPublicIndex[$publicId] ?? null;
+        return $id === null ? null : $this->productsById[$id];
     }
 
     /** @return list<array<string, mixed>> */

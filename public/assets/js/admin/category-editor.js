@@ -170,10 +170,12 @@
     description.addEventListener('input', () => m.dirty());
 
     m.body.append(
-      grid(
-        field('Име на категорията', name),
-        field('URL адрес', slug, 'Напр. office-furniture')
-      ),
+      original.id
+        ? grid(field('Име на категорията', name))
+        : grid(
+            field('Име на категорията', name),
+            field('Технически код (латиница)', slug, 'Напр. office-furniture')
+          ),
       field('Описание', description),
       section('Изображение', picker.wrap)
     );

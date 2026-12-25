@@ -37,7 +37,7 @@ final class ListingPageTest extends HttpTestCase
 
     public function testMattressesListing(): void
     {
-        $body = $this->get('/category/mattresses')->assertStatus(200)->body();
+        $body = $this->get($this->categoryPath('mattresses'))->assertStatus(200)->body();
         $this->assertStringContains('9 продукта', $body);
         if (!preg_match('/id="catalog-grid"(.*?)<\/div>\s*(?:<div class="catalog-empty"|<\/section>)/s', $body, $m)) {
             $this->fail('catalog-grid missing');
@@ -47,7 +47,7 @@ final class ListingPageTest extends HttpTestCase
             $this->fail('first card missing');
         }
         $first = $card[1];
-        $this->assertStringContains('/product/pocket', $first);
+        $this->assertStringContains($this->productPath('pocket'), $first);
         $this->assertStringContains('price-prefix', $first);
         $this->assertStringContains('>от</', $first);
         $this->assertStringContains('246,75', $first);
@@ -55,8 +55,8 @@ final class ListingPageTest extends HttpTestCase
 
     public function testFilterFormWorksWithoutJs(): void
     {
-        $arrayBody = $this->get('/category/mattresses?size[]=160/200&type[]=ty0')->assertStatus(200)->body();
-        $commaBody = $this->get('/category/mattresses?size=160/200&type=ty0')->assertStatus(200)->body();
+        $arrayBody = $this->get($this->categoryPath('mattresses') . '?size[]=160/200&type[]=ty0')->assertStatus(200)->body();
+        $commaBody = $this->get($this->categoryPath('mattresses') . '?size=160/200&type=ty0')->assertStatus(200)->body();
         $this->assertSame(
             $this->gridProductHrefs($arrayBody),
             $this->gridProductHrefs($commaBody)
@@ -65,7 +65,7 @@ final class ListingPageTest extends HttpTestCase
 
     public function testCheckboxStateAndCounts(): void
     {
-        $body = $this->get('/category/mattresses?type=ty0')->assertStatus(200)->body();
+        $body = $this->get($this->categoryPath('mattresses') . '?type=ty0')->assertStatus(200)->body();
         $this->assertTrue(
             (bool) preg_match('/id="ty0"[^>]*\bchecked\b|id="ty0"[^>]*checked=/', $body),
             '#ty0 should be checked'
@@ -88,7 +88,7 @@ final class ListingPageTest extends HttpTestCase
             $this->fail('parity case missing');
         }
 
-        $body2 = $this->get('/category/mattresses?type=ty0,ty2&sort=1')->assertStatus(200)->body();
+        $body2 = $this->get($this->categoryPath('mattresses') . '?type=ty0,ty2&sort=1')->assertStatus(200)->body();
         foreach ($facetCounts as $id => $count) {
             if (!preg_match(
                 '/id="facet-count-' . preg_quote((string) $id, '/') . '"[^>]*>(.*?)<\/span>/s',
@@ -103,7 +103,7 @@ final class ListingPageTest extends HttpTestCase
 
     public function testUnknownCategoryIs404(): void
     {
-        $this->get('/category/nope')
+        $this->get($this->categoryPath('nope'))
             ->assertStatus(404)
             ->assertSee('Категорията не е намерена');
     }
@@ -117,12 +117,12 @@ final class ListingPageTest extends HttpTestCase
     {
         $body = $this->get('/search?q=' . rawurlencode('диван'))->assertStatus(200)->body();
         $this->assertStringContains('Резултати за „диван“', $body);
-        $this->assertStringContains('corner-sofa', $body);
+        $this->assertStringContains($this->productPath('corner-sofa'), $body);
     }
 
     public function testPriceErrorShown(): void
     {
-        $body = $this->get('/category/mattresses?min=50&max=10')->assertStatus(200)->body();
+        $body = $this->get($this->categoryPath('mattresses') . '?min=50&max=10')->assertStatus(200)->body();
         $this->assertStringContains(ListingResult::PRICE_ERROR_TEXT, $body);
         $this->assertStringContains('9 продукта', $body);
     }
@@ -132,9 +132,9 @@ final class ListingPageTest extends HttpTestCase
         // Outside production every page is noindex,nofollow (stage 12), which would mask this rule.
         $previousEnv = config('env');
         \App\Core\Config::instance()->set('env', 'production');
-        $filtered = $this->get('/category/mattresses?size=160/200')->assertStatus(200)->body();
+        $filtered = $this->get($this->categoryPath('mattresses') . '?size=160/200')->assertStatus(200)->body();
         $this->assertStringContains('noindex,follow', $filtered);
-        $clean = $this->get('/category/mattresses')->assertStatus(200)->body();
+        $clean = $this->get($this->categoryPath('mattresses'))->assertStatus(200)->body();
         $this->assertStringNotContains('noindex,follow', $clean);
         \App\Core\Config::instance()->set('env', $previousEnv);
     }

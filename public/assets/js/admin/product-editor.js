@@ -413,10 +413,9 @@
       original.heightCode || ''
     );
     height.dataset.field = 'heightCode';
-    const slug =
-      mode === 'edit'
-        ? input(original.slug || '')
-        : null;
+    // The URL slug is no longer public (pages use the public id); keep it hidden
+    // so old slug links keep redirecting.
+    const slug = null;
     if (slug) {
       slug.dataset.field = 'slug';
     }

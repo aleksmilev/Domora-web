@@ -50,11 +50,11 @@ final class SeoTest extends HttpTestCase
 
     public function testCanonicalDropsFilters(): void
     {
-        $body = $this->get('/category/mattresses?size=160/200&sort=1')->assertStatus(200)->body();
-        $this->assertSame(self::BASE . '/category/mattresses', $this->canonicalOf($body));
+        $body = $this->get($this->categoryPath('mattresses') . '?size=160/200&sort=1')->assertStatus(200)->body();
+        $this->assertSame(self::BASE . $this->categoryPath('mattresses'), $this->canonicalOf($body));
         $this->assertSame(
-            self::BASE . '/category/mattresses',
-            $this->canonicalOf($this->get('/category/mattresses')->body())
+            self::BASE . $this->categoryPath('mattresses'),
+            $this->canonicalOf($this->get($this->categoryPath('mattresses'))->body())
         );
     }
 
@@ -77,13 +77,13 @@ final class SeoTest extends HttpTestCase
 
     public function testProductCanonicalIgnoresSize(): void
     {
-        $body = $this->get('/product/pocket?size=90/200')->assertStatus(200)->body();
-        $this->assertSame(self::BASE . '/product/pocket', $this->canonicalOf($body));
+        $body = $this->get($this->productPath('pocket') . '?size=90/200')->assertStatus(200)->body();
+        $this->assertSame(self::BASE . $this->productPath('pocket'), $this->canonicalOf($body));
     }
 
     public function testProductJsonLd(): void
     {
-        $product = $this->ldOfType($this->get('/product/pocket')->assertStatus(200)->body(), 'Product');
+        $product = $this->ldOfType($this->get($this->productPath('pocket'))->assertStatus(200)->body(), 'Product');
         $this->assertSame('DM-MAT-024', $product['sku']);
         $offers = $product['offers'];
         $this->assertSame('AggregateOffer', $offers['@type']);
@@ -97,29 +97,29 @@ final class SeoTest extends HttpTestCase
         $this->assertTrue(is_array($product['image']) && $product['image'] !== []);
         $this->assertStringContains(self::BASE . '/uploads/', (string) $product['image'][0]);
 
-        $sofa = $this->ldOfType($this->get('/product/corner-sofa')->assertStatus(200)->body(), 'Product');
+        $sofa = $this->ldOfType($this->get($this->productPath('corner-sofa'))->assertStatus(200)->body(), 'Product');
         $this->assertSame('Offer', $sofa['offers']['@type']);
         $this->assertSame('679.15', $sofa['offers']['price']);
         $this->assertSame('EUR', $sofa['offers']['priceCurrency']);
-        $this->assertSame(self::BASE . '/product/corner-sofa', $sofa['offers']['url']);
+        $this->assertSame(self::BASE . $this->productPath('corner-sofa'), $sofa['offers']['url']);
         $this->assertSame('https://schema.org/MadeToOrder', $sofa['offers']['availability']);
     }
 
     public function testProductBreadcrumbsMatchVisible(): void
     {
-        $body = $this->get('/product/pocket')->assertStatus(200)->body();
+        $body = $this->get($this->productPath('pocket'))->assertStatus(200)->body();
         $list = $this->ldOfType($body, 'BreadcrumbList');
         $names = array_map(static fn (array $i): string => $i['name'], $list['itemListElement']);
         $this->assertSame(['Начало', 'Категории', 'Матраци'], array_slice($names, 0, 3));
         $this->assertSame(4, count($names));
         $this->assertSame(1, $list['itemListElement'][0]['position']);
         $this->assertSame(self::BASE . '/', $list['itemListElement'][0]['item']);
-        $this->assertSame(self::BASE . '/category/mattresses', $list['itemListElement'][2]['item']);
+        $this->assertSame(self::BASE . $this->categoryPath('mattresses'), $list['itemListElement'][2]['item']);
     }
 
     public function testListingHasBreadcrumbsButHomeDoesNot(): void
     {
-        $list = $this->ldOfType($this->get('/category/mattresses')->body(), 'BreadcrumbList');
+        $list = $this->ldOfType($this->get($this->categoryPath('mattresses'))->body(), 'BreadcrumbList');
         $this->assertSame('Матраци', $list['itemListElement'][2]['name']);
         $this->assertSame(null, $this->ldOfTypeOrNull($this->get('/')->body(), 'BreadcrumbList'));
     }
@@ -130,7 +130,7 @@ final class SeoTest extends HttpTestCase
             'UPDATE products SET name = ? WHERE slug = ?',
             ['Матрак "X" </script>', 'pocket']
         );
-        $body = $this->get('/product/pocket')->assertStatus(200)->body();
+        $body = $this->get($this->productPath('pocket'))->assertStatus(200)->body();
         $this->assertStringContains('\u003C/script\u003E', $body);
 
         preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $body, $m);
@@ -156,11 +156,11 @@ final class SeoTest extends HttpTestCase
 
     public function testOgImageAbsolute(): void
     {
-        $body = $this->get('/product/pocket')->assertStatus(200)->body();
+        $body = $this->get($this->productPath('pocket'))->assertStatus(200)->body();
         $og = $this->metaProperties($body);
         $this->assertSame('product', $og['og:type']);
         $this->assertSame('bg_BG', $og['og:locale']);
-        $this->assertSame(self::BASE . '/product/pocket', $og['og:url']);
+        $this->assertSame(self::BASE . $this->productPath('pocket'), $og['og:url']);
         $this->assertMatches('#^' . preg_quote(self::BASE, '#') . '/uploads/.+\.(webp|jpg)$#', $og['og:image']);
         $this->assertStringContains('Домора', $og['og:site_name']);
         $this->assertStringContains(' – ', $og['og:title']);
@@ -195,7 +195,7 @@ final class SeoTest extends HttpTestCase
     {
         Config::instance()->set('env', 'test'); // in-memory sessions
         $this->actingAsAdmin();
-        $body = $this->get('/admin/product/pocket')->assertStatus(200)->body();
+        $body = $this->get('/admin' . $this->productPath('pocket'))->assertStatus(200)->body();
         $this->assertStringNotContains('rel="canonical"', $body);
         $this->assertStringNotContains('og:title', $body);
         $this->assertStringNotContains('application/ld+json', $body);

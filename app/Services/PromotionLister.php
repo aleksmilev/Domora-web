@@ -29,7 +29,7 @@ final class PromotionLister
         $today = $this->clock->todaySofia();
         $q = trim($q);
 
-        $sql = 'SELECT p.id, p.slug, p.name, p.code,
+        $sql = 'SELECT p.id, p.public_id, p.slug, p.name, p.code,
                        i.path, i.thumb_path, i.width, i.height, i.thumb_width, i.thumb_height,
                        i.is_cutout, i.id AS image_row_id
                 FROM products p
@@ -121,7 +121,7 @@ final class PromotionLister
                     'name' => (string) $product['name'],
                     'code' => (string) $product['code'],
                     'image' => $image,
-                    'url' => '/product/' . (string) $product['slug'],
+                    'url' => '/product/' . (int) $product['public_id'],
                 ],
                 'hasVariants' => $hasVariants,
                 'rules' => $rules,

@@ -50,7 +50,7 @@ final class CartQuoteTest extends HttpTestCase
         $line = $data['lines'][0];
         $this->assertSame(44925, $line['unitCents'] ?? null);
         $this->assertSame(89850, $line['lineCents'] ?? null);
-        $this->assertSame('/product/pocket?size=160/200', $line['url'] ?? null);
+        $this->assertSame($this->productPath('pocket') . '?size=160/200', $line['url'] ?? null);
         $this->assertSame('pocket|160/200', $line['key'] ?? null);
     }
 

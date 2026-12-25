@@ -204,11 +204,11 @@ final class CategoryApiTest extends HttpTestCase
         ])->assertStatus(200);
 
         $home = $this->get('/')->assertStatus(200)->body();
-        $this->assertStringContains('/category/legla', $home);
+        $this->assertStringContains($this->categoryPath('legla'), $home);
         $this->assertStringContains('data-category="legla"', $home);
 
-        $this->get('/category/beds')->assertStatus(404);
-        $this->get('/category/legla')->assertStatus(200);
+        $this->get($this->categoryPath('beds'))->assertStatus(404);
+        $this->get($this->categoryPath('legla'))->assertStatus(200);
     }
 
     public function testArchiveKeepsMemberships(): void
@@ -236,7 +236,7 @@ final class CategoryApiTest extends HttpTestCase
         );
         $this->get('/categories')->assertStatus(200);
         $dir = $this->get('/categories')->body();
-        $this->assertFalse(str_contains($dir, '/category/kids'));
+        $this->assertFalse(str_contains($dir, $this->categoryPath('kids')));
     }
 
     private function productId(string $slug): int

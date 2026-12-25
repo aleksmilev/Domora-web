@@ -41,7 +41,7 @@ $crumbs = [
 if (is_string($primarySlug) && $primarySlug !== '') {
     $crumbs[] = [
         'label' => is_string($primaryName) && $primaryName !== '' ? $primaryName : $primarySlug,
-        'href' => url('/category/' . $primarySlug),
+        'href' => url((string) ($data['primaryPath'] ?? '/categories')),
     ];
 } else {
     $crumbs[] = ['label' => 'Без категория', 'href' => url('/categories')];

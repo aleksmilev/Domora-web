@@ -61,14 +61,14 @@ final class LayoutTest extends HttpTestCase
             'UPDATE products SET name = :name WHERE slug = :slug',
             ['name' => '<script>alert(1)</script>', 'slug' => 'pocket']
         );
-        $body = $this->get('/category/mattresses')->assertStatus(200)->body();
+        $body = $this->get($this->categoryPath('mattresses'))->assertStatus(200)->body();
         $this->assertStringContains('&lt;script&gt;', $body);
         $this->assertStringNotContains('<script>alert', $body);
     }
 
     public function testNoInlineScriptOrStyle(): void
     {
-        foreach (['/', '/categories', '/category/mattresses', '/product/pocket', '/about'] as $path) {
+        foreach (['/', '/categories', $this->categoryPath('mattresses'), $this->productPath('pocket'), '/about'] as $path) {
             $body = $this->get($path)->assertStatus(200)->body();
             if (preg_match_all('/<script\b([^>]*)>/i', $body, $matches)) {
                 foreach ($matches[1] as $attrs) {

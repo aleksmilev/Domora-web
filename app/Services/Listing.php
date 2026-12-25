@@ -554,7 +554,8 @@ final class Listing
             return '/promotions';
         }
         if ($q->categorySlug !== null && $q->categorySlug !== '') {
-            return '/category/' . $q->categorySlug;
+            $cat = $this->snapshot->categoryBySlug($q->categorySlug);
+            return $cat !== null ? category_path($cat) : '/categories';
         }
         return '/categories';
     }

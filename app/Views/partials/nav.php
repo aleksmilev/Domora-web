@@ -24,7 +24,7 @@ $linkClass = static function (string $key) use ($navActive): string {
     $slug = (string) $category['slug'];
     $name = (string) $category['name'];
 ?>
-<a class="<?= e($linkClass($slug)) ?>" data-category="<?= e($slug) ?>" href="<?= e(url('/category/' . $slug)) ?>"<?= $navActive === $slug ? ' aria-current="' . e($ariaCurrent) . '"' : '' ?>><?= e($name) ?></a>
+<a class="<?= e($linkClass($slug)) ?>" data-category="<?= e($slug) ?>" href="<?= e(url(category_path($category))) ?>"<?= $navActive === $slug ? ' aria-current="' . e($ariaCurrent) . '"' : '' ?>><?= e($name) ?></a>
 <?php endforeach; ?>
 <a class="<?= e($linkClass('offers')) ?>" data-category="offers" href="<?= e(url('/promotions')) ?>"<?= $navActive === 'offers' ? ' aria-current="' . e($ariaCurrent) . '"' : '' ?>>Промоции</a>
 </div>

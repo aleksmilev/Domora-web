@@ -160,7 +160,7 @@
             Array.isArray(p.categoryNames) && p.categoryNames.length
               ? p.categoryNames.join(', ')
               : 'Без категория';
-          const twin = p.archived ? null : '/admin/product/' + encodeURIComponent(p.slug);
+          const twin = p.archived ? null : '/admin/product/' + encodeURIComponent(p.publicId);
           const info = rowIdentity(p, p.code + ' · ' + cats, twin);
           const priceLabel =
             (p.hasVariants ? 'от ' : '') + money(p.priceFromCents);
@@ -363,7 +363,7 @@
             n === 1 ? '1 активен продукт' : n + ' активни продукта';
           const twin = c.archived
             ? null
-            : '/admin/category/' + encodeURIComponent(c.slug);
+            : '/admin/category/' + encodeURIComponent(c.publicId);
           row.append(
             moves,
             rowIdentity(c, '/' + c.slug + ' · ' + countLabel, twin),

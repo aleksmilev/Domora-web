@@ -36,7 +36,7 @@ final class ProductPageTest extends HttpTestCase
 
     public function testPocketDefault(): void
     {
-        $body = $this->get('/product/pocket')->assertStatus(200)->body();
+        $body = $this->get($this->productPath('pocket'))->assertStatus(200)->body();
         $this->assertStringContains('449,25', $body);
         $this->assertStringContains('599,00', $body);
         $this->assertStringContains('−25%', $body);
@@ -52,13 +52,13 @@ final class ProductPageTest extends HttpTestCase
 
     public function testSizeParam(): void
     {
-        $body = $this->get('/product/pocket?size=90/200')->assertStatus(200)->body();
+        $body = $this->get($this->productPath('pocket') . '?size=90/200')->assertStatus(200)->body();
         $this->assertStringContains('269,25', $body);
     }
 
     public function testUnsized(): void
     {
-        $body = $this->get('/product/storage-bed')->assertStatus(200)->body();
+        $body = $this->get($this->productPath('storage-bed'))->assertStatus(200)->body();
         $this->assertTrue(
             (bool) preg_match('/id="product-sizes"[^>]*\bhidden\b/', $body),
             '#product-sizes should be hidden'
@@ -68,7 +68,7 @@ final class ProductPageTest extends HttpTestCase
 
     public function testMadeToOrder(): void
     {
-        $this->get('/product/corner-sofa')
+        $this->get($this->productPath('corner-sofa'))
             ->assertStatus(200)
             ->assertSee('По поръчка · 10–15 дни');
     }
@@ -79,14 +79,14 @@ final class ProductPageTest extends HttpTestCase
             'UPDATE products SET archived_at = :at WHERE slug = :slug',
             ['at' => (new Clock())->nowDb(), 'slug' => 'latex']
         );
-        $this->get('/product/latex')
+        $this->get($this->productPath('latex'))
             ->assertStatus(404)
             ->assertSee('Продуктът не е намерен');
     }
 
     public function testProductDataJson(): void
     {
-        $body = $this->get('/product/pocket')->assertStatus(200)->body();
+        $body = $this->get($this->productPath('pocket'))->assertStatus(200)->body();
         if (!preg_match('/<script type="application\/json" id="product-data">(.*?)<\/script>/s', $body, $m)) {
             $this->fail('product-data JSON missing');
         }
@@ -114,12 +114,19 @@ final class ProductPageTest extends HttpTestCase
         $parity = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
         $expected = $parity['related']['pocket'];
 
-        $body = $this->get('/product/pocket')->assertStatus(200)->body();
+        $body = $this->get($this->productPath('pocket'))->assertStatus(200)->body();
         if (!preg_match('/id="related-section"(.*?)<\/section>/s', $body, $m)) {
             $this->fail('related-section missing');
         }
-        preg_match_all('/href="\/product\/([^"?]+)/', $m[1], $hrefs);
-        $this->assertSame($expected, $hrefs[1]);
+        preg_match_all('/href="\/product\/(\d{9})/', $m[1], $hrefs);
+        $slugs = [];
+        foreach ($hrefs[1] as $publicId) {
+            $slugs[] = (string) $this->db()->scalar(
+                'SELECT slug FROM products WHERE public_id = :p',
+                ['p' => (int) $publicId]
+            );
+        }
+        $this->assertSame($expected, $slugs);
     }
 
     private function seed(): void

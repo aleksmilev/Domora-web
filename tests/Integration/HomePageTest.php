@@ -62,7 +62,7 @@ final class HomePageTest extends HttpTestCase
             $this->fail('#home-offers not found');
         }
         $offers = $m[1];
-        $this->assertStringContains('/product/pocket?size=160/200', $offers);
+        $this->assertStringContains($this->productPath('pocket') . '?size=160/200', $offers);
         $this->assertStringContains('449,25', $offers);
     }
 
