@@ -160,7 +160,7 @@ final class Listing
             }
         }
 
-        $documentTitle = $title . ' – Домора';
+        $documentTitle = $title . ' – ' . brand_name();
         $showFilters = $base !== [];
         $mattressCat = $this->snapshot->categoryBySlug('mattresses');
         $showMattressFilters = false;
@@ -256,6 +256,11 @@ final class Listing
             } elseif ($notFound) {
                 $heading = 'Няма продукти, отговарящи на избора';
                 $text = 'Изберете друга категория.';
+                $hint = null;
+                $suggestions = [];
+            } elseif ($base === []) {
+                $heading = 'В тази категория все още няма продукти';
+                $text = 'Разгледайте другите категории или се върнете по-късно.';
                 $hint = null;
                 $suggestions = [];
             } else {

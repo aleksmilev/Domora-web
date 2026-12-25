@@ -45,7 +45,7 @@
 .order-empty p{margin:8px 0 20px;color:var(--order-muted)}
 .product-cart-action{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:10px;margin:18px 0 6px}
 .product-cart-quantity{display:grid;gap:5px;color:var(--order-muted);font-size:.8rem;font-weight:600}
-.order-quantity{width:78px;border:1px solid #c9d1db;border-radius:4px;background:#fff;color:#222;min-height:46px;padding:8px 10px;font-size:1rem}
+.order-quantity{width:96px;border:1px solid #c9d1db;border-radius:4px;background:#fff;color:#222;min-height:46px;padding:8px 10px;font-size:1rem}
 .product-cart-message{grid-column:1/-1;font-size:.83rem;color:#387048;margin:0;min-height:0}
 .product-cart-message:empty{display:none}
 .order-hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}

@@ -48,7 +48,8 @@ final class Pricing
             return '';
         }
         $minus = "\u{2212}";
-        if ($p->display === 'amount') {
+        // A discount under 1% would read as "−0%"; show the saved amount instead.
+        if ($p->display === 'amount' || $p->percentOff() < 1) {
             return $minus . money($p->oldCents - $p->priceCents);
         }
         return $minus . $p->percentOff() . '%';

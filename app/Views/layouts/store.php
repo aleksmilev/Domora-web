@@ -2,7 +2,7 @@
 declare(strict_types=1);
 /** @var array<string, mixed> $data */
 $pageId = (string) ($data['pageId'] ?? 'pg-store');
-$documentTitle = (string) ($data['documentTitle'] ?? 'Домора');
+$documentTitle = (string) ($data['documentTitle'] ?? brand_name());
 $metaDescription = (string) ($data['metaDescription'] ?? '');
 $canonical = $data['canonical'] ?? null;
 $robots = $data['robots'] ?? null;

@@ -171,7 +171,7 @@
       p.append(
         mark,
         el('h2', '', 'Поръчката ви е приета успешно!'),
-        el('p', '', 'Благодарим ви, че избрахте Домора.')
+        el('p', '', 'Благодарим ви за поръчката.')
       );
       const ref = el('div', 'order-reference');
       ref.append(el('span', '', 'Номер на поръчката'), el('strong', '', '#' + reference));
@@ -230,6 +230,8 @@
     const p = panel('Данни за контакт и доставка');
     const form = el('form', 'checkout-form');
     form.id = 'guest-order-form';
+    form.method = 'post';
+    form.action = '/api/orders';
     form.noValidate = false;
 
     const intro = el(
@@ -390,6 +392,7 @@
       back.disabled = true;
       err.hidden = true;
       form.querySelectorAll('[aria-invalid]').forEach((node) => {
+        node.removeAttribute('aria-describedby');
         node.removeAttribute('aria-invalid');
       });
 
@@ -459,9 +462,13 @@
             document.getElementById('order-field-' + data.field);
           if (control) {
             control.setAttribute('aria-invalid', 'true');
+            if (!err.id) {
+              err.id = 'order-error-message';
+            }
+            control.setAttribute('aria-describedby', err.id);
             control.focus();
           }
-          err.scrollIntoView({ block: 'nearest' });
+          err.scrollIntoView({ block: 'center' });
           return;
         }
 

@@ -17,7 +17,7 @@ final class ManageController
     public function show(Request $request): Response
     {
         $html = $this->view->render('admin/manage', [
-            'documentTitle' => 'Админ · Управление на сайта – Домора',
+            'documentTitle' => 'Админ · Управление на сайта – ' . brand_name(),
             'adminTemplate' => 'manage',
         ], 'layouts/admin-cms');
 

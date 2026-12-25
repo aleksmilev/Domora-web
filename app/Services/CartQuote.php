@@ -134,6 +134,17 @@ final class CartQuote
             $rule = $variant['rule'];
             $priced = Pricing::calculate($rule, $today);
             $unitCents = $priced->priceCents;
+            if ($unitCents <= 0) {
+                // A free item is never a real offer; never let it into a cart or an order.
+                $unavailable[] = [
+                    'key' => $key,
+                    'slug' => $slug,
+                    'size' => $size,
+                    'quantity' => $quantity,
+                    'reason' => self::UNAVAILABLE_REASON,
+                ];
+                continue;
+            }
             $lineCents = $unitCents * $quantity;
 
             $image = $product['image'] ?? null;

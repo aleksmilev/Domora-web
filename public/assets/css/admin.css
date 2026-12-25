@@ -142,6 +142,8 @@
 .admin-password input {padding-right:44px!important}
 .admin-password button {position:absolute;right:5px;border:0;background:transparent;box-shadow:none}
 .admin-portal-note {font-size:.8125rem;line-height:1.5;color:#59697a;margin:0;text-align:center}
+.admin-portal-note[role=alert] {color:#a01329;background:#fff0f2;border-left:3px solid #b71931;padding:10px 12px;text-align:left;font-size:.875rem}
+.admin-view a[href^="tel:"],.admin-view a[href^="mailto:"] {text-decoration:underline;text-underline-offset:2px;color:#1d3557}
 .admin-portal-card .admin-portal-demo {text-align:center;min-height:42px}
 .admin-view :focus-visible,.admin-portal :focus-visible {outline:3px solid #4977ac;outline-offset:3px}
 @media(max-width:700px){

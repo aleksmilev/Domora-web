@@ -145,7 +145,11 @@ require APP_ROOT . '/app/Views/partials/picture.php';
 <section class="section-157"<?= edit_attr('product.sections') ?>>
 <div>
 <div class="layout-073"><h2 class="heading-074"><?= t('product.section.0') ?></h2></div>
-<p class="paragraph-158" id="product-desc"><?= e((string) ($product['description'] ?? '')) ?></p>
+<?php
+// Imported descriptions keep their bullets inline ("… • Две ядра • Три вида …"): break the lines at each bullet.
+$descriptionHtml = nl2br(e(trim((string) preg_replace('/\s*[•·]\s*/u', "\n• ", (string) ($product['description'] ?? '')))), false);
+?>
+<p class="paragraph-158" id="product-desc"><?= $descriptionHtml ?></p>
 <p class="paragraph-159" id="product-desc2">За точни размери, материали и наличност проверете информацията в магазина.</p>
 </div>
 <div>

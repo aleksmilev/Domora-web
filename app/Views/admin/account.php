@@ -8,7 +8,7 @@ $flash = (string) ($data['flash'] ?? '');
 $passwordMessage = (string) ($data['passwordMessage'] ?? '');
 ?>
 <main class="admin-portal-card">
-<a class="admin-portal-logo" href="/admin/"><strong>ДОМОРА</strong><span>МЕБЕЛИ И МАТРАЦИ</span></a>
+<a class="admin-portal-logo" href="/admin/"><strong><?= t('shared.brandName') ?></strong><span><?= t('shared.brandTagline') ?></span></a>
 <h1>Акаунт</h1>
 
 <p class="admin-portal-note"><strong><?= e($name) ?></strong><br><?= e($email) ?></p>

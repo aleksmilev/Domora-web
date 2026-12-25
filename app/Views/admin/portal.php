@@ -6,7 +6,7 @@ $message = (string) ($data['message'] ?? '');
 $next = (string) ($data['next'] ?? '');
 ?>
 <main class="admin-portal-card">
-<a class="admin-portal-logo" href="/"><strong>ДОМОРА</strong><span>МЕБЕЛИ И МАТРАЦИ</span></a>
+<a class="admin-portal-logo" href="/"><strong><?= t('shared.brandName') ?></strong><span><?= t('shared.brandTagline') ?></span></a>
 <h1>Административен вход</h1>
 <form id="portal-form" method="post" action="/admin/portal" novalidate>
 <?= csrf_field() ?>

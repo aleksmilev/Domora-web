@@ -54,6 +54,17 @@ final class CartQuoteTest extends HttpTestCase
         $this->assertSame('pocket|160/200', $line['key'] ?? null);
     }
 
+    public function testZeroPriceVariantIsNeverQuoted(): void
+    {
+        $this->db()->run('UPDATE product_variants SET regular_price_cents = 0, discount_kind = NULL, discount_value = 0');
+        $response = $this->quote([['slug' => 'pocket', 'size' => '160/200', 'quantity' => 1]]);
+        $response->assertStatus(200);
+        $data = $response->json()['data'] ?? [];
+        $this->assertSame([], $data['lines'] ?? null);
+        $this->assertCount(1, $data['unavailable'] ?? []);
+        $this->assertSame(0, $data['totalCents'] ?? null);
+    }
+
     public function testMergesDuplicatesAndCaps(): void
     {
         $response = $this->quote([

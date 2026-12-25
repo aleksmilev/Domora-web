@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 /** @var array<string, mixed> $data */
-$documentTitle = (string) ($data['documentTitle'] ?? 'Админ · Управление на сайта – Домора');
+$documentTitle = (string) ($data['documentTitle'] ?? 'Админ · Управление на сайта – ' . brand_name());
 $adminTemplate = (string) ($data['adminTemplate'] ?? 'manage');
 $content = (string) ($data['content'] ?? '');
 ?>

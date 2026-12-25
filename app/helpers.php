@@ -119,6 +119,13 @@ function content_service(): \App\Services\Content
     return \App\Core\Kernel::instance()->container()->get(\App\Services\Content::class);
 }
 
+/** Site name as edited in the content settings (plain text, collapsed whitespace). */
+function brand_name(): string
+{
+    $name = trim((string) preg_replace('/\s+/u', ' ', content_service()->get('shared.brandName')));
+    return $name !== '' ? $name : 'Магазин';
+}
+
 function seo(): \App\Services\Seo
 {
     return \App\Core\Kernel::instance()->container()->get(\App\Services\Seo::class);
