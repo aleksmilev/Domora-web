@@ -50,6 +50,9 @@ final class AdminTwinTest extends HttpTestCase
         $response->assertStatus(200);
         $body = $response->body();
         $this->assertStringContains('admin-toolbar', $body);
+        $this->assertStringContains('>Парола</a>', $body);
+        $this->assertStringNotContains('>Профил</a>', $body);
+        $this->assertStringContains('<a href="/product/pocket">Потребителски изглед</a>', $body);
         $this->assertStringContains('data-template="product"', $body);
         $this->assertStringContains('name="csrf-token"', $body);
         $this->assertStringContains('Админ · ', $body);
