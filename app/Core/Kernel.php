@@ -144,7 +144,10 @@ final class Kernel
     {
         $path = $request->path();
         if ($path !== '/' && str_ends_with($path, '/')) {
-            $target = rtrim($path, '/');
+            // Collapse leading slashes ("//host") so the redirect can never leave this site,
+            // and encode the path so it is a safe Location value.
+            $target = '/' . ltrim(rtrim($path, '/'), '/');
+            $target = implode('/', array_map('rawurlencode', explode('/', $target)));
             $query = $request->queryAll();
             if ($query !== []) {
                 $target .= '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);

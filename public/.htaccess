@@ -5,7 +5,8 @@ DirectoryIndex index.php
   # HTTPS and canonical host (enabled in stage 13 once SSL works)
   # RewriteCond %{HTTPS} !=on
   # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
-  RewriteRule (^|/)\. - [F]                       # dotfiles
+  # Block dotfiles
+  RewriteRule (^|/)\. - [F]
   RewriteRule \.(bak|sql|log|ini|sh|md|yml|dist)$ - [F,NC]
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]

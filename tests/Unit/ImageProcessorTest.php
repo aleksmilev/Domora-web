@@ -62,7 +62,6 @@ final class ImageProcessorTest extends TestCase
         $c = imagecolorallocate($im, 10, 10, 10);
         imagefill($im, 0, 0, $c);
         imagejpeg($im, $src, 90);
-        imagedestroy($im);
 
         $result = (new ImageProcessor($this->tmpDir))->process($src);
         $this->assertSame(800, $result->width);
@@ -81,7 +80,6 @@ final class ImageProcessorTest extends TestCase
             $decoded = imagecreatefromwebp($webp->largeTmp);
             $this->assertTrue($decoded !== false);
             $rgba = imagecolorat($decoded, 0, 0);
-            imagedestroy($decoded);
             $alpha = ($rgba >> 24) & 0x7F;
             $this->assertTrue($alpha > 0, 'Expected transparent corner in WebP output');
         }
@@ -91,7 +89,6 @@ final class ImageProcessorTest extends TestCase
         $decoded = imagecreatefromjpeg($jpeg->largeTmp);
         $this->assertTrue($decoded !== false);
         $rgb = imagecolorat($decoded, 0, 0);
-        imagedestroy($decoded);
         $r = ($rgb >> 16) & 0xFF;
         $g = ($rgb >> 8) & 0xFF;
         $b = $rgb & 0xFF;
@@ -104,7 +101,7 @@ final class ImageProcessorTest extends TestCase
         $e = $this->assertThrows(
             ValidationException::class,
             fn () => (new ImageProcessor($this->tmpDir))->process($this->fixturesDir . '/tiny-huge-dims.png'),
-            'Изображението е твърде голямо. Максимум 30 мегапиксела.'
+            'Изображението е твърде голямо. Максимум 16 мегапиксела.'
         );
         $this->assertSame('file', $e->field);
         $used = memory_get_usage(true) - $before;

@@ -114,7 +114,7 @@ require APP_ROOT . '/app/Views/partials/picture.php';
 <div class="layout-139" aria-live="polite" aria-atomic="true">
 <div class="layout-140"><span class="text-141"><span id="p-price"><?= e(money($price->priceCents)) ?></span></span><s class="s-142"<?= $hasOld ? '' : ' hidden' ?>><span id="p-old"><?= $hasOld ? e(money((int) $price->oldCents)) : '' ?></span></s></div>
 <span class="text-143"><span id="p-save"><?= e($view['saveText']) ?></span></span>
-<span class="text-143"><a class="inline-link" href="<?= e(url('/installments')) ?>">Пример на изплащане</a>: 12 × <span id="p-installment"><?= e(money($view['installmentCents'])) ?></span></span>
+<span class="text-143"><a class="inline-link" href="<?= e(url('/installments')) ?>">Ориентировъчно на изплащане</a>: 12 × <span id="p-installment"><?= e(money($view['installmentCents'])) ?></span></span>
 </div>
 <div class="layout-144" id="product-sizes"<?= $sizeOptions === [] ? ' hidden' : '' ?>>
 <span class="text-112" id="size-label">Размер (см)</span>
@@ -146,7 +146,7 @@ require APP_ROOT . '/app/Views/partials/picture.php';
 <div>
 <div class="layout-073"><h2 class="heading-074"><?= t('product.section.0') ?></h2></div>
 <p class="paragraph-158" id="product-desc"><?= e((string) ($product['description'] ?? '')) ?></p>
-<p class="paragraph-159" id="product-desc2">Характеристиките и снимките са примерни. За точни размери, материали и наличност проверете информацията в магазина.</p>
+<p class="paragraph-159" id="product-desc2">За точни размери, материали и наличност проверете информацията в магазина.</p>
 </div>
 <div>
 <div class="layout-073"><h2 class="heading-074"><?= t('product.section.1') ?></h2></div>

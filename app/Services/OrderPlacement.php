@@ -33,8 +33,8 @@ final class OrderPlacement
     public function place(array $json, string $ip): array
     {
         $ipKey = RateLimiter::ipKey($ip);
-        $okWindow = $this->limiter->hit('order:ip:' . $ipKey . ':10m', 5, 600);
-        $okDay = $this->limiter->hit('order:ip:' . $ipKey . ':1d', 20, 86400);
+        $okWindow = $this->limiter->hit('order:ip:' . $ipKey . ':10m', max(1, (int) config('orders.rate_per_10min', 5)), 600);
+        $okDay = $this->limiter->hit('order:ip:' . $ipKey . ':1d', max(1, (int) config('orders.rate_per_day', 20)), 86400);
         if (!$okWindow || !$okDay) {
             throw new TooManyRequestsException();
         }
@@ -157,21 +157,8 @@ final class OrderPlacement
             'reference' => $created['reference'],
         ]);
 
-        try {
-            if (!$this->notifier->sendCustomer($orderForMail, $itemRows)) {
-                $this->log->warning('order customer mail failed', ['orderId' => $created['id']]);
-            }
-        } catch (\Throwable $e) {
-            $this->log->warning('order customer mail failed', ['orderId' => $created['id']]);
-        }
-
-        try {
-            if (!$this->notifier->sendShop($orderForMail, $itemRows)) {
-                $this->log->warning('order shop mail failed', ['orderId' => $created['id']]);
-            }
-        } catch (\Throwable $e) {
-            $this->log->warning('order shop mail failed', ['orderId' => $created['id']]);
-        }
+        $this->sendMail('customer', fn (): bool => $this->notifier->sendCustomer($orderForMail, $itemRows), $created['id']);
+        $this->sendMail('shop', fn (): bool => $this->notifier->sendShop($orderForMail, $itemRows), $created['id']);
 
         $this->log->info('order placed', [
             'orderId' => $created['id'],
@@ -182,5 +169,25 @@ final class OrderPlacement
             'reference' => $created['reference'],
             'created' => true,
         ];
+    }
+
+    /**
+     * Send one notification, trying twice. The order is already saved, so a failure must not
+     * fail the request, but it is logged as an error: the shop has to look in the admin orders list.
+     *
+     * @param callable(): bool $send
+     */
+    private function sendMail(string $kind, callable $send, int $orderId): void
+    {
+        for ($attempt = 1; $attempt <= 2; $attempt++) {
+            try {
+                if ($send()) {
+                    return;
+                }
+            } catch (\Throwable) {
+                // handled below
+            }
+        }
+        $this->log->error('order ' . $kind . ' mail failed after retry', ['orderId' => $orderId]);
     }
 }

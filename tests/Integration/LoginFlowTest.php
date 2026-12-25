@@ -79,7 +79,7 @@ final class LoginFlowTest extends HttpTestCase
         $this->assertStringContains('Твърде много неуспешни опити', $blocked->body());
     }
 
-    public function testThrottleByEmail(): void
+    public function testStrangerCannotLockOutTheOwner(): void
     {
         $this->clock('2026-06-15T12:00:00Z');
         $this->createUser('target@example.test');
@@ -90,6 +90,20 @@ final class LoginFlowTest extends HttpTestCase
         }
 
         $this->withIp('10.0.1.99');
+        $this->postPortal('target@example.test', $this->password)->assertRedirect('/admin/');
+    }
+
+    public function testThrottleByEmailAcrossManyAddresses(): void
+    {
+        $this->clock('2026-06-15T12:00:00Z');
+        $this->createUser('target@example.test');
+
+        for ($i = 1; $i <= 30; $i++) {
+            $this->withIp("10.0.2.{$i}");
+            $this->postPortal('target@example.test', 'wrong-password-xx')->assertStatus(401);
+        }
+
+        $this->withIp('10.0.2.200');
         $this->postPortal('target@example.test', $this->password)->assertStatus(429);
     }
 

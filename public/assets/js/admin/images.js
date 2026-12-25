@@ -278,11 +278,31 @@
     cutoutInput.type = 'checkbox';
     cutoutInput.checked = isCutout;
     cutoutLabel.append(cutoutInput, document.createTextNode('Снимка на бял фон (без рамка)'));
-    cutoutInput.addEventListener('change', () => {
-      isCutout = cutoutInput.checked;
+    const cutoutStatus = el('small', 'admin-image-status');
+    cutoutInput.addEventListener('change', async () => {
+      const wanted = cutoutInput.checked;
+      isCutout = wanted;
+      cutoutStatus.textContent = '';
+      cutoutStatus.removeAttribute('role');
       if (image && typeof image.id === 'number') {
-        // Keep local state; server cutout is toggled by the caller on save or via API.
-        image = { ...image, isCutout };
+        // The image is already stored, so the flag is saved on the image itself right away.
+        cutoutInput.disabled = true;
+        try {
+          const updated = await window.DomoraApi.post('/api/admin/images/' + image.id + '/cutout', {
+            isCutout: wanted,
+          });
+          image = { ...image, ...updated };
+          isCutout = !!image.isCutout;
+          preview.src = imageUrl(image);
+        } catch (err) {
+          isCutout = !wanted;
+          cutoutInput.checked = isCutout;
+          cutoutStatus.textContent =
+            err && err.message ? String(err.message) : 'Неуспешно записване на настройката.';
+          cutoutStatus.setAttribute('role', 'alert');
+        } finally {
+          cutoutInput.disabled = false;
+        }
       }
       notify();
     });
@@ -300,7 +320,8 @@
         },
       }),
       altField,
-      cutoutLabel
+      cutoutLabel,
+      cutoutStatus
     );
 
     wrap.append(preview, tools);

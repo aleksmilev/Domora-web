@@ -57,7 +57,7 @@ return [
     'debug' => false,
     'app_url' => 'https://<domain>',
     'db' => ['host' => 'localhost', 'port' => 3306, 'name' => '<db>', 'user' => '<dbuser>', 'pass' => '<password>'],
-    'security' => ['app_key' => '<key>', 'totp_required' => false, 'hsts' => false],
+    'security' => ['app_key' => '<key>', 'hsts' => false],
     'mail' => [
         'from' => 'noreply@<domain>',
         'orders_to' => 'orders@<domain>',
@@ -73,6 +73,18 @@ Generate `app_key` with:
 ```bash
 $PHP -r "echo base64_encode(random_bytes(32)), PHP_EOL;"
 ```
+
+If the site is served through a reverse proxy or CDN (check the "REMOTE_ADDR vs real client IP" row in `docs/server-facts.md`), also set the proxy's addresses and the header that carries the visitor's address. Without this every visitor shares one IP and the order and login limits hit everybody at once:
+
+```php
+'security' => [
+    'app_key' => '<key>', 'hsts' => false,
+    'trusted_proxies' => ['203.0.113.0/24'],   // the proxy's own addresses (IP or CIDR)
+    'client_ip_header' => 'X-Forwarded-For',   // or 'CF-Connecting-IP'
+],
+```
+
+Order limits (`orders.rate_per_10min`, `orders.rate_per_day`) and `mail.enabled` can also be set here. `'enabled' => false` stops real e-mail from being sent (useful for a staging copy).
 
 **Back up `app_key` somewhere safe.** If it is lost, anything encrypted with it cannot be decrypted. Set `hsts` to `true` in step 9, after HTTPS works.
 
@@ -133,10 +145,13 @@ cPanel » PHP Manager (or MultiPHP INI): `opcache.enable=1`, `opcache.validate_t
 ## 12. Fill in the content
 
 - **Prices are 0.** Every variant from the old site has `regular_price_cents = 0`. Set real prices in admin.
+- **Contact and company details.** In admin, check the shared texts: phone, company name and EIK, address, e-mail, shop name and opening hours. They appear in the header, footer, product pages, the stores page and the order e-mails. If they were not loaded from `prod_005_content.sql`, the site shows placeholder values (`02 000 00 00`, `ЕИК 000000000`, `info@domora.example`).
+- **Home page promotion.** Check the end date and wording of the home promotion; the default date is 2027-01-31.
 - **Page texts.** About, delivery, payments, returns, terms and privacy: copy the full text from `legacy.shopcity` → `pages` into the content editor.
 
 ## 13. Verify
 
+- [ ] `$PHP bin/check-release.php` prints no `PROBLEM` lines (placeholder contact data, config, prices of 0, mail settings).
 - [ ] Home page, a category and a product load over HTTPS.
 - [ ] Second request to a product page shows `X-Cache: HIT`:
   ```bash
@@ -160,5 +175,5 @@ cPanel » PHP Manager (or MultiPHP INI): `opcache.enable=1`, `opcache.validate_t
 ## Not covered yet
 
 - Backups: no job exists in the app.
-- Two-factor login: `totp_required` is `false`. Consider enabling it for admins.
-- Behind a proxy or CDN: the rate limiter uses `REMOTE_ADDR`, so all visitors would share one IP. Check the "REMOTE_ADDR vs real client IP" row in `docs/server-facts.md`.
+- Two-factor login: not implemented. Admin login is email and password only (12-character minimum, five failed attempts from one IP address, or five for one email from one IP address, block further tries from that address for 15 minutes; 30 failures for one email from anywhere block it for 15 minutes too). Use long, unique admin passwords.
+- If a notification e-mail for a new order cannot be sent, the order is still saved and the error `order … mail failed after retry` is written to `storage/logs`. Check the orders list in admin after any mail outage.

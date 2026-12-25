@@ -27,6 +27,14 @@ Set the cPanel **Cron Email** address to the admin inbox. Jobs print nothing on 
 
 Locks live under `$APP/storage/cron-<name>.lock`. A second overlapping run exits 0 without doing work.
 
+## Before launch and after config changes
+
+Run `$PHP $APP/bin/check-release.php`. It lists placeholder contact details, development settings (debug, non-HTTPS URL, example mail addresses) and active products with price 0. Exit code 0 means nothing is left to fix.
+
+## Orders and e-mail
+
+Orders are saved before the notification e-mails are sent. Each e-mail is tried twice; if both attempts fail the order is kept and `order customer mail failed after retry` or `order shop mail failed after retry` appears in `storage/logs`. Search the log for `mail failed` after any host mail problem and contact the customers of orders that did not arrive.
+
 ## Performance
 
 1. **OPcache** — cPanel » PHP Manager (or MultiPHP INI): `opcache.enable=1`, `opcache.validate_timestamps=1`, `opcache.revalidate_freq=60`.

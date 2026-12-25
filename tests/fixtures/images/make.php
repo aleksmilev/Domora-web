@@ -24,7 +24,6 @@ $im = imagecreatetruecolor(3000, 2000);
 $blue = imagecolorallocate($im, 30, 90, 180);
 imagefill($im, 0, 0, $blue);
 imagejpeg($im, $dir . '/landscape.jpg', 90);
-imagedestroy($im);
 
 // transparent.png — 64×64 with transparent top-left corner
 $im = imagecreatetruecolor(64, 64);
@@ -35,7 +34,6 @@ imagefilledrectangle($im, 0, 0, 63, 63, $transparent);
 $red = imagecolorallocatealpha($im, 220, 40, 40, 0);
 imagefilledellipse($im, 40, 40, 40, 40, $red);
 imagepng($im, $dir . '/transparent.png');
-imagedestroy($im);
 
 // rotated-exif6.jpg — 400×300 pixel data + EXIF Orientation=6
 $im = imagecreatetruecolor(400, 300);
@@ -46,7 +44,6 @@ imagefilledrectangle($im, 0, 0, 40, 40, $mark); // top-left marker
 ob_start();
 imagejpeg($im, null, 90);
 $jpegBody = ob_get_clean();
-imagedestroy($im);
 if ($jpegBody === false || !str_starts_with($jpegBody, "\xFF\xD8")) {
     fwrite(STDERR, "Failed to build JPEG body for EXIF fixture.\n");
     exit(1);
@@ -79,7 +76,6 @@ imagefill($im, 0, 0, $gray);
 ob_start();
 imagejpeg($im, null, 85);
 $poly = ob_get_clean();
-imagedestroy($im);
 if ($poly === false) {
     fwrite(STDERR, "Failed to build polyglot JPEG.\n");
     exit(1);

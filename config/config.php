@@ -14,7 +14,14 @@ return [
     'db_test' => ['host' => 'localhost', 'port' => 3306, 'name' => '', 'user' => '', 'pass' => ''],
     'paths' => ['storage' => APP_ROOT . '/storage', 'uploads' => null /* set in bootstrap to public dir + /uploads */],
     'session' => ['name' => 'domora_admin', 'idle_seconds' => 7200, 'absolute_seconds' => 43200],
-    'security' => ['app_key' => '', 'totp_required' => false, 'hsts' => false, 'trusted_origin' => null],
+    'security' => [
+        'app_key' => '',
+        'hsts' => false,
+        // Only when the site sits behind a reverse proxy / CDN: the proxy's own addresses (IP or CIDR)
+        // and the header that carries the visitor's address (e.g. 'X-Forwarded-For', 'CF-Connecting-IP').
+        'trusted_proxies' => [],
+        'client_ip_header' => 'X-Forwarded-For',
+    ],
     'mail' => [
         'from' => 'noreply@domora.example',
         'from_name' => 'Домора',

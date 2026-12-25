@@ -11,6 +11,8 @@ final class LoginThrottle
 {
     private const WINDOW_SECONDS = 900;
     private const MAX_FAILURES = 5;
+    /** Failures for one email from all addresses together (stops distributed guessing without letting a stranger lock the owner out). */
+    private const MAX_FAILURES_PER_EMAIL = 30;
 
     public function __construct(
         private Database $db,
@@ -40,12 +42,22 @@ final class LoginThrottle
             return false;
         }
 
+        $mail = mb_substr($email, 0, 180, 'UTF-8');
+        $byEmailAndIp = (int) $this->db->scalar(
+            'SELECT COUNT(*) FROM login_attempts
+             WHERE success = 0 AND created_at >= :since AND email = :email AND ip = :ip',
+            ['since' => $since, 'email' => $mail, 'ip' => $packed]
+        );
+        if ($byEmailAndIp >= self::MAX_FAILURES) {
+            return true;
+        }
+
         $byEmail = (int) $this->db->scalar(
             'SELECT COUNT(*) FROM login_attempts
              WHERE success = 0 AND created_at >= :since AND email = :email',
-            ['since' => $since, 'email' => mb_substr($email, 0, 180, 'UTF-8')]
+            ['since' => $since, 'email' => $mail]
         );
-        return $byEmail >= self::MAX_FAILURES;
+        return $byEmail >= self::MAX_FAILURES_PER_EMAIL;
     }
 
     public function record(string $email, string $ip, string $stage, bool $success): void

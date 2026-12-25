@@ -1,4 +1,4 @@
-# Accessibility review (stage 12, pre-launch)
+# Accessibility review (pre-launch)
 
 Date: 2026-12-24. Target: no axe "serious"/"critical" findings; Lighthouse Accessibility ≥ 95.
 
@@ -36,14 +36,14 @@ Date: 2026-12-24. Target: no axe "serious"/"critical" findings; Lighthouse Acces
 
 Checked and fine: the sale red `#bd1531` is 6.3:1 on white (5.9:1 on `#f4f6f8`); body greys `#50575e`, `#555` are 7:1; footer greys on `#2a2a2a` are well above 4.5:1; the one remaining low value (`#767b80`) is a disabled label, which WCAG exempts.
 
-## Not verified here (to check by hand before launch)
+## Still to do before launch (not run yet)
 
-- **Lighthouse (mobile) scores.** Not run; target ≥ 95 on `/`, `/product/...`, `/order`.
-- **Screen reader pass** (NVDA + Firefox or VoiceOver + Safari): one announcement per product card; `#catalog-count` updates; price block after a size change; checkout error announcements.
-- **Logged-in admin pages**, which need credentials: `/admin/`, `/admin/manage?tab=products` with the product editor open, the orders tab with a dialog open. Run axe on each.
-- **Real 200% browser zoom at 1280 px** on the checkout steps and the manage screen (only three storefront pages were measured at the equivalent width).
-- The local database used for this review holds the production-style catalogue, not the demo one, so prices showed as 0,00 € and the demo product `pocket` does not exist locally. Re-run axe on `/product/pocket` against a demo-seeded database for a final look at discounted prices.
+- [ ] **Lighthouse (mobile) scores**, target ≥ 95 on `/`, `/product/...`, `/order`.
+- [ ] **Screen reader pass** (NVDA + Firefox or VoiceOver + Safari): one announcement per product card; `#catalog-count` updates; price block after a size change; checkout error announcements.
+- [ ] **Logged-in admin pages**, which need credentials: run axe on `/admin`, `/admin/manage?tab=products` with the product editor open, and the orders tab with a dialog open.
+- [ ] **Real 200% browser zoom at 1280 px** on the checkout steps and the manage screen (only three storefront pages were measured at the equivalent width).
+- [ ] **Product page with a discount.** The local database used for this review held the production-style catalogue, so prices showed as 0,00 € and the demo product `pocket` did not exist. Re-run axe on a product page that has a discounted price.
 
 ## Open serious issues
 
-None known among the items checked above. The unchecked items are listed in the previous section.
+None known among the items checked above. The items in the checklist above have not been checked yet.

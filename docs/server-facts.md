@@ -1,8 +1,8 @@
 # Domora hosting facts (SuperHosting.BG SuperPro)
 
-Recorded for stage 01. Stage 13 repeats these checks before launch.
+Host checks to complete before launch.
 
-**Status:** pending — SuperPro account not available yet. Values below are placeholders until the host is checked.
+**Status: not done.** The SuperPro account was not available when this was written, so every value below is `pending`. Fill it in during step 1 of `docs/deploy.md`. Two results change the configuration: the `REMOTE_ADDR` row (if the host is behind a proxy, set `security.trusted_proxies`) and the PHP version (the code is tested on 8.3 and written for 8.5).
 
 ## PHP check (`bin/server-check.php`)
 
@@ -64,4 +64,4 @@ SELECT VERSION(), @@time_zone, @@character_set_server, @@collation_server, @@sql
 
 - Expected PHP on host: 8.5 via `/opt/cpanel/ea-php85/root/usr/bin/php`.
 - Local development machine: PHP 8.3 (code must run on both 8.3 and 8.5).
-- Re-run this document when the SuperPro account exists (stage 13).
+- Fill in this document when the SuperPro account exists, before the first deployment.

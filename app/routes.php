@@ -46,7 +46,7 @@ return static function (Router $r): void {
     $r->post('/api/cart/quote', [CartApi::class, 'quote'], ['sameOrigin', 'json:16384']);
     $r->post('/api/orders', [OrderApi::class, 'create'], ['sameOrigin', 'json:32768']);
 
-    // Admin auth (stage 06) — password only (no 2FA).
+    // Admin auth (stage 06) (password only).
     $r->get('/admin/portal', [AuthController::class, 'portalForm'], ['session']);
     $r->post('/admin/portal', [AuthController::class, 'portalSubmit'], ['session', 'sameOrigin', 'csrf']);
     $r->post('/admin/logout', [AuthController::class, 'logout'], ['session', 'sameOrigin', 'csrf']);

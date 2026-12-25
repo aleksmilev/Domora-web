@@ -46,8 +46,6 @@ final class Session
 
         ini_set('session.use_strict_mode', '1');
         ini_set('session.use_only_cookies', '1');
-        ini_set('session.sid_length', '48');
-        ini_set('session.sid_bits_per_character', '6');
         ini_set('session.gc_probability', '0');
         ini_set('session.save_path', $savePath);
         session_name($name);

@@ -8,7 +8,7 @@ use GdImage;
 
 final class ImageProcessor
 {
-    private const MAX_PIXELS = 30_000_000;
+    private const MAX_PIXELS = 16_000_000;
 
     private const MAX_SIDE = 12_000;
 
@@ -26,7 +26,7 @@ final class ImageProcessor
 
     private const MSG_BROKEN = 'Файлът не може да бъде прочетен като изображение.';
 
-    private const MSG_PIXELS = 'Изображението е твърде голямо. Максимум 30 мегапиксела.';
+    private const MSG_PIXELS = 'Изображението е твърде голямо. Максимум 16 мегапиксела.';
 
     public function __construct(
         private string $tmpDir,
@@ -61,12 +61,11 @@ final class ImageProcessor
             throw new ValidationException(self::MSG_SIZE, 'file');
         }
 
-        $finfo = finfo_open(FILEINFO_MIME_TYPE);
-        if ($finfo === false) {
+        try {
+            $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($path);
+        } catch (\Throwable) {
             throw new ValidationException(self::MSG_BROKEN, 'file');
         }
-        $mime = finfo_file($finfo, $path);
-        finfo_close($finfo);
         if (!is_string($mime) || !$this->isAcceptedMime($mime)) {
             throw new ValidationException(self::MSG_TYPE, 'file');
         }
@@ -109,14 +108,11 @@ final class ImageProcessor
 
         $large = $this->resample($image, $srcW, $srcH, $largeW, $largeH, $format['mime']);
         $card = $this->resample($image, $srcW, $srcH, $cardW, $cardH, $format['mime']);
-        imagedestroy($image);
 
         $largeTmp = $this->tempPath($format['ext']);
         $thumbTmp = $this->tempPath($format['ext']);
         $this->encode($large, $largeTmp, $format['mime'], self::LARGE_QUALITY);
         $this->encode($card, $thumbTmp, $format['mime'], self::CARD_QUALITY);
-        imagedestroy($large);
-        imagedestroy($card);
 
         $bytes = filesize($largeTmp);
         if ($bytes === false) {
@@ -177,7 +173,6 @@ final class ImageProcessor
                 return $image;
             case 3:
                 $rotated = imagerotate($image, 180, 0);
-                imagedestroy($image);
                 return $rotated instanceof GdImage ? $rotated : $image;
             case 4:
                 imageflip($image, IMG_FLIP_VERTICAL);
@@ -185,20 +180,16 @@ final class ImageProcessor
             case 5:
                 imageflip($image, IMG_FLIP_HORIZONTAL);
                 $rotated = imagerotate($image, 270, 0);
-                imagedestroy($image);
                 return $rotated instanceof GdImage ? $rotated : $image;
             case 6:
                 $rotated = imagerotate($image, 270, 0);
-                imagedestroy($image);
                 return $rotated instanceof GdImage ? $rotated : $image;
             case 7:
                 imageflip($image, IMG_FLIP_HORIZONTAL);
                 $rotated = imagerotate($image, 90, 0);
-                imagedestroy($image);
                 return $rotated instanceof GdImage ? $rotated : $image;
             case 8:
                 $rotated = imagerotate($image, 90, 0);
-                imagedestroy($image);
                 return $rotated instanceof GdImage ? $rotated : $image;
             default:
                 return $image;

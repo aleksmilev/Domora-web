@@ -31,6 +31,33 @@ final class KernelTest extends HttpTestCase
         $response->assertHeader('Location', '/categories?a=1');
     }
 
+    public function testTrailingSlashRedirectNeverLeavesTheSite(): void
+    {
+        foreach (['//evil.example/', '/%2Fevil.example/', '///evil.example//'] as $path) {
+            // Built from the raw path: the HTTP test helper would parse "//host/" as a URL.
+            $response = Kernel::instance()->handle(new \App\Core\Request('GET', $path));
+            $this->assertSame(301, $response->status());
+            $location = (string) ($response->headers()['Location'] ?? '');
+            $this->assertTrue(
+                str_starts_with($location, '/') && !str_starts_with($location, '//'),
+                'Location must stay on this site, got ' . $location
+            );
+        }
+    }
+
+    public function testDeprecationDoesNotBecomeAnException(): void
+    {
+        ini_set('log_errors', '0');
+        ini_set('display_errors', '0');
+        $before = error_reporting(E_ALL);
+        try {
+            trigger_error('future PHP deprecation', E_USER_DEPRECATED);
+        } finally {
+            error_reporting($before);
+        }
+        $this->assertTrue(true);
+    }
+
     public function testWarningBecomes500(): void
     {
         Kernel::instance()->router()->get('/_boom', static function (): Response {

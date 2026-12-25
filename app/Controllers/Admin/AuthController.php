@@ -77,7 +77,7 @@ final class AuthController
         $active = $user !== null && (int) ($user['is_active'] ?? 0) === 1;
         $hash = ($user !== null && $active)
             ? (string) $user['password_hash']
-            : Passwords::DUMMY_HASH;
+            : Passwords::dummyHash();
 
         $ok = Passwords::verify($password, $hash);
         if (!$ok || $user === null || !$active) {

@@ -59,6 +59,12 @@ final class Mailer
             return $this->writeFile($to, $encodedSubject, $headers, $body);
         }
 
+        // mail.enabled=false switches real sending off (e.g. on a staging copy).
+        if (($this->mailConfig['enabled'] ?? true) === false) {
+            $this->log->info('mail disabled by config', ['toDomain' => $domain]);
+            return false;
+        }
+
         $ok = @mail($to, $encodedSubject, $body, $headers, '-f' . $from);
         if (!$ok) {
             $this->log->warning('mail() failed', ['toDomain' => $domain]);

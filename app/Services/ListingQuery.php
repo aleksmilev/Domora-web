@@ -88,7 +88,7 @@ final readonly class ListingQuery
             ? max(1, (int) $pageRaw)
             : 1;
 
-        $q = isset($query['q']) ? trim((string) $query['q']) : '';
+        $q = isset($query['q']) && is_scalar($query['q']) ? trim(mb_substr((string) $query['q'], 0, 100, 'UTF-8')) : '';
         $group = isset($query['group']) ? trim((string) $query['group']) : null;
         if ($group === '') {
             $group = null;

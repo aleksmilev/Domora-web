@@ -13,6 +13,7 @@ use App\Core\ValidationException;
 use App\Core\View;
 use App\Models\AdminUserRepository;
 use App\Models\AuditLog;
+use App\Services\LoginThrottle;
 use DateTimeImmutable;
 use DateTimeZone;
 
@@ -24,6 +25,7 @@ final class AccountController
         private Session $session,
         private AdminUserRepository $users,
         private AuditLog $audit,
+        private LoginThrottle $throttle,
     ) {
     }
 
@@ -44,7 +46,16 @@ final class AccountController
         $new = (string) $request->input('new_password', '');
         $confirm = (string) $request->input('new_password_confirm', '');
 
+        $email = (string) $user['email'];
+        if ($this->throttle->blocked($email, $request->ip())) {
+            return $this->accountPage($user, [
+                'flash' => '',
+                'passwordMessage' => 'Твърде много неуспешни опити. Опитайте отново след 15 минути.',
+            ], 429);
+        }
+
         if (!Passwords::verify($current, (string) $user['password_hash'])) {
+            $this->throttle->record($email, $request->ip(), 'password', false);
             return $this->accountPage($user, [
                 'flash' => '',
                 'passwordMessage' => 'Текущата парола е грешна.',

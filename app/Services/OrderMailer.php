@@ -17,7 +17,8 @@ final class OrderMailer implements OrderNotifier
 
     public function sendCustomer(array $order, array $items): bool
     {
-        $brand = $this->content->get('shared.brandName');
+        // Editable text may contain line breaks; they are not allowed in a mail subject.
+        $brand = trim((string) preg_replace('/\s+/u', ' ', $this->content->get('shared.brandName')));
         $ref = (string) ($order['reference'] ?? '');
         $subject = 'Поръчка #' . $ref . ' – ' . $brand;
         $body = $this->view->render('emails/order-customer.txt', [

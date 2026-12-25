@@ -46,7 +46,7 @@ final class LegacyRedirectController
         }
 
         $found = $this->catalog->activeSnapshot()->categoryBySlug($category);
-        $path = $found !== null ? category_path($found) : '/category/' . $category;
+        $path = $found !== null ? category_path($found) : '/category/' . rawurlencode($category);
         return Response::redirect(
             url($path, $this->forwardQuery($request, ['category'])),
             301
@@ -68,7 +68,7 @@ final class LegacyRedirectController
         }
 
         $found = $this->catalog->activeSnapshot()->productBySlug($slug);
-        $path = $found !== null ? product_path($found) : '/product/' . $slug;
+        $path = $found !== null ? product_path($found) : '/product/' . rawurlencode($slug);
         return Response::redirect(url($path, $query), 301);
     }
 

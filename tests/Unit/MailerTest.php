@@ -41,6 +41,17 @@ final class MailerTest extends TestCase
         );
     }
 
+    public function testDisabledMailDoesNotSendWithMailTransport(): void
+    {
+        $mailer = new Mailer(
+            ['from' => 'noreply@domora.example', 'from_name' => 'Домора', 'transport' => 'mail', 'enabled' => false],
+            $this->dir,
+            new Logger($this->dir . '/logs')
+        );
+        $this->assertFalse($mailer->send('customer@example.com', 'Тема', 'тяло'));
+        $this->assertCount(0, glob($this->dir . '/mail/*.eml') ?: []);
+    }
+
     public function testFileTransportWritesEncodedMessage(): void
     {
         $mailer = $this->mailer();

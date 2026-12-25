@@ -35,6 +35,8 @@ final class PasswordsTest extends TestCase
         $this->assertTrue(Passwords::verify('long-enough-password', $hash));
         $this->assertFalse(Passwords::verify('wrong-password', $hash));
         $this->assertFalse(Passwords::verify('anything', Passwords::DUMMY_HASH));
+        $this->assertFalse(Passwords::verify('anything', Passwords::dummyHash()));
+        $this->assertTrue(!Passwords::needsRehash(Passwords::dummyHash()), 'dummy hash must match the live algorithm');
         $this->assertTrue(Passwords::DUMMY_HASH !== '');
     }
 }

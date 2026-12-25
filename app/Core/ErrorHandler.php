@@ -18,9 +18,16 @@ final class ErrorHandler
         ini_set('display_errors', $debug ? '1' : '0');
         ini_set('display_startup_errors', $debug ? '1' : '0');
         error_reporting(E_ALL);
+        // Keep call arguments (customer data) out of exception traces and logs.
+        ini_set('zend.exception_ignore_args', '1');
 
         set_error_handler(static function (int $severity, string $message, string $file, int $line): bool {
             if (!(error_reporting() & $severity)) {
+                return false;
+            }
+            // Deprecations (new PHP releases) must not take the site down:
+            // fall through to PHP's own handler, which only logs them.
+            if (($severity & (E_DEPRECATED | E_USER_DEPRECATED)) !== 0) {
                 return false;
             }
             throw new \ErrorException($message, 0, $severity, $file, $line);

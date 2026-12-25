@@ -7,8 +7,6 @@ use App\Models\AdminUserRepository;
 
 final class Auth
 {
-    private const PENDING_TTL_SECONDS = 300;
-
     /** @var array<string, mixed>|null|false */
     private array|null|false $memo = false;
 
@@ -28,7 +26,6 @@ final class Auth
         $this->session->set('login_at', $now);
         $this->session->set('last_seen', $now);
         $this->session->set('pwd_at', (string) $user['password_changed_at']);
-        $this->clearPending();
         $this->memo = false;
     }
 
@@ -38,7 +35,6 @@ final class Auth
         $this->session->forget('login_at');
         $this->session->forget('last_seen');
         $this->session->forget('pwd_at');
-        $this->clearPending();
         $this->session->regenerate();
         $this->memo = null;
     }
@@ -105,35 +101,6 @@ final class Auth
     {
         $user = $this->user();
         return $user === null ? null : (int) $user['id'];
-    }
-
-    public function pendingUserId(): ?int
-    {
-        $id = $this->session->get('pending_admin_id');
-        $at = $this->session->get('pending_at');
-        if ((!is_int($id) && !(is_string($id) && ctype_digit($id)))
-            || (!is_int($at) && !(is_string($at) && ctype_digit((string) $at)))) {
-            return null;
-        }
-        $id = (int) $id;
-        $at = (int) $at;
-        if ($this->clock->now()->getTimestamp() - $at > self::PENDING_TTL_SECONDS) {
-            $this->clearPending();
-            return null;
-        }
-        return $id;
-    }
-
-    public function setPending(int $id): void
-    {
-        $this->session->set('pending_admin_id', $id);
-        $this->session->set('pending_at', $this->clock->now()->getTimestamp());
-    }
-
-    public function clearPending(): void
-    {
-        $this->session->forget('pending_admin_id');
-        $this->session->forget('pending_at');
     }
 
     /** Clear the per-request user memo (call at the start of each request). */

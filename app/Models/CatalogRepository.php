@@ -14,7 +14,18 @@ final class CatalogRepository
     {
     }
 
+    /** Loaded once per web request (a request is a fresh process); never reused by CLI scripts or tests. */
+    private ?CatalogSnapshot $snapshotMemo = null;
+
     public function activeSnapshot(): CatalogSnapshot
+    {
+        if (PHP_SAPI === 'cli') {
+            return $this->loadActiveSnapshot();
+        }
+        return $this->snapshotMemo ??= $this->loadActiveSnapshot();
+    }
+
+    private function loadActiveSnapshot(): CatalogSnapshot
     {
         $categoryRows = $this->db->all(
             'SELECT c.id, c.public_id, c.slug, c.name, c.description, c.image_alt, c.sort_order,

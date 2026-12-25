@@ -210,10 +210,69 @@ final class Request
         return is_string($value) ? $value : null;
     }
 
+    /**
+     * Client address. Uses REMOTE_ADDR, unless the connection comes from a configured
+     * trusted proxy (security.trusted_proxies), in which case the address in
+     * security.client_ip_header is used (right-most entry that is not itself a trusted proxy).
+     */
     public function ip(): string
     {
         $addr = $this->server['REMOTE_ADDR'] ?? '';
-        return is_string($addr) ? $addr : '';
+        $addr = is_string($addr) ? $addr : '';
+
+        $proxies = config('security.trusted_proxies', []);
+        if (!is_array($proxies) || $proxies === [] || !self::ipInList($addr, $proxies)) {
+            return $addr;
+        }
+
+        $header = $this->header((string) config('security.client_ip_header', 'X-Forwarded-For'));
+        if ($header === null || $header === '') {
+            return $addr;
+        }
+        $parts = array_reverse(array_map('trim', explode(',', $header)));
+        foreach ($parts as $candidate) {
+            if (filter_var($candidate, FILTER_VALIDATE_IP) === false) {
+                return $addr;
+            }
+            if (!self::ipInList($candidate, $proxies)) {
+                return $candidate;
+            }
+        }
+        return $addr;
+    }
+
+    /** @param array<mixed> $list entries are IPs or CIDR ranges */
+    private static function ipInList(string $ip, array $list): bool
+    {
+        $packed = @inet_pton($ip);
+        if ($packed === false) {
+            return false;
+        }
+        foreach ($list as $entry) {
+            if (!is_string($entry) || $entry === '') {
+                continue;
+            }
+            [$net, $bits] = array_pad(explode('/', $entry, 2), 2, null);
+            $netPacked = @inet_pton($net);
+            if ($netPacked === false || strlen($netPacked) !== strlen($packed)) {
+                continue;
+            }
+            $maxBits = strlen($packed) * 8;
+            $bits = $bits === null ? $maxBits : max(0, min($maxBits, (int) $bits));
+            $bytes = intdiv($bits, 8);
+            if (substr($packed, 0, $bytes) !== substr($netPacked, 0, $bytes)) {
+                continue;
+            }
+            $rest = $bits % 8;
+            if ($rest === 0) {
+                return true;
+            }
+            $mask = (0xFF << (8 - $rest)) & 0xFF;
+            if ((ord($packed[$bytes]) & $mask) === (ord($netPacked[$bytes]) & $mask)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public function isJson(): bool
