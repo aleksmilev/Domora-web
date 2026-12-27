@@ -29,7 +29,7 @@ final class CatalogController
             $count = 0;
             $categoryId = (int) $category['id'];
             foreach ($snapshot->products() as $product) {
-                if ($snapshot->inCategory($product, $categoryId)) {
+                if ($snapshot->inCategory($product, $categoryId) && $snapshot->displayVariants($product) !== []) {
                     $count++;
                 }
             }

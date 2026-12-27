@@ -24,8 +24,12 @@ require APP_ROOT . '/app/helpers.php';
 
 $config = Config::load(APP_ROOT);
 
-// Public uploads directory lives under the web root.
-$config->set('paths.uploads', APP_ROOT . '/public/uploads');
+// Public uploads directory lives under the web root. Hosts with a split layout (code outside
+// the web root) can point it at the real public folder with paths.uploads in config.local.php.
+$uploadsOverride = $config->get('paths.uploads');
+if (!is_string($uploadsOverride) || $uploadsOverride === '') {
+    $config->set('paths.uploads', APP_ROOT . '/public/uploads');
+}
 
 date_default_timezone_set('UTC');
 mb_internal_encoding('UTF-8');
